@@ -50,10 +50,12 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    detectBackground();
+    // First check after layout, so the sample reads the painted page
+    const frame = requestAnimationFrame(detectBackground);
     window.addEventListener('scroll', detectBackground, { passive: true });
     window.addEventListener('resize', detectBackground, { passive: true });
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('scroll', detectBackground);
       window.removeEventListener('resize', detectBackground);
     };
