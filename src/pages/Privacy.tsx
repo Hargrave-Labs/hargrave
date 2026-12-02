@@ -39,6 +39,12 @@ const sections: PolicySection[] = [
           name, phone number and published email address. We never guess email addresses.
         </li>
         <li>
+          <strong>Texts for our clients.</strong> On plans that include review requests or missed-call text-back, we
+          send texts on our client's behalf. For that we receive a customer's mobile number, either from our client
+          after a job or because the customer called our client's business, along with any replies. We use these only
+          to provide that service to our client, and you can ask us to stop texting you at any time.
+        </li>
+        <li>
           <strong>Visiting this site.</strong> We don't use analytics, advertising trackers or cookies on
           hargravelabs.com. The site loads fonts from Google Fonts, so your browser connects to Google's servers, and
           our host, Cloudflare, processes basic request details such as your IP address to deliver and protect the
@@ -53,6 +59,7 @@ const sections: PolicySection[] = [
       <ul>
         <li>To reply to enquiries, and to quote for, deliver and support our work.</li>
         <li>To run the client portal.</li>
+        <li>To send review requests and missed-call texts for clients who use those services.</li>
         <li>To contact businesses about our services, and to honour requests to stop.</li>
         <li>We don't sell personal information, and we don't use it for advertising.</li>
       </ul>
@@ -102,7 +109,8 @@ const sections: PolicySection[] = [
     body: (
       <p>
         Only the service providers that run these things for us: Web3Forms (contact form), Supabase (client portal),
-        Cloudflare (hosting), Google (Gmail and Google Fonts) and Anthropic (AI processing of outreach replies). Some of
+        Cloudflare (hosting), Google (Gmail and Google Fonts), Twilio (texts and calls for our clients) and Anthropic (AI
+        processing of outreach replies). Some of
         them store data outside Australia, including in the United States.
       </p>
     ),
@@ -116,6 +124,7 @@ const sections: PolicySection[] = [
           them for our records and our tax and legal obligations.
         </li>
         <li>Outreach contact details: while they're relevant to our outreach.</li>
+        <li>Customer numbers and texts we handle for a client: while we provide that service to them.</li>
         <li>
           If you ask us to stop contacting you, we keep your address on a do-not-contact list so we never email you
           again.
