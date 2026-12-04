@@ -40,3 +40,6 @@ dist-ssr
 .claude
 skills
 .gstack/
+
+# Impeccable review captures (regenerated on each review)
+.impeccable/review/

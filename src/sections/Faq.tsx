@@ -8,8 +8,7 @@ import { faqs, type FaqItem } from '../data/faq';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// The FAQPage JSON-LD covers every question and lives on the home page only, so
-// Google sees one FAQ page; /pricing shows some of the same questions without it.
+// The FAQPage JSON-LD covers every question and lives on the home page only.
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',

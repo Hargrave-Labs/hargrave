@@ -13,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 // Terms of the website offer (src/data/pricing.ts), not performance stats: only put a
 // number here that is a promise we keep or a fact we can show.
-const lowestPrice = Math.min(...plans.flatMap((plan) => (plan.price === null ? [] : [plan.price])));
+const lowestPrice = Math.min(...plans.map((plan) => plan.price));
 const stats = [
   { value: '$0', label: 'Upfront on website plans' },
   { value: `$${lowestPrice}`, label: 'A month for a website plan' },

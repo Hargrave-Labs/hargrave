@@ -1,44 +1,48 @@
+import { NOTICE_DAYS, TERM_MONTHS, aud, plans } from './pricing';
+
 export interface FaqItem {
   question: string;
   /** Plain-text answer, used as-is on the page and in the FAQPage JSON-LD. */
   answer: string;
   /** Turns the first occurrence of `text` in the answer into a link. */
   link?: { text: string; href: string };
-  /** Also listed under "Pricing questions" on /pricing (visible only, no JSON-LD there). */
-  onPricingPage?: boolean;
 }
 
-// Prices and terms here must match src/data/pricing.ts.
+// Prices and terms come from src/data/pricing.ts.
+const [website, servicePages] = plans;
+
 export const faqs: FaqItem[] = [
   {
     question: 'How much does a website cost?',
-    answer:
-      "$0 upfront, then $79 a month, or $99 a month with its own page for each of your main services. Both plans run for 12 months, and after that the site is yours. Bigger builds, like online booking or a web app, get a written quote after a free 30-minute call. Our pricing page has what's included in each plan.",
+    answer: `$0 upfront, then ${aud(website.price)} a month, or ${aud(servicePages.price)} a month with its own page for each of your main services. There's no GST to add, and after ${TERM_MONTHS} payments the site is yours. Online booking, a content editor, web apps and AI automation are quoted on top. Our pricing page has the details.`,
     link: { text: 'pricing page', href: '/pricing' },
   },
   {
     question: "What's included in the monthly price?",
     answer:
       "The design and build, hosting, your Google Business Profile set up with your job photos, click-to-call and a quote form that lands on your phone, and changes done for you within 2 business days. There's nothing to pay upfront.",
-    onPricingPage: true,
   },
   {
-    question: 'What happens after 12 months?',
-    answer:
-      'The site is yours. You can stay on month to month for hosting and changes, or take the site wherever you like.',
-    onPricingPage: true,
+    question: 'Can I cancel?',
+    answer: `Yes, any time, with ${NOTICE_DAYS} days' notice. Inside the first ${TERM_MONTHS} months you can keep the site by paying the months left on your plan; otherwise we take it down.`,
+  },
+  {
+    question: `What happens after ${TERM_MONTHS} months?`,
+    answer: 'The site is yours. Stay on month to month for hosting and changes, or take it wherever you like.',
+  },
+  {
+    question: 'Is GST included?',
+    answer: `There's none to add. Hargrave Labs isn't registered for GST, so ${aud(website.price)} a month is ${aud(website.price)} a month.`,
   },
   {
     question: 'Can I update my website myself?',
     answer:
       "You don't have to: text us what you want changed and it's done within 2 business days. If you'd rather do it yourself, we can add a simple content editor so you can change services, prices, photos and text without touching code.",
-    onPricingPage: true,
   },
   {
     question: 'How long does a website take to build?',
     answer:
       'It depends on the number of pages and features, and how quickly content and feedback come back. You get a timeline before any work starts.',
-    onPricingPage: true,
   },
   {
     question: 'Do you work with businesses anywhere in Australia?',
@@ -69,6 +73,5 @@ export const faqs: FaqItem[] = [
     question: 'How do I get started?',
     answer: "Book a free 30-minute call through our contact page and we'll take it from there.",
     link: { text: 'contact page', href: '/contact' },
-    onPricingPage: true,
   },
 ];
