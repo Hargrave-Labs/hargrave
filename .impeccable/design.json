@@ -4,51 +4,409 @@
   "title": "Design System: Hargrave Labs",
   "extensions": {
     "colorMeta": {
-      "emerald-signal": { "role": "primary", "displayName": "Emerald Signal", "canonical": "#34D399", "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#34d399", "#a7f3d0"] },
-      "emerald-pale": { "role": "primary", "displayName": "Emerald Pale", "canonical": "#6ee7b7", "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#10b981", "#6ee7b7", "#a7f3d0", "#d1fae5"] },
-      "emerald-deep": { "role": "primary", "displayName": "Emerald Deep", "canonical": "#10b981", "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#6ee7b7", "#d1fae5"] },
-      "emerald-ink": { "role": "primary", "displayName": "Emerald Ink", "canonical": "#047857", "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#6ee7b7", "#d1fae5"] },
-      "emerald-link-hover": { "role": "primary", "displayName": "Emerald Link Hover", "canonical": "#059669", "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#6ee7b7", "#d1fae5"] },
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#fafbfa", "tonalRamp": ["#09090b", "#18181b", "#3f3f46", "#71717a", "#d4d4d8", "#e4e4e7", "#f4f4f5", "#fafbfa"] },
-      "paper-tint": { "role": "neutral", "displayName": "Paper Tint", "canonical": "#f5f5f7", "tonalRamp": ["#09090b", "#18181b", "#3f3f46", "#71717a", "#d4d4d8", "#e4e4e7", "#f5f5f7", "#fafbfa"] },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#18181b", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#d4d4d8", "#f4f4f5"] },
-      "body-ink": { "role": "neutral", "displayName": "Body Ink", "canonical": "#3f3f46", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#d4d4d8", "#f4f4f5"] },
-      "ink-secondary": { "role": "neutral", "displayName": "Ink Secondary", "canonical": "#52525b", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#d4d4d8", "#f4f4f5"] },
-      "ink-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#71717a", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#d4d4d8", "#f4f4f5"] },
-      "rule": { "role": "neutral", "displayName": "Rule", "canonical": "#e4e4e7", "tonalRamp": ["#09090b", "#18181b", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7", "#f4f4f5"] },
-      "rule-strong": { "role": "neutral", "displayName": "Rule Strong", "canonical": "#d4d4d8", "tonalRamp": ["#09090b", "#18181b", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7", "#f4f4f5"] },
-      "night": { "role": "neutral", "displayName": "Night", "canonical": "#050706", "tonalRamp": ["#050706", "#080a09", "#0a0b0a", "#18181b", "#27272a", "#3f3f46", "#71717a", "#f4f5f2"] },
-      "night-band": { "role": "neutral", "displayName": "Night Band", "canonical": "#0a0b0a", "tonalRamp": ["#050706", "#080a09", "#0a0b0a", "#18181b", "#27272a", "#3f3f46", "#71717a", "#f4f5f2"] },
-      "night-hero": { "role": "neutral", "displayName": "Night Hero", "canonical": "#080a09", "tonalRamp": ["#050706", "#080a09", "#0a0b0a", "#18181b", "#27272a", "#3f3f46", "#71717a", "#f4f5f2"] },
-      "bone": { "role": "neutral", "displayName": "Bone", "canonical": "#f4f5f2", "tonalRamp": ["#050706", "#18181b", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7", "#f4f5f2"] }
+      "emerald-signal": {
+        "role": "primary",
+        "displayName": "Emerald Signal",
+        "canonical": "#00d492",
+        "tonalRamp": [
+          "#002c22",
+          "#004f3b",
+          "#006045",
+          "#007a55",
+          "#009966",
+          "#00bc7d",
+          "#00d492",
+          "#5ee9b5",
+          "#a4f4cf",
+          "#d0fae5",
+          "#ecfdf5"
+        ]
+      },
+      "emerald-pale": {
+        "role": "primary",
+        "displayName": "Emerald Pale",
+        "canonical": "#5ee9b5",
+        "tonalRamp": [
+          "#002c22",
+          "#004f3b",
+          "#006045",
+          "#007a55",
+          "#009966",
+          "#00bc7d",
+          "#00d492",
+          "#5ee9b5",
+          "#a4f4cf",
+          "#d0fae5",
+          "#ecfdf5"
+        ]
+      },
+      "emerald-deep": {
+        "role": "primary",
+        "displayName": "Emerald Deep",
+        "canonical": "#00bc7d",
+        "tonalRamp": [
+          "#002c22",
+          "#004f3b",
+          "#006045",
+          "#007a55",
+          "#009966",
+          "#00bc7d",
+          "#00d492",
+          "#5ee9b5",
+          "#a4f4cf",
+          "#d0fae5",
+          "#ecfdf5"
+        ]
+      },
+      "emerald-ink": {
+        "role": "primary",
+        "displayName": "Emerald Ink",
+        "canonical": "#007a55",
+        "tonalRamp": [
+          "#002c22",
+          "#004f3b",
+          "#006045",
+          "#007a55",
+          "#009966",
+          "#00bc7d",
+          "#00d492",
+          "#5ee9b5",
+          "#a4f4cf",
+          "#d0fae5",
+          "#ecfdf5"
+        ]
+      },
+      "emerald-link-hover": {
+        "role": "primary",
+        "displayName": "Emerald Link Hover",
+        "canonical": "#009966",
+        "tonalRamp": [
+          "#002c22",
+          "#004f3b",
+          "#006045",
+          "#007a55",
+          "#009966",
+          "#00bc7d",
+          "#00d492",
+          "#5ee9b5",
+          "#a4f4cf",
+          "#d0fae5",
+          "#ecfdf5"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fafbfa",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#71717a",
+          "#d4d4d8",
+          "#e4e4e7",
+          "#f4f4f5",
+          "#fafbfa"
+        ]
+      },
+      "paper-tint": {
+        "role": "neutral",
+        "displayName": "Paper Tint",
+        "canonical": "#f5f5f7",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#71717a",
+          "#d4d4d8",
+          "#e4e4e7",
+          "#f5f5f7",
+          "#fafbfa"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#18181b",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "body-ink": {
+        "role": "neutral",
+        "displayName": "Body Ink",
+        "canonical": "#3f3f46",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#52525b",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#71717a",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#e4e4e7",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#e4e4e7",
+          "#f4f4f5"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Rule Strong",
+        "canonical": "#d4d4d8",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#e4e4e7",
+          "#f4f4f5"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#050706",
+        "tonalRamp": [
+          "#050706",
+          "#080a09",
+          "#0a0b0a",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#71717a",
+          "#f4f5f2"
+        ]
+      },
+      "night-band": {
+        "role": "neutral",
+        "displayName": "Night Band",
+        "canonical": "#0a0b0a",
+        "tonalRamp": [
+          "#050706",
+          "#080a09",
+          "#0a0b0a",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#71717a",
+          "#f4f5f2"
+        ]
+      },
+      "night-hero": {
+        "role": "neutral",
+        "displayName": "Night Hero",
+        "canonical": "#080a09",
+        "tonalRamp": [
+          "#050706",
+          "#080a09",
+          "#0a0b0a",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#71717a",
+          "#f4f5f2"
+        ]
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "#f4f5f2",
+        "tonalRamp": [
+          "#050706",
+          "#18181b",
+          "#3f3f46",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#e4e4e7",
+          "#f4f5f2"
+        ]
+      },
+      "aurora-teal": {
+        "role": "primary",
+        "displayName": "Aurora Teal",
+        "canonical": "#009689",
+        "tonalRamp": [
+          "#022f2e",
+          "#0b4f4a",
+          "#005f5a",
+          "#00786f",
+          "#009689",
+          "#00bba7",
+          "#00d5be",
+          "#46ecd5",
+          "#96f7e4",
+          "#cbfbf1",
+          "#f0fdfa"
+        ]
+      },
+      "aurora-teal-deep": {
+        "role": "primary",
+        "displayName": "Aurora Teal Deep",
+        "canonical": "#00786f",
+        "tonalRamp": [
+          "#022f2e",
+          "#0b4f4a",
+          "#005f5a",
+          "#00786f",
+          "#009689",
+          "#00bba7",
+          "#00d5be",
+          "#46ecd5",
+          "#96f7e4",
+          "#cbfbf1",
+          "#f0fdfa"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Home hero headline only; 2.6rem on mobile, 3.4rem at sm, then the clamp from md." },
-      "figure": { "displayName": "Figure", "purpose": "Prices and the ownership-track result on /pricing; tabular numerals." },
-      "headline": { "displayName": "Headline", "purpose": "Page h1 and closing heading on /pricing; service-page h1 steps 2.25/3/3.75rem." },
-      "title": { "displayName": "Title", "purpose": "Section headings; 1.875rem, 2.25rem, 3rem across breakpoints." },
-      "body": { "displayName": "Body", "purpose": "Inherited body copy, measure 40-58ch." },
-      "lead": { "displayName": "Lead", "purpose": "Intro paragraphs under headings." },
-      "label": { "displayName": "Label", "purpose": "Units, CTA side lines, footer links." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home hero headline only; 2.6rem on mobile, 3.4rem at sm, then the clamp from md."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Prices and the ownership-track result on /pricing; tabular numerals."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page h1 and closing heading on /pricing; service-page h1 steps 2.25/3/3.75rem."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings; 1.875rem, 2.25rem, 3rem across breakpoints."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Inherited body copy, measure 40-58ch."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Intro paragraphs under headings."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Units, CTA side lines, footer links."
+      }
     },
     "shadows": [
-      { "name": "hover-lift", "value": "0 12px 40px -10px rgba(0,0,0,0.2)", "purpose": "Linked portfolio cards on hover, fine pointers only, with translateY(-4px)." },
-      { "name": "dark-card", "value": "0 25px 60px -15px rgba(0,0,0,0.5)", "purpose": "Service-page content cards on night (older pages)." },
-      { "name": "floating-nav", "value": "0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.08)", "purpose": "Frosted pill navbar on light; 20% black over dark sections." },
-      { "name": "handle", "value": "0 2px 6px rgba(0,0,0,0.18)", "purpose": "Ownership-track thumb." }
+      {
+        "name": "hover-lift",
+        "value": "0 12px 40px -10px rgba(0,0,0,0.2)",
+        "purpose": "Linked portfolio cards on hover, fine pointers only, with translateY(-4px)."
+      },
+      {
+        "name": "dark-card",
+        "value": "0 25px 60px -15px rgba(0,0,0,0.5)",
+        "purpose": "Service-page content cards on night (older pages)."
+      },
+      {
+        "name": "floating-nav",
+        "value": "0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.08)",
+        "purpose": "Frosted pill navbar on light; 20% black over dark sections."
+      },
+      {
+        "name": "handle",
+        "value": "0 2px 6px rgba(0,0,0,0.18)",
+        "purpose": "Ownership-track thumb."
+      }
     ],
     "motion": [
-      { "name": "ease-smooth", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Entrances and reveals (fade-in-up 0.8s, Framer enters)." },
-      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "State transitions on links, buttons, track segments (150-300ms)." },
-      { "name": "ease-in-out", "value": "cubic-bezier(0.77, 0, 0.175, 1)", "purpose": "Declared token for symmetric moves." },
-      { "name": "press", "value": "scale(0.97) on :active, 150ms ease-out", "purpose": "Global press feedback on every link and button." },
-      { "name": "reduced-motion", "value": "durations 0.01ms; GSAP reveals skipped", "purpose": "Content is never hidden waiting for motion." }
+      {
+        "name": "ease-smooth",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances and reveals (fade-in-up 0.8s, Framer enters)."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "State transitions on links, buttons, track segments (150-300ms)."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Declared token for symmetric moves."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.97) on :active, 150ms ease-out",
+        "purpose": "Global press feedback on every link and button."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations 0.01ms; GSAP reveals skipped",
+        "purpose": "Content is never hidden waiting for motion."
+      }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "640px" },
-      { "name": "md", "value": "768px" },
-      { "name": "lg", "value": "1024px" },
-      { "name": "xl", "value": "1280px" }
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
     ]
   },
   "components": [
@@ -58,7 +416,7 @@
       "refersTo": "button-primary",
       "description": "Ink pill for the one main action on paper.",
       "html": "<a class=\"ds-btn-primary\" href=\"#\">Book a free 30-minute call<svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></a>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 0 28px; border-radius: 9999px; background: #18181b; color: #fff; font-family: Inter, system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: transform 150ms cubic-bezier(0.23,1,0.32,1), background-color 150ms cubic-bezier(0.23,1,0.32,1); } .ds-btn-primary:hover { background: #27272a; transform: translateY(-1px); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #10b981; outline-offset: 4px; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 0 28px; border-radius: 9999px; background: #18181b; color: #fff; font-family: Inter, system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: transform 150ms cubic-bezier(0.23,1,0.32,1), background-color 150ms cubic-bezier(0.23,1,0.32,1); } .ds-btn-primary:hover { background: #27272a; transform: translateY(-1px); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #00bc7d; outline-offset: 4px; }"
     },
     {
       "name": "Button on Dark",
@@ -66,7 +424,7 @@
       "refersTo": "button-on-dark",
       "description": "Bone pill for the main action inside a night band.",
       "html": "<div style=\"background:#0a0b0a;padding:24px;border-radius:24px\"><a class=\"ds-btn-dark\" href=\"#\">Book a consult</a></div>",
-      "css": ".ds-btn-dark { display: inline-flex; align-items: center; padding: 14px 28px; border-radius: 9999px; background: #f4f5f2; color: #0a0b0a; font-family: Inter, system-ui, sans-serif; font-size: 0.9rem; font-weight: 500; text-decoration: none; transition: transform 150ms cubic-bezier(0.23,1,0.32,1), background-color 200ms cubic-bezier(0.23,1,0.32,1); } .ds-btn-dark:hover { background: #fff; } .ds-btn-dark:active { transform: scale(0.97); } .ds-btn-dark:focus-visible { outline: 2px solid #10b981; outline-offset: 4px; }"
+      "css": ".ds-btn-dark { display: inline-flex; align-items: center; padding: 14px 28px; border-radius: 9999px; background: #f4f5f2; color: #0a0b0a; font-family: Inter, system-ui, sans-serif; font-size: 0.9rem; font-weight: 500; text-decoration: none; transition: transform 150ms cubic-bezier(0.23,1,0.32,1), background-color 200ms cubic-bezier(0.23,1,0.32,1); } .ds-btn-dark:hover { background: #fff; } .ds-btn-dark:active { transform: scale(0.97); } .ds-btn-dark:focus-visible { outline: 2px solid #00bc7d; outline-offset: 4px; }"
     },
     {
       "name": "Text Link",
@@ -74,7 +432,7 @@
       "refersTo": "text-link",
       "description": "Inline underlined link beside a primary action.",
       "html": "<p class=\"ds-side\">Or ring <a class=\"ds-link\" href=\"#\">+61 469 726 872</a></p>",
-      "css": ".ds-side { font-family: Inter, system-ui, sans-serif; font-size: 0.875rem; color: #52525b; } .ds-link { color: #18181b; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: rgba(24,24,27,0.25); border-radius: 2px; transition: text-decoration-color 200ms; } .ds-link:hover { text-decoration-color: #18181b; } .ds-link:focus-visible { outline: 2px solid #10b981; outline-offset: 4px; }"
+      "css": ".ds-side { font-family: Inter, system-ui, sans-serif; font-size: 0.875rem; color: #52525b; } .ds-link { color: #18181b; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: rgba(24,24,27,0.25); border-radius: 2px; transition: text-decoration-color 200ms; } .ds-link:hover { text-decoration-color: #18181b; } .ds-link:focus-visible { outline: 2px solid #00bc7d; outline-offset: 4px; }"
     },
     {
       "name": "Floating Nav",
@@ -82,7 +440,7 @@
       "refersTo": "nav",
       "description": "Home page frosted pill navbar on a light section.",
       "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-brand\" href=\"#\">Hargrave Labs</a><div class=\"ds-nav-links\"><a class=\"ds-nav-link is-active\" href=\"#\">Services</a><a class=\"ds-nav-link\" href=\"#\">Work</a><a class=\"ds-nav-link\" href=\"#\">Pricing</a><a class=\"ds-nav-cta\" href=\"#\">Get in Touch</a></div></nav>",
-      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 24px; border-radius: 9999px; background: rgba(255,255,255,0.7); border: 1px solid rgba(228,228,231,0.8); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.08); font-family: Inter, system-ui, sans-serif; } .ds-nav-brand { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.03em; color: #18181b; text-decoration: none; } .ds-nav-links { display: flex; align-items: center; gap: 4px; } .ds-nav-link { padding: 8px 16px; border-radius: 9999px; font-size: 0.875rem; letter-spacing: 0.025em; color: #71717a; text-decoration: none; transition: color 200ms, background-color 200ms; } .ds-nav-link:hover, .ds-nav-link.is-active { color: #18181b; background: rgba(24,24,27,0.06); } .ds-nav-cta { margin-left: 12px; padding: 8px 20px; border-radius: 9999px; background: #18181b; color: #fff; font-size: 0.875rem; font-weight: 500; text-decoration: none; } .ds-nav-cta:hover { background: #27272a; } .ds-nav a:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }"
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 24px; border-radius: 9999px; background: rgba(255,255,255,0.7); border: 1px solid rgba(228,228,231,0.8); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.08); font-family: Inter, system-ui, sans-serif; } .ds-nav-brand { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.03em; color: #18181b; text-decoration: none; } .ds-nav-links { display: flex; align-items: center; gap: 4px; } .ds-nav-link { padding: 8px 16px; border-radius: 9999px; font-size: 0.875rem; letter-spacing: 0.025em; color: #71717a; text-decoration: none; transition: color 200ms, background-color 200ms; } .ds-nav-link:hover, .ds-nav-link.is-active { color: #18181b; background: rgba(24,24,27,0.06); } .ds-nav-cta { margin-left: 12px; padding: 8px 20px; border-radius: 9999px; background: #18181b; color: #fff; font-size: 0.875rem; font-weight: 500; text-decoration: none; } .ds-nav-cta:hover { background: #27272a; } .ds-nav a:focus-visible { outline: 2px solid #00bc7d; outline-offset: 2px; }"
     },
     {
       "name": "Price Row",
@@ -106,7 +464,7 @@
       "refersTo": "plan-switch",
       "description": "Two-option segmented radio group on the ownership track.",
       "html": "<div class=\"ds-switch\" role=\"radiogroup\" aria-label=\"Plan\"><button class=\"ds-switch-opt is-on\" role=\"radio\" aria-checked=\"true\"><b>$79 a month</b><small>Website</small></button><button class=\"ds-switch-opt\" role=\"radio\" aria-checked=\"false\"><b>$99 a month</b><small>With service pages</small></button></div>",
-      "css": ".ds-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid #d4d4d8; border-radius: 16px; font-family: Inter, system-ui, sans-serif; } .ds-switch-opt { min-height: 56px; padding: 8px 16px; border: 0; border-radius: 12px; background: transparent; color: #3f3f46; text-align: left; cursor: pointer; transition: background-color 200ms, color 200ms; } .ds-switch-opt b { display: block; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-switch-opt small { display: block; font-size: 0.75rem; color: #71717a; } .ds-switch-opt:hover { background: #f4f4f5; } .ds-switch-opt.is-on { background: #18181b; color: #fff; } .ds-switch-opt.is-on small { color: rgba(255,255,255,0.7); } .ds-switch-opt:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }"
+      "css": ".ds-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid #d4d4d8; border-radius: 16px; font-family: Inter, system-ui, sans-serif; } .ds-switch-opt { min-height: 56px; padding: 8px 16px; border: 0; border-radius: 12px; background: transparent; color: #3f3f46; text-align: left; cursor: pointer; transition: background-color 200ms, color 200ms; } .ds-switch-opt b { display: block; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-switch-opt small { display: block; font-size: 0.75rem; color: #71717a; } .ds-switch-opt:hover { background: #f4f4f5; } .ds-switch-opt.is-on { background: #18181b; color: #fff; } .ds-switch-opt.is-on small { color: rgba(255,255,255,0.7); } .ds-switch-opt:focus-visible { outline: 2px solid #00bc7d; outline-offset: 2px; }"
     },
     {
       "name": "Ownership Track",
@@ -114,7 +472,7 @@
       "refersTo": "ownership-track",
       "description": "/pricing signature: 12 payment segments, emerald for paid, with a ringed thumb.",
       "html": "<div class=\"ds-track\"><span class=\"on\"></span><span class=\"on\"></span><span class=\"on\"></span><span class=\"on\"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><i class=\"ds-thumb\" style=\"left:calc(33.33% - 2px)\"></i></div>",
-      "css": ".ds-track { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; cursor: pointer; } .ds-track span { height: 48px; border-radius: 3px; background: #e4e4e7; transition: background-color 300ms cubic-bezier(0.23,1,0.32,1); } .ds-track span.on { background: var(--color-accent-500, #34D399); } .ds-track span:hover { background: rgba(110,231,183,0.3); } .ds-track span.on:hover { background: #10b981; } .ds-thumb { position: absolute; top: 50%; width: 32px; height: 32px; transform: translate(-50%, -50%); border-radius: 9999px; border: 2px solid #18181b; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); pointer-events: none; }"
+      "css": ".ds-track { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; cursor: pointer; } .ds-track span { height: 48px; border-radius: 3px; background: #e4e4e7; transition: background-color 300ms cubic-bezier(0.23,1,0.32,1); } .ds-track span.on { background: #009689; } .ds-track span:hover { background: rgba(0,150,137,0.2); } .ds-track span.on:hover { background: #00bc7d; } .ds-thumb { position: absolute; top: 50%; width: 32px; height: 32px; transform: translate(-50%, -50%); border-radius: 9999px; border: 2px solid #18181b; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); pointer-events: none; }"
     },
     {
       "name": "Underline Input",
@@ -136,18 +494,38 @@
       "Every primary action is a fully rounded pill."
     ],
     "rules": [
-      { "name": "The Signal, Not Surface Rule", "body": "Emerald marks state (focus, hover, link, progress, ownership). No section, card or button is filled with it.", "section": "colors" },
-      { "name": "The Two Grounds Rule", "body": "The page is paper. Dark appears only as a band with 40px corners, inset 16px from the viewport edge. It never runs full-bleed.", "section": "colors" },
-      { "name": "The Serif Speaks Twice Rule", "body": "Instrument Serif is used for the hero statement and for figures, and nothing else: no body copy, labels or UI.", "section": "typography" },
-      { "name": "The Tight Heading Rule", "body": "Headings are Inter 600 with tracking between -0.025em (small) and -0.05em (large), line-height 1.02–1.15, and `text-wrap: balance`.", "section": "typography" },
-      { "name": "The Flat Ground Rule", "body": "Content on paper sits flat. Shadow is reserved for things that float or move: the nav, a draggable handle, a linked card on hover.", "section": "elevation" }
+      {
+        "name": "The Signal, Not Surface Rule",
+        "body": "Emerald marks state (focus, hover, link, progress, ownership). No section, card or button is filled with it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Grounds Rule",
+        "body": "The page is paper. Dark appears only as a band with 40px corners, inset 16px from the viewport edge. It never runs full-bleed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Speaks Twice Rule",
+        "body": "Instrument Serif is used for the hero statement and for figures, and nothing else: no body copy, labels or UI.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tight Heading Rule",
+        "body": "Headings are Inter 600 with tracking between -0.025em (small) and -0.05em (large), line-height 1.02–1.15, and `text-wrap: balance`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Ground Rule",
+        "body": "Content on paper sits flat. Shadow is reserved for things that float or move: the nav, a draggable handle, a linked card on hover.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "**Do** set the page on paper (#fafbfa) and put dark content in an inset band with 40px corners (16px from the edge).",
       "**Do** use Instrument Serif only for a hero statement or a figure, with tabular numerals for prices.",
       "**Do** make the primary action an ink pill at least 48px tall, with a trailing arrow when it navigates.",
       "**Do** give every interactive element the 2px emerald focus outline, offset 2–4px.",
-      "**Do** use emerald-ink (#047857) when emerald must be read as text on paper.",
+      "**Do** use emerald-ink (#007a55) when emerald must be read as text on paper.",
       "**Do** gate motion on `prefers-reduced-motion`: content is never hidden waiting for an animation."
     ],
     "donts": [

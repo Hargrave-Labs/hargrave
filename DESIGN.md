@@ -2,11 +2,13 @@
 name: Hargrave Labs
 description: Two-person web and automation studio; near-white pages, inset dark bands, an emerald signal.
 colors:
-  emerald-signal: "#34D399"
-  emerald-pale: "#6ee7b7"
-  emerald-deep: "#10b981"
-  emerald-ink: "#047857"
-  emerald-link-hover: "#059669"
+  emerald-signal: "#00d492"
+  emerald-pale: "#5ee9b5"
+  aurora-teal: "#009689"
+  aurora-teal-deep: "#00786f"
+  emerald-deep: "#00bc7d"
+  emerald-ink: "#007a55"
+  emerald-link-hover: "#009966"
   paper: "#fafbfa"
   paper-tint: "#f5f5f7"
   ink: "#18181b"
@@ -135,11 +137,19 @@ The system has two finishes, and the build records both. The older pages (home, 
 Zinc greys and near-blacks with a faint green cast, plus one emerald signal.
 
 ### Primary
-- **Emerald Signal** (emerald-signal): the brand accent (`--color-accent-500`). Fills the paid months on the /pricing ownership track and appears as hover colour on dark-band links. Note: the token is Tailwind's emerald-400 value, while utilities written as `emerald-500` (focus rings) resolve to Tailwind's #10b981, which is the same value as emerald-deep.
-- **Emerald Pale** (emerald-pale): `--color-accent-400`. Used at 30% opacity as the hover preview on the ownership track.
-- **Emerald Deep** (emerald-deep): `--color-accent-600`. Used for the completed (owned) track and for every 2px focus outline (`outline-emerald-500`).
-- **Emerald Ink** (emerald-ink): emerald as text on paper ("The site is yours", the "12th payment: yours" label). The only emerald dark enough for text on the light ground.
-- **Emerald Link Hover** (emerald-link-hover): hover colour for inline links and contact values on light sections (FAQ answers, Contact).
+The site's green is Tailwind 4's `emerald-*` ramp, written as utility classes. These are the values the pages actually render (Tailwind 4 defines them in OKLCH; the hex below is the sRGB conversion).
+
+- **Emerald Signal** (emerald-signal): `emerald-400`, #00d492. The brand green. It is the solid fill for status dots and progress on the home services cards, and the accent text on dark sections (`text-emerald-400`, the most-used green on the site).
+- **Emerald Pale** (emerald-pale): `emerald-300`, #5ee9b5. Accent text on dark grounds, such as the full stop after the hero headline.
+- **Emerald Deep** (emerald-deep): `emerald-500`, #00bc7d. Every 2px focus outline (`outline-emerald-500`), and border accents on dark cards.
+- **Emerald Ink** (emerald-ink): `emerald-700`, #007a55. Emerald as text on paper ("The site is yours", the "12th payment: yours" label). The only emerald dark enough for text on the light ground.
+- **Emerald Link Hover** (emerald-link-hover): `emerald-600`, #009966. Hover colour for inline links and contact values on light sections (FAQ answers, Contact).
+
+- **Aurora Teal** (aurora-teal): `teal-600`, #009689. The home hero's aurora is the green visitors remember. It renders as a teal at about hue 172 (mid-tones #2b786e to #4da79b), not the emerald of the small accents. `teal-600` is the nearest defined colour to it (CIE ΔE about 10, against 33 to 39 for the emerald values) and holds 3.5:1 against paper, so a fill in it reads as the hero's colour on a light page. It fills the paid months on the /pricing ownership track.
+- **Aurora Teal Deep** (aurora-teal-deep): `teal-700`, #00786f. Matches the hero's mid-tone (ΔE about 5). Used for the completed (owned) track and the "The site is yours" text (5.2:1 on paper).
+- **Rule for large green fills on paper:** use the aurora teals. The emerald-300 and emerald-400 values read as pale mint at size on a light ground and don't match the hero.
+
+**Drift: the `--color-accent-*` tokens.** `src/index.css` also declares `--color-accent-400/500/600` as #6ee7b7, #34D399 and #10b981. Those are Tailwind 3's emerald values, which are paler and greyer than what the site renders. They are used only by `.label-style` (the small uppercase labels). Do not build with them: use the `emerald-*` utilities above. Aligning the tokens to the Tailwind 4 values, or deleting them, is an open cleanup.
 
 ### Neutral
 - **Paper** (paper): `--color-surface`, the page ground on every route.
@@ -232,7 +242,7 @@ Generous rounding everywhere except the content itself. Dark bands and tinted se
 A full-width ruled row: plan name (Inter 600, 1.25–1.5rem) and a one-line summary on the left, the price in the serif figure style right-aligned with "a month" beneath. Rows stack between rule-strong hairlines.
 
 ### Ownership Track (signature, /pricing)
-A two-option segmented plan switch above twelve 48px segments in a 12-column grid. Paid months fill emerald-signal, all twelve fill emerald-deep, and unpaid months are rule grey. A white 32px thumb with a 2px ink border sits on the edge of the last paid month. The whole bar is the hit area, backed by a visually hidden range input. The result reads below a rule in the figure serif, with a 0.35s ease-smooth enter that is skipped under reduced motion.
+A two-option segmented plan switch above twelve 48px segments in a 12-column grid. Paid months fill aurora-teal (`teal-600`), all twelve fill aurora-teal-deep (`teal-700`), the hover preview is `teal-600` at 20%, and unpaid months are rule grey. A white 32px thumb with a 2px ink border sits on the edge of the last paid month. The whole bar is the hit area, backed by a visually hidden range input. The result reads below a rule in the figure serif, with a 0.35s ease-smooth enter that is skipped under reduced motion.
 
 ### FAQ Row
 A native `<details>` between rule hairlines: an Inter 500 question at 1–1.125rem and a 32px round plus that rotates 45° when open and turns emerald on hover.
@@ -244,7 +254,7 @@ A native `<details>` between rule hairlines: an Inter 500 question at 1–1.125r
 - **Do** use Instrument Serif only for a hero statement or a figure, with tabular numerals for prices.
 - **Do** make the primary action an ink pill at least 48px tall, with a trailing arrow when it navigates.
 - **Do** give every interactive element the 2px emerald focus outline, offset 2–4px.
-- **Do** use emerald-ink (#047857) when emerald must be read as text on paper.
+- **Do** use emerald-ink (`emerald-700`, #007a55) when emerald must be read as text on paper.
 - **Do** gate motion on `prefers-reduced-motion`: content is never hidden waiting for an animation.
 
 ### Don't:

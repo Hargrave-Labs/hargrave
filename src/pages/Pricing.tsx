@@ -81,7 +81,9 @@ function TextLink({ href, children, dark = false }: { href: string; children: Re
 
 const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 
-/** Pick a plan and the payment you'd leave after; read what keeping the site costs. */
+/** Pick a plan and the payment you'd leave after; read what keeping the site costs.
+ * The fill is teal-600/700: the nearest defined colours to the hero aurora as it renders
+ * (hue ~172), which is the green visitors remember, not the lighter emerald tokens. */
 function OwnershipTrack() {
   const [planId, setPlanId] = useState<Plan['id']>(plans[0].id);
   const [monthsPaid, setMonthsPaid] = useState(4);
@@ -188,10 +190,10 @@ function OwnershipTrack() {
                 'h-12 rounded-[3px] transition-colors duration-300 ease-[var(--ease-out)] motion-reduce:transition-none',
                 i < monthsPaid
                   ? owned
-                    ? 'bg-accent-600'
-                    : 'bg-accent-500'
+                    ? 'bg-teal-700'
+                    : 'bg-teal-600'
                   : hover !== null && i < hover
-                    ? 'bg-accent-400/30'
+                    ? 'bg-teal-600/20'
                     : 'bg-zinc-200'
               )}
             />
@@ -217,7 +219,7 @@ function OwnershipTrack() {
       </div>
       <div className="mt-3 flex justify-between text-xs text-zinc-500 tabular-nums">
         <span>1st payment</span>
-        <span className={cn(owned && 'font-medium text-emerald-700')}>{ordinal(TERM_MONTHS)} payment: yours</span>
+        <span className={cn(owned && 'font-medium text-teal-700')}>{ordinal(TERM_MONTHS)} payment: yours</span>
       </div>
 
       <div className="mt-10 border-t border-zinc-200 pt-8" aria-live="polite">
@@ -231,7 +233,7 @@ function OwnershipTrack() {
           initial={enter}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className={cn('mt-2 text-[clamp(3rem,6vw,4.5rem)] leading-none tabular-nums', owned ? 'text-emerald-700' : 'text-zinc-900')}
+          className={cn('mt-2 text-[clamp(3rem,6vw,4.5rem)] leading-none tabular-nums', owned ? 'text-teal-700' : 'text-zinc-900')}
           style={{ fontFamily: serif }}
         >
           {owned ? 'The site is yours' : aud(cost)}
