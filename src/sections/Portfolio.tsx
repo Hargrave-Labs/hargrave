@@ -7,14 +7,18 @@ import { Container } from '../components/ui/Container';
 import { GrainOverlay } from '../components/ui/GrainOverlay';
 import { ContainerScroll } from '../components/ui/container-scroll-animation';
 import { getPortfolioProjects, type PortfolioProject } from '../lib/sanity';
+import { TERM_MONTHS, plans } from '../data/pricing';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Terms of the website offer (src/data/pricing.ts), not performance stats: only put a
+// number here that is a promise we keep or a fact we can show.
+const lowestPrice = Math.min(...plans.flatMap((plan) => (plan.price === null ? [] : [plan.price])));
 const stats = [
-  { value: '50+', label: 'Projects Delivered' },
-  { value: '98%', label: 'Client Retention' },
-  { value: '34%', label: 'Avg. Cost Reduction' },
-  { value: '< 48h', label: 'Response Time' },
+  { value: '$0', label: 'Upfront on website plans' },
+  { value: `$${lowestPrice}`, label: 'A month for a website plan' },
+  { value: '2', label: 'Business days to make your changes' },
+  { value: `${TERM_MONTHS}`, label: 'Months, then the site is yours' },
 ];
 
 export default function Portfolio() {
@@ -51,8 +55,7 @@ export default function Portfolio() {
             Projects that speak for themselves.
           </h2>
           <p className="port-anim mt-5 text-zinc-500 text-lg max-w-2xl mx-auto font-light leading-relaxed">
-            A curated selection of work that showcases our commitment to craft, innovation,
-            and measurable results.
+            A few of the sites we&apos;ve designed and built, live and in use.
           </p>
         </Container>
       </div>
@@ -120,6 +123,17 @@ export default function Portfolio() {
               </motion.div>
             ))}
           </div>
+          <p className="mt-12 text-center">
+            <a
+              href="/pricing"
+              className="inline-flex items-center gap-2 text-sm text-zinc-500 underline underline-offset-4 decoration-zinc-300 transition-colors duration-200 hover:text-zinc-900 hover:decoration-zinc-900"
+            >
+              See pricing
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </a>
+          </p>
         </Container>
       </div>
     </section>

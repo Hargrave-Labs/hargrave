@@ -32,8 +32,8 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-surface">
       <PageHead
         path="/"
-        title="Hargrave Labs | Websites and AI Automation, Perth and Melbourne"
-        description="Hargrave Labs designs fast websites and builds AI automations for tradies and small businesses in Perth and Melbourne. Book a free 30-min call."
+        title="Hargrave Labs | Websites and AI Automation Across Australia"
+        description="Hargrave Labs builds custom websites and AI automations for tradies and small businesses across Australia. Websites from $0 upfront. Book a free 30-min call."
       />
       {hydrated && showIntro && (
         <IntroOverlay

@@ -4,28 +4,46 @@ export interface FaqItem {
   answer: string;
   /** Turns the first occurrence of `text` in the answer into a link. */
   link?: { text: string; href: string };
+  /** Also listed under "Pricing questions" on /pricing (visible only, no JSON-LD there). */
+  onPricingPage?: boolean;
 }
 
+// Prices and terms here must match src/data/pricing.ts.
 export const faqs: FaqItem[] = [
   {
     question: 'How much does a website cost?',
     answer:
-      'It depends on what the site needs to do. A few pages that explain your services and take enquiries is a smaller job than a site with online booking, a content editor and automations behind it. We quote every job in writing after a free 30-minute call, once we know exactly what you need.',
+      "$0 upfront, then $79 a month, or $99 a month with its own page for each of your main services. Both plans run for 12 months, and after that the site is yours. Bigger builds, like online booking or a web app, get a written quote after a free 30-minute call. Our pricing page has what's included in each plan.",
+    link: { text: 'pricing page', href: '/pricing' },
   },
   {
-    question: 'How long does a website take to build?',
+    question: "What's included in the monthly price?",
     answer:
-      'It depends on the number of pages and features, and how quickly content and feedback come back. You get a timeline with your quote, before any work starts.',
+      "The design and build, hosting, your Google Business Profile set up with your job photos, click-to-call and a quote form that lands on your phone, and changes done for you within 2 business days. There's nothing to pay upfront.",
+    onPricingPage: true,
   },
   {
-    question: 'Do you only work with businesses in Perth and Melbourne?',
+    question: 'What happens after 12 months?',
     answer:
-      "No. We're based in Perth and Melbourne and work with businesses anywhere in Australia. Calls and reviews happen online, so distance doesn't slow anything down.",
+      'The site is yours. You can stay on month to month for hosting and changes, or take the site wherever you like.',
+    onPricingPage: true,
   },
   {
     question: 'Can I update my website myself?',
     answer:
-      'Yes, if you want to. We can set your site up with a simple content editor so you can change services, prices, photos and text without touching code.',
+      "You don't have to: text us what you want changed and it's done within 2 business days. If you'd rather do it yourself, we can add a simple content editor so you can change services, prices, photos and text without touching code.",
+    onPricingPage: true,
+  },
+  {
+    question: 'How long does a website take to build?',
+    answer:
+      'It depends on the number of pages and features, and how quickly content and feedback come back. You get a timeline before any work starts.',
+    onPricingPage: true,
+  },
+  {
+    question: 'Do you work with businesses anywhere in Australia?',
+    answer:
+      "Yes. We're based in Perth and Melbourne and work with businesses right across Australia. Calls and reviews happen online, so distance doesn't slow anything down.",
   },
   {
     question: 'Will my website show up on Google?',
@@ -40,16 +58,17 @@ export const faqs: FaqItem[] = [
   {
     question: 'Can my website take bookings online?',
     answer:
-      'Yes. We can connect your site to a booking system such as Square Appointments, so customers choose a service and a time without having to call you.',
+      'Yes. We can connect your site to a booking system such as Square Appointments, so customers choose a service and a time without having to call you. Booking is quoted on top of the website plans.',
   },
   {
     question: 'What happens on the free 30-minute call?',
     answer:
-      "You tell us about your business, how customers find you and where your time goes. We tell you what we'd build, what it involves and whether we're the right fit. There's no obligation to go ahead.",
+      "You tell us about your business, how customers find you and where your time goes. We tell you what we'd build, which plan suits you and whether we're the right fit. There's no obligation to go ahead.",
   },
   {
     question: 'How do I get started?',
     answer: "Book a free 30-minute call through our contact page and we'll take it from there.",
     link: { text: 'contact page', href: '/contact' },
+    onPricingPage: true,
   },
 ];

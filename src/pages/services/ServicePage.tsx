@@ -14,12 +14,8 @@ import { getPortfolioProjects, urlFor, type PortfolioProject } from '../../lib/s
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Same areas as the ProfessionalService JSON-LD in index.html.
-const areaServed = [
-  { '@type': 'City', name: 'Perth' },
-  { '@type': 'City', name: 'Melbourne' },
-  { '@type': 'Country', name: 'Australia' },
-];
+// Same area as the ProfessionalService JSON-LD in index.html.
+const areaServed = { '@type': 'Country', name: 'Australia' };
 
 export interface ServicePageProps {
   /** The page's route, document title and meta description. */
@@ -38,7 +34,8 @@ export interface ServicePageProps {
   steps: { heading: string; items: { title: string; desc: string }[] };
   /** Shows the portfolio projects from Sanity under this heading. */
   recentWork?: { heading: string };
-  cta: { heading: string; button: string };
+  /** The closing call to action: a button to /contact, and optionally a text link beside it. */
+  cta: { heading: string; button: string; secondary?: { label: string; href: string } };
   isAI?: boolean;
 }
 
@@ -280,7 +277,7 @@ export default function ServicePage({
             <h2 className="cta-anim text-3xl sm:text-4xl lg:text-5xl font-semibold text-white text-balance tracking-[-0.05em] leading-[1.05]">
               {cta.heading}
             </h2>
-            <div className="cta-anim mt-10 flex justify-center">
+            <div className="cta-anim mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
               <a
                 href="/contact"
                 className="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-white text-black text-sm font-medium transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-zinc-100 active:!scale-[0.97]"
@@ -290,6 +287,14 @@ export default function ServicePage({
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                 </svg>
               </a>
+              {cta.secondary && (
+                <a
+                  href={cta.secondary.href}
+                  className="text-sm text-white/70 underline underline-offset-4 decoration-white/30 transition-colors duration-200 hover:text-white hover:decoration-white"
+                >
+                  {cta.secondary.label}
+                </a>
+              )}
             </div>
           </Container>
         </section>

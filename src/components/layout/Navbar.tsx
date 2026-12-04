@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { navLinks, siteConfig } from '../../config/site';
-import { cn, scrollToSection } from '../../lib/utils';
+import { cn, isSectionLink, scrollToSection } from '../../lib/utils';
 import { HLMark } from '../ui/HLMark';
 
 export function Navbar() {
@@ -63,7 +63,10 @@ export function Navbar() {
 
   // Track active section
   useEffect(() => {
-    const sections = navLinks.map((l) => document.querySelector(l.href)).filter(Boolean) as HTMLElement[];
+    const sections = navLinks
+      .filter((l) => isSectionLink(l.href))
+      .map((l) => document.querySelector(l.href))
+      .filter(Boolean) as HTMLElement[];
     if (!sections.length) return;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -86,6 +89,13 @@ export function Navbar() {
   const scrollTo = (href: string) => {
     setMobileOpen(false);
     scrollToSection(href);
+  };
+
+  // Section links scroll in place; page links (e.g. /pricing) navigate as normal.
+  const onLinkClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!isSectionLink(href)) return;
+    e.preventDefault();
+    scrollTo(href);
   };
 
   return (
@@ -121,7 +131,7 @@ export function Navbar() {
                   <a
                     key={link.href}
                     href={link.href}
-                    onClick={(e) => { e.preventDefault(); scrollTo(link.href); }}
+                    onClick={(e) => onLinkClick(e, link.href)}
                     className={cn(
                       'text-sm tracking-wide px-4 py-2 rounded-full',
                       'transition-[color,background-color] duration-200 ease-[var(--ease-out)]',
@@ -194,7 +204,7 @@ export function Navbar() {
                 >
                   <a
                     href={link.href}
-                    onClick={(e) => { e.preventDefault(); scrollTo(link.href); }}
+                    onClick={(e) => onLinkClick(e, link.href)}
                     className={cn(
                       'text-2xl font-light tracking-wide transition-colors',
                       activeSection === link.href ? 'text-zinc-900' : 'text-zinc-400 hover:text-zinc-900'

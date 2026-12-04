@@ -11,7 +11,7 @@ export const siteConfig = {
   name: 'Hargrave Labs',
   tagline: 'AI Automation & Digital Excellence',
   description:
-    'Premium AI automation solutions and bespoke website design for businesses that demand excellence.',
+    'Custom websites and AI automation for tradies and small businesses across Australia.',
   email: 'hargravelabs@gmail.com',
   phone: '+61 469 726 872',
   phoneHref: '+61469726872',
@@ -21,10 +21,12 @@ export const siteConfig = {
   },
 };
 
+// "#section" links scroll the home page; "/path" links open another page.
 export const navLinks: NavLink[] = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
   { label: 'Services', href: '#services' },
   { label: 'Portfolio', href: '#portfolio' },
+  { label: 'Pricing', href: '/pricing' },
   { label: 'Contact', href: '#contact' },
 ];

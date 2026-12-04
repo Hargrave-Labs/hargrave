@@ -101,7 +101,7 @@ export default function Contact({ headingLevel: Heading = 'h2' }: ContactProps) 
                 </span>
                 <div>
                   <p className="text-xs text-zinc-400 font-light">Schedule a Call</p>
-                  <p className="text-zinc-900 font-medium">Book a 15-min intro</p>
+                  <p className="text-zinc-900 font-medium">Book a free 30-min call</p>
                 </div>
               </div>
             </div>

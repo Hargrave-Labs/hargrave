@@ -29,8 +29,8 @@ const webContent = {
   desc: 'From high-converting landing pages to complex web applications, we build digital experiences that rank, engage, and drive revenue — engineered for performance from the ground up.',
   steps: webSteps,
   callout: {
-    label: 'Performance First',
-    text: 'Every site ships with 90+ Lighthouse scores, responsive design across all breakpoints, and SEO-ready architecture — no shortcuts.',
+    label: 'Built for Phones',
+    text: 'Every site is designed for phones first, works on every screen size and has the search basics set up from day one. No shortcuts.',
   },
   link: { label: 'Learn more about websites', href: '/services/websites' },
 };
@@ -41,8 +41,8 @@ const aiContent = {
   desc: 'We design and deploy AI-powered workflows that eliminate busywork, reduce errors, and free your team to focus on high-value decisions — not data entry.',
   steps: aiSteps,
   callout: {
-    label: 'Proven Impact',
-    text: 'Clients using our AI workflows report a 60% reduction in manual processing time and 3x faster response rates across customer-facing operations.',
+    label: 'Where We Start',
+    text: 'We automate the jobs that eat the most of your week first, and keep a person in the loop wherever a mistake would cost you.',
   },
   link: { label: 'Learn more about AI automation', href: '/services/ai-automation' },
 };

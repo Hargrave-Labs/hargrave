@@ -6,21 +6,22 @@ export default function Websites() {
     <ServicePage
       path="/services/websites"
       title="Website Design for Tradies and Small Businesses | Hargrave Labs"
-      description="Fast, mobile-first websites for tradies and owner-operators in Perth and Melbourne, built to turn Google searches into enquiries. Book a free 30-min call."
+      description="Fast, mobile-first websites for tradies and small businesses across Australia, built to turn Google searches into enquiries. $0 upfront, from $79 a month."
       service={{ name: 'Website design for tradies and small businesses', serviceType: 'Website design and development' }}
       label="Web Development"
-      heading="Websites for tradies and small businesses in Perth and Melbourne"
-      intro="Hargrave Labs designs and builds websites for tradies and owner-operated businesses in Perth, Melbourne and across Australia. Every site is built to load fast on a phone, say clearly what you do and where you work, and turn a Google search into a call, a booking or an enquiry."
+      heading="Websites for tradies and small businesses across Australia"
+      intro="Hargrave Labs designs and builds websites for tradies and owner-operated businesses right across Australia, from our bases in Perth and Melbourne. Every site is built to load fast on a phone, say clearly what you do and where you work, and turn a Google search into a call, a booking or an enquiry."
       wireframe={<WebWireframe />}
       list={{
         heading: 'What you get',
         items: [
           'A custom design built around your brand, not a template.',
           'Mobile-first pages that load fast on a phone, even on a worksite.',
-          'A clear section or page for each service you offer and the areas you cover, so Google and AI search tools know exactly what you do and where.',
-          'Online booking or an enquiry form that lands straight in your inbox.',
-          'An editor so you can change text, prices and photos yourself, if you want to.',
+          'Click-to-call buttons and a quote form that lands on your phone.',
+          'Your Google Business Profile set up properly with your job photos.',
+          'Changes done for you: text us and it’s done within 2 business days.',
           'Search basics set up from day one: page titles, descriptions, structured data and a sitemap.',
+          'On the $99 plan, its own page for each of your main services, so Google and AI search tools know exactly what you do.',
           'Fast, secure hosting on Cloudflare.',
         ],
       }}
@@ -28,13 +29,17 @@ export default function Websites() {
         heading: 'How it works',
         items: [
           { title: 'Free 30-minute call.', desc: 'You tell us how customers find you and what the site needs to do.' },
-          { title: 'Written quote and plan.', desc: 'You know the scope and the timeline before any work starts.' },
+          { title: 'Pick a plan.', desc: '$0 upfront, then $79 or $99 a month. Bigger builds get a written quote.' },
           { title: 'Design and build.', desc: 'You review the site as it takes shape.' },
           { title: 'Launch.', desc: 'Your site goes live on your domain, set up for Google from day one.' },
         ],
       }}
       recentWork={{ heading: 'Recent work' }}
-      cta={{ heading: 'Want a website that brings in work?', button: 'Book a free 30-minute call' }}
+      cta={{
+        heading: 'Want a website that brings in work?',
+        button: 'Book a free 30-minute call',
+        secondary: { label: 'See pricing', href: '/pricing' },
+      }}
     />
   );
 }

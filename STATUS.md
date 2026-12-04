@@ -4,6 +4,18 @@ Started 4 December 2026. Earlier history is in `git log`.
 
 ## Recent changes
 
+- **2026-12-04 (later):**
+  - **Pricing page and copy changes.**
+    - **New `/pricing` page:** two website plans ($79 and $99 a month, $0 upfront, 12 months, then the site is the client's), plus quoted custom work, the launch offer, what's included, pricing questions and Offer JSON-LD. Plans and terms live in `src/data/pricing.ts`.
+    - **Navigation:** Pricing is in the nav and footer. Nav links can now be page links as well as `#section` links.
+    - **Australia-wide:** titles, descriptions, headings and `areaServed` now say "across Australia". Where we're based (Perth and Melbourne) stays as a fact.
+    - **Numbers removed:** the invented stats and claims are gone ("50+ Projects Delivered", "98% Client Retention", "34% Avg. Cost Reduction", "60% reduction… 3x faster", "90+ Lighthouse scores"). The stats strip now shows the offer's terms.
+    - **FAQ:** rewritten for the plans. It answers what's included, what happens after 12 months, and changes done for you. It now asks whether we work "anywhere in Australia".
+  - **Checks run:** build, TypeScript and ESLint are clean, and all six routes are prerendered. In Chrome, `/pricing` renders at desktop and 390px widths with no console errors or sideways scrolling, and the nav Pricing link opens the page.
+  - **Open questions for Chris and Jas:**
+    - GST: whether the prices include it.
+    - What happens if a client cancels inside the 12 months.
+    - Whether booking costs extra, as the FAQ now says.
 - **2026-12-04:**
   - **Prerendering added.** `npm run build` now writes full HTML for `/`, `/privacy`, `/contact`, `/services/websites` and `/services/ai-automation` to `dist/<route>/index.html`. Each file has the page's text, title, meta, canonical and Open Graph tags, and its JSON-LD, and the browser hydrates it. Cloudflare `html_handling` is now `drop-trailing-slash` (DECISIONS.md D1).
   - **Checks run:** build, TypeScript and ESLint are clean.
