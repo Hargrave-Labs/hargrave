@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useHydrated } from '../hooks/useHydrated';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { CTABanner } from '../components/sections/CTABanner';
@@ -12,8 +13,13 @@ import Faq from '../sections/Faq';
 import Contact from '../sections/Contact';
 
 export default function Home() {
+  // The intro depends on this browser's session and motion settings, which the
+  // prerender can't know, so the prerendered HTML (and hydration) has no intro and a
+  // held hero. The browser's answer takes over before the first paint (useHydrated).
+  const hydrated = useHydrated();
   const [introDone, setIntroDone] = useState(
     () =>
+      typeof window === 'undefined' ||
       sessionStorage.getItem('hl-intro') === '1' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
@@ -29,7 +35,7 @@ export default function Home() {
         title="Hargrave Labs | Websites and AI Automation, Perth and Melbourne"
         description="Hargrave Labs designs fast websites and builds AI automations for tradies and small businesses in Perth and Melbourne. Book a free 30-min call."
       />
-      {showIntro && (
+      {hydrated && showIntro && (
         <IntroOverlay
           onComplete={() => setIntroDone(true)}
           onExited={() => setShowIntro(false)}
@@ -37,7 +43,7 @@ export default function Home() {
       )}
       <Navbar />
       <main className="flex-1">
-        <Hero introReady={introDone} />
+        <Hero introReady={hydrated && introDone} />
         <About />
         <Services />
         <Portfolio />

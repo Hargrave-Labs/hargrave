@@ -7,8 +7,9 @@ interface PageHeadProps {
   path: string;
 }
 
-// A page's own head tags. React 19 hoists them into <head>; main.tsx removes the
-// copies in index.html first so they don't double up.
+// A page's own head tags. React 19 hoists them into <head>. The build's prerender
+// writes them into each page's HTML, and React adopts those copies when it hydrates;
+// pages rendered from scratch drop index.html's copies first (main.tsx).
 export function PageHead({ title, description, path }: PageHeadProps) {
   const url = `${SITE_URL}${path}`;
 

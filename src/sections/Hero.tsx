@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '../hooks/useGSAP';
+import { useHydrated } from '../hooks/useHydrated';
 import { Container } from '../components/ui/Container';
 import { GrainOverlay } from '../components/ui/GrainOverlay';
 import { AuroraShader } from '../components/ui/AuroraShader';
@@ -20,6 +21,7 @@ function formatCityTime(timeZone: string) {
 }
 
 function useDualCityClock() {
+  const hydrated = useHydrated();
   const [times, setTimes] = useState(() => ({
     perth: formatCityTime('Australia/Perth'),
     melbourne: formatCityTime('Australia/Melbourne'),
@@ -35,7 +37,8 @@ function useDualCityClock() {
     return () => clearInterval(id);
   }, []);
 
-  return times;
+  // Prerendered HTML leaves the clock blank: the build's time would mismatch the visitor's.
+  return hydrated ? times : { perth: '', melbourne: '' };
 }
 
 interface HeroProps {

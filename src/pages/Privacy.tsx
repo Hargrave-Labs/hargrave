@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { siteConfig } from '../config/site';
 import { HLMark } from '../components/ui/HLMark';
 import { PageHead } from '../components/PageHead';
+import { CurrentYear } from '../components/CurrentYear';
 
 const LAST_UPDATED = '2 December 2026';
 
@@ -205,7 +206,7 @@ export default function Privacy() {
       </main>
 
       <footer className="mx-auto max-w-3xl px-6 pb-12 text-xs text-zinc-500">
-        &copy; {new Date().getFullYear()} {siteConfig.name}.{' '}
+        &copy; <CurrentYear /> {siteConfig.name}.{' '}
         <a href="/" className="underline underline-offset-2 hover:text-zinc-900">
           Back to the home page
         </a>

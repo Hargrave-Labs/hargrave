@@ -3,6 +3,7 @@ import { siteConfig } from '../config/site';
 import { Container } from '../components/ui/Container';
 import { HLMark } from '../components/ui/HLMark';
 import { PageHead } from '../components/PageHead';
+import { CurrentYear } from '../components/CurrentYear';
 import Contact from '../sections/Contact';
 
 // The home page's contact section on its own URL, so pages other than the home
@@ -29,12 +30,12 @@ export default function ContactPage() {
       </header>
 
       <main className="flex-1">
-        <Contact />
+        <Contact headingLevel="h1" />
       </main>
 
       <footer className="mx-4">
         <Container className="py-10 text-xs text-zinc-500">
-          &copy; {new Date().getFullYear()} {siteConfig.name}.{' '}
+          &copy; <CurrentYear /> {siteConfig.name}.{' '}
           <a href="/" className="underline underline-offset-2 hover:text-zinc-900">
             Back to the home page
           </a>

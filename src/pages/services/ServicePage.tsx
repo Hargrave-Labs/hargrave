@@ -7,6 +7,7 @@ import { Container } from '../../components/ui/Container';
 import { GrainOverlay } from '../../components/ui/GrainOverlay';
 import { HLMark } from '../../components/ui/HLMark';
 import { PageHead } from '../../components/PageHead';
+import { CurrentYear } from '../../components/CurrentYear';
 import { SITE_URL, siteConfig } from '../../config/site';
 import { cn } from '../../lib/utils';
 import { getPortfolioProjects, urlFor, type PortfolioProject } from '../../lib/sanity';
@@ -296,7 +297,7 @@ export default function ServicePage({
 
       <footer className="mx-4">
         <Container className="py-10 text-xs text-zinc-500">
-          &copy; {new Date().getFullYear()} {siteConfig.name}.{' '}
+          &copy; <CurrentYear /> {siteConfig.name}.{' '}
           <a href="/" className="underline underline-offset-2 hover:text-zinc-900">
             Back to the home page
           </a>

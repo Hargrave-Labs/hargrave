@@ -2,7 +2,9 @@
 // other host (the marketing domain, localhost) it lives under /portal.
 const APP_HOSTS = ['app.hargravelabs.com'];
 
-export const isPortalHost = APP_HOSTS.includes(window.location.hostname);
+// False in the build-time prerender (no window), which renders the marketing site.
+export const isPortalHost =
+  typeof window !== 'undefined' && APP_HOSTS.includes(window.location.hostname);
 
 // '' on the app subdomain (root), '/portal' everywhere else.
 export const PORTAL_BASE = isPortalHost ? '' : '/portal';
@@ -18,6 +20,7 @@ export function portalPath(sub = ''): string {
 export const CANONICAL_PORTAL_URL = 'https://app.hargravelabs.com';
 
 export function portalEntryHref(): string {
+  if (typeof window === 'undefined') return CANONICAL_PORTAL_URL; // build-time prerender
   const host = window.location.hostname;
   if (host === 'localhost' || host === '127.0.0.1') return '/portal/login';
   return CANONICAL_PORTAL_URL;

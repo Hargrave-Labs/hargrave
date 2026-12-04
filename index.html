@@ -6,7 +6,8 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- The home page's head tags, for crawlers and link previews that don't run JavaScript.
-         main.tsx removes everything marked data-fallback; each page renders its own (PageHead).
+         The build's prerender (scripts/prerender.mjs) replaces them with each page's own
+         PageHead tags; main.tsx removes them when it renders a page other than that one.
          The SITE_URL placeholders are filled in from src/config/site.ts by vite.config.ts. -->
     <title data-fallback>Hargrave Labs | Websites and AI Automation, Perth and Melbourne</title>
     <meta data-fallback name="description" content="Hargrave Labs designs fast websites and builds AI automations for tradies and small businesses in Perth and Melbourne. Book a free 30-min call." />
@@ -43,6 +44,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet" />
+    <!-- A prerendered page stays hidden until main.tsx has hydrated it, so the intro and
+         scroll animations start from a blank page, as they did before prerendering.
+         Crawlers read the markup regardless. Without JavaScript, show it. -->
+    <style>#root[data-prerendered]{visibility:hidden}</style>
+    <noscript><style>#root[data-prerendered]{visibility:visible}</style></noscript>
   </head>
   <body>
     <div id="root"></div>

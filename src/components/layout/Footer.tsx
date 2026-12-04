@@ -1,6 +1,7 @@
 import { siteConfig, navLinks } from '../../config/site';
 import { GrainOverlay } from '../ui/GrainOverlay';
 import { HLMark } from '../ui/HLMark';
+import { CurrentYear } from '../CurrentYear';
 import { scrollToSection } from '../../lib/utils';
 import { portalEntryHref } from '../../portal/routes';
 
@@ -66,7 +67,7 @@ export function Footer() {
 
         <div className="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-xs text-white/50">
-            &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.{' '}
+            &copy; <CurrentYear /> {siteConfig.name}. All rights reserved.{' '}
             <a href="/privacy" className="underline underline-offset-2 hover:text-white transition-colors duration-200">
               Privacy
             </a>
