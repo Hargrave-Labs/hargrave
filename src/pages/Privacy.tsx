@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { siteConfig } from '../config/site';
 import { HLMark } from '../components/ui/HLMark';
+import { PageHead } from '../components/PageHead';
 
 const LAST_UPDATED = '2 December 2026';
 
@@ -160,16 +161,16 @@ const sections: PolicySection[] = [
 
 export default function Privacy() {
   useEffect(() => {
-    const previous = document.title;
-    document.title = `Privacy policy | ${siteConfig.name}`;
     window.scrollTo(0, 0);
-    return () => {
-      document.title = previous;
-    };
   }, []);
 
   return (
     <div className="min-h-screen bg-surface text-zinc-600">
+      <PageHead
+        path="/privacy"
+        title={`Privacy policy | ${siteConfig.name}`}
+        description={`How ${siteConfig.name} handles personal information: what we collect, why, and what we do with it.`}
+      />
       <header className="mx-auto max-w-3xl px-6 pt-10">
         <a href="/" className="inline-flex items-center gap-2 text-zinc-900 font-semibold tracking-[-0.03em]">
           <HLMark className="h-[0.95em]" />

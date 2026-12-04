@@ -4,8 +4,10 @@ import { AiWireframe } from '../../sections/ServicesCardPeel';
 export default function AiAutomation() {
   return (
     <ServicePage
+      path="/services/ai-automation"
       title="AI Automation for Small Businesses | Hargrave Labs"
       description="We build AI and n8n automations that answer enquiries, send quotes and follow-ups, and keep your admin moving while you're on the tools. Free 30-min call."
+      service={{ name: 'AI automation for tradies and small businesses', serviceType: 'AI automation' }}
       label="AI Automation"
       heading="AI automation for tradies and small businesses"
       intro="Hargrave Labs builds automations that take repetitive admin off your plate: replying to new enquiries, sending quotes and reminders, updating your records and passing jobs to the right person. We build them on n8n and connect them to the tools you already use, so the only thing that changes is the admin you no longer have to do."

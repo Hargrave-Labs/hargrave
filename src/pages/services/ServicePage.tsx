@@ -6,16 +6,27 @@ import { useGSAP } from '../../hooks/useGSAP';
 import { Container } from '../../components/ui/Container';
 import { GrainOverlay } from '../../components/ui/GrainOverlay';
 import { HLMark } from '../../components/ui/HLMark';
-import { siteConfig } from '../../config/site';
+import { PageHead } from '../../components/PageHead';
+import { SITE_URL, siteConfig } from '../../config/site';
 import { cn } from '../../lib/utils';
 import { getPortfolioProjects, urlFor, type PortfolioProject } from '../../lib/sanity';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Same areas as the ProfessionalService JSON-LD in index.html.
+const areaServed = [
+  { '@type': 'City', name: 'Perth' },
+  { '@type': 'City', name: 'Melbourne' },
+  { '@type': 'Country', name: 'Australia' },
+];
+
 export interface ServicePageProps {
-  /** Document title and meta description for the page. */
+  /** The page's route, document title and meta description. */
+  path: string;
   title: string;
   description: string;
+  /** Name and serviceType for the page's Service JSON-LD. */
+  service: { name: string; serviceType: string };
   /** Eyebrow above the H1: the service's label in the home page Services section. */
   label: string;
   heading: string;
@@ -92,8 +103,10 @@ function RecentWork({ heading }: { heading: string }) {
 }
 
 export default function ServicePage({
+  path,
   title,
   description,
+  service,
   label,
   heading,
   intro,
@@ -107,19 +120,19 @@ export default function ServicePage({
   const pageRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
 
-  // index.html already carries the home page's title and description; swap them
-  // in place rather than adding a second description tag.
   useEffect(() => {
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const previous = { title: document.title, description: meta?.content };
-    document.title = title;
-    meta?.setAttribute('content', description);
     window.scrollTo(0, 0);
-    return () => {
-      document.title = previous.title;
-      if (previous.description !== undefined) meta?.setAttribute('content', previous.description);
-    };
-  }, [title, description]);
+  }, []);
+
+  const serviceJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.name,
+    description,
+    serviceType: service.serviceType,
+    areaServed,
+    provider: { '@id': `${SITE_URL}/#organization` },
+  };
 
   useGSAP(() => {
     const page = pageRef.current;
@@ -161,6 +174,12 @@ export default function ServicePage({
 
   return (
     <div ref={pageRef} className="min-h-screen flex flex-col bg-surface">
+      <PageHead path={path} title={title} description={description} />
+      {/* Escape "<" so the JSON can never close the script tag early. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd).replace(/</g, '\\u003c') }}
+      />
       <main className="flex-1">
         <section className="relative section-dark my-2">
           <div className="relative">

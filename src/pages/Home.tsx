@@ -3,6 +3,7 @@ import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { CTABanner } from '../components/sections/CTABanner';
 import { IntroOverlay } from '../components/IntroOverlay';
+import { PageHead } from '../components/PageHead';
 import Hero from '../sections/Hero';
 import About from '../sections/About';
 import Services from '../sections/ServicesCardPeel';
@@ -23,6 +24,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-surface">
+      <PageHead
+        path="/"
+        title="Hargrave Labs | Websites and AI Automation, Perth and Melbourne"
+        description="Hargrave Labs designs fast websites and builds AI automations for tradies and small businesses in Perth and Melbourne. Book a free 30-min call."
+      />
       {showIntro && (
         <IntroOverlay
           onComplete={() => setIntroDone(true)}

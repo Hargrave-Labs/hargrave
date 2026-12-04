@@ -4,8 +4,10 @@ import { WebWireframe } from '../../sections/ServicesCardPeel';
 export default function Websites() {
   return (
     <ServicePage
+      path="/services/websites"
       title="Website Design for Tradies and Small Businesses | Hargrave Labs"
       description="Fast, mobile-first websites for tradies and owner-operators in Perth and Melbourne, built to turn Google searches into enquiries. Book a free 30-min call."
+      service={{ name: 'Website design for tradies and small businesses', serviceType: 'Website design and development' }}
       label="Web Development"
       heading="Websites for tradies and small businesses in Perth and Melbourne"
       intro="Hargrave Labs designs and builds websites for tradies and owner-operated businesses in Perth, Melbourne and across Australia. Every site is built to load fast on a phone, say clearly what you do and where you work, and turn a Google search into a call, a booking or an enquiry."

@@ -3,6 +3,10 @@ interface NavLink {
   href: string;
 }
 
+// The production URL, no trailing slash. Canonicals, Open Graph URLs, JSON-LD,
+// index.html (via vite.config.ts) and the sitemap script all read it from here.
+export const SITE_URL = 'https://hargravelabs.com';
+
 export const siteConfig = {
   name: 'Hargrave Labs',
   tagline: 'AI Automation & Digital Excellence',
