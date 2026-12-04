@@ -32,6 +32,7 @@ const webContent = {
     label: 'Performance First',
     text: 'Every site ships with 90+ Lighthouse scores, responsive design across all breakpoints, and SEO-ready architecture — no shortcuts.',
   },
+  link: { label: 'Learn more about websites', href: '/services/websites' },
 };
 
 const aiContent = {
@@ -43,6 +44,7 @@ const aiContent = {
     label: 'Proven Impact',
     text: 'Clients using our AI workflows report a 60% reduction in manual processing time and 3x faster response rates across customer-facing operations.',
   },
+  link: { label: 'Learn more about AI automation', href: '/services/ai-automation' },
 };
 
 /* ─── Lazy-loaded wireframes (mobile perf) ─────────────────────────── */
@@ -80,7 +82,7 @@ function StepCard({
   );
 }
 
-function WebWireframe() {
+export function WebWireframe() {
   return (
     <div className="rounded-3xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/[0.06] p-1 shadow-2xl shadow-black/40">
       <div className="rounded-[1.35rem] bg-zinc-900 p-6 overflow-hidden">
@@ -120,7 +122,7 @@ function WebWireframe() {
   );
 }
 
-function AiWireframe() {
+export function AiWireframe() {
   return (
     <div className="rounded-3xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-emerald-500/[0.08] p-1 shadow-2xl shadow-black/40">
       <div className="rounded-[1.35rem] bg-zinc-900 p-6 overflow-hidden">
@@ -218,6 +220,16 @@ function CardContent({
             {content.callout.text}
           </p>
         </div>
+
+        <a
+          href={content.link.href}
+          className="mt-6 flex w-fit min-h-[44px] items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors duration-200"
+        >
+          {content.link.label}
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
       </div>
 
       <div className="hidden lg:block">
