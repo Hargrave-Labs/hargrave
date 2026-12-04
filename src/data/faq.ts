@@ -1,4 +1,4 @@
-import { NOTICE_DAYS, TERM_MONTHS, aud, plans } from './pricing';
+import { CHANGE_HOURS, NOTICE_DAYS, TERM_MONTHS, aud, plans } from './pricing';
 
 export interface FaqItem {
   question: string;
@@ -14,13 +14,12 @@ const [website, servicePages] = plans;
 export const faqs: FaqItem[] = [
   {
     question: 'How much does a website cost?',
-    answer: `$0 upfront, then ${aud(website.price)} a month, or ${aud(servicePages.price)} a month with its own page for each of your main services. There's no GST to add, and after ${TERM_MONTHS} payments the site is yours. Online booking, a content editor, web apps and AI automation are quoted on top. Our pricing page has the details.`,
+    answer: `$0 upfront, then ${aud(website.price)} a month with an editor so you can change your own photos and text, or ${aud(servicePages.price)} a month with its own page for each of your main services and up to ${CHANGE_HOURS} hour of changes a month done for you. There's no GST to add, and after ${TERM_MONTHS} payments the site is yours. Online booking, a content editor, web apps and AI automation are quoted on top. Our pricing page has the details.`,
     link: { text: 'pricing page', href: '/pricing' },
   },
   {
     question: "What's included in the monthly price?",
-    answer:
-      "The design and build, hosting, your Google Business Profile set up with your job photos, click-to-call and a quote form that lands on your phone, and changes done for you within 2 business days. There's nothing to pay upfront.",
+    answer: `The design and build, hosting, your Google Business Profile set up with your job photos, click-to-call and a quote form that lands on your phone, and an editor (CMS) so you can change your own photos and text. The ${aud(servicePages.price)} plan adds a page for each main service and up to ${CHANGE_HOURS} hour of changes a month, done for you. There's nothing to pay upfront.`,
   },
   {
     question: 'Can I cancel?',
@@ -36,8 +35,7 @@ export const faqs: FaqItem[] = [
   },
   {
     question: 'Can I update my website myself?',
-    answer:
-      "You don't have to: text us what you want changed and it's done within 2 business days. If you'd rather do it yourself, we can add a simple content editor so you can change services, prices, photos and text without touching code.",
+    answer: `Yes. Every site comes with a simple editor (CMS), so you can change your photos and text without touching code. On the ${aud(servicePages.price)} plan we also make up to ${CHANGE_HOURS} hour of changes a month for you.`,
   },
   {
     question: 'How long does a website take to build?',

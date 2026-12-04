@@ -7,7 +7,7 @@ import { Container } from '../components/ui/Container';
 import { GrainOverlay } from '../components/ui/GrainOverlay';
 import { ContainerScroll } from '../components/ui/container-scroll-animation';
 import { getPortfolioProjects, type PortfolioProject } from '../lib/sanity';
-import { TERM_MONTHS, plans } from '../data/pricing';
+import { CHANGE_HOURS, TERM_MONTHS, plans } from '../data/pricing';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,7 +17,7 @@ const lowestPrice = Math.min(...plans.map((plan) => plan.price));
 const stats = [
   { value: '$0', label: 'Upfront on website plans' },
   { value: `$${lowestPrice}`, label: 'A month for a website plan' },
-  { value: '2', label: 'Business days to make your changes' },
+  { value: `${CHANGE_HOURS} hr`, label: 'Of changes a month, done for you, on $99' },
   { value: `${TERM_MONTHS}`, label: 'Months, then the site is yours' },
 ];
 

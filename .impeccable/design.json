@@ -274,40 +274,22 @@
           "#f4f5f2"
         ]
       },
-      "aurora-teal": {
+      "aurora-emerald": {
         "role": "primary",
-        "displayName": "Aurora Teal",
-        "canonical": "#009689",
+        "displayName": "Aurora Emerald",
+        "canonical": "#10b981",
         "tonalRamp": [
-          "#022f2e",
-          "#0b4f4a",
-          "#005f5a",
-          "#00786f",
-          "#009689",
-          "#00bba7",
-          "#00d5be",
-          "#46ecd5",
-          "#96f7e4",
-          "#cbfbf1",
-          "#f0fdfa"
-        ]
-      },
-      "aurora-teal-deep": {
-        "role": "primary",
-        "displayName": "Aurora Teal Deep",
-        "canonical": "#00786f",
-        "tonalRamp": [
-          "#022f2e",
-          "#0b4f4a",
-          "#005f5a",
-          "#00786f",
-          "#009689",
-          "#00bba7",
-          "#00d5be",
-          "#46ecd5",
-          "#96f7e4",
-          "#cbfbf1",
-          "#f0fdfa"
+          "#002c22",
+          "#004f3b",
+          "#006045",
+          "#007a55",
+          "#009966",
+          "#00bc7d",
+          "#00d492",
+          "#5ee9b5",
+          "#a4f4cf",
+          "#d0fae5",
+          "#ecfdf5"
         ]
       }
     },
@@ -472,7 +454,7 @@
       "refersTo": "ownership-track",
       "description": "/pricing signature: 12 payment segments, emerald for paid, with a ringed thumb.",
       "html": "<div class=\"ds-track\"><span class=\"on\"></span><span class=\"on\"></span><span class=\"on\"></span><span class=\"on\"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><i class=\"ds-thumb\" style=\"left:calc(33.33% - 2px)\"></i></div>",
-      "css": ".ds-track { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; cursor: pointer; } .ds-track span { height: 48px; border-radius: 3px; background: #e4e4e7; transition: background-color 300ms cubic-bezier(0.23,1,0.32,1); } .ds-track span.on { background: #009689; } .ds-track span:hover { background: rgba(0,150,137,0.2); } .ds-track span.on:hover { background: #00bc7d; } .ds-thumb { position: absolute; top: 50%; width: 32px; height: 32px; transform: translate(-50%, -50%); border-radius: 9999px; border: 2px solid #18181b; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); pointer-events: none; }"
+      "css": ".ds-track { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; cursor: pointer; } .ds-track span { height: 48px; border-radius: 3px; background: #e4e4e7; transition: background-color 300ms cubic-bezier(0.23,1,0.32,1); } .ds-track span.on { background: #10b981; } .ds-track span:hover { background: rgba(16,185,129,0.2); } .ds-track span.on:hover { background: #00bc7d; } .ds-thumb { position: absolute; top: 50%; width: 32px; height: 32px; transform: translate(-50%, -50%); border-radius: 9999px; border: 2px solid #18181b; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.18); pointer-events: none; }"
     },
     {
       "name": "Underline Input",

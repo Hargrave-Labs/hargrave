@@ -25,7 +25,7 @@ Hargrave Labs is a two-person studio: Chris Patrick in Perth and Jas Bhasin in M
 
 - A custom site, not a template, with no upfront cost.
 - A flat monthly price, and the client owns the site after 12 months.
-- Changes are done for them within 2 business days.
+- On $79 the client edits their own photos and text with a simple editor (CMS). On $99, up to 1 hour of changes a month is done for them.
 - The Google Business Profile setup is part of the build.
 - The two founders do the work themselves, so there are no account managers or offshore hand-offs. (inferred)
 
@@ -45,7 +45,9 @@ Hargrave Labs is a two-person studio: Chris Patrick in Perth and Jas Bhasin in M
   - **Upfront:** $0 on both plans.
   - **Ownership:** the site belongs to the client after 12 monthly payments. After that, they can stay month to month for hosting and changes.
   - **GST:** none. Hargrave Labs is not registered for GST.
-  - **Quoted on top:** online booking, content editors, web apps and AI automation.
+  - **Website ($79):** comes set up with a simple editor (CMS) so the client changes their own photos and text. It does not include changes done for them.
+  - **Website + service pages ($99):** adds its own page for each main service and up to 1 hour of changes a month done for them (Chris, 2026-12-04).
+  - **Quoted on top:** online booking, changes beyond the plan (Claude's assumption; confirm), web apps and AI automation.
   - **No launch or discount offer.** The old "first five clients half price" offer is deleted.
 - **Cancelling:** no lock-in. Clients can cancel any time with 30 days' notice. If they cancel inside the first 12 months, they can keep the site by paying the months left on the plan; otherwise the site comes down. (Claude's call, delegated by Chris on 2026-12-04; confirm.)
 - **Never invent numbers or claims.** No project counts, retention, results percentages, speed scores, testimonials or reviews.

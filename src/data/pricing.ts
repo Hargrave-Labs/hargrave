@@ -14,19 +14,21 @@ export interface Plan {
 export const TERM_MONTHS = 12;
 /** Notice to cancel, any time. */
 export const NOTICE_DAYS = 30;
+/** Changes we make for the client each month, on the $99 plan only (Chris, 2026-12-04). */
+export const CHANGE_HOURS = 1;
 
 export const plans: Plan[] = [
   {
     id: 'website',
     name: 'Website',
     price: 79,
-    summary: 'A custom site built to turn Google searches into calls and quote requests.',
+    summary: 'A custom site with a simple editor (CMS) built in, so you can change your own photos and text whenever you like.',
   },
   {
     id: 'service-pages',
     name: 'Website + service pages',
     price: 99,
-    summary: 'The same site, plus its own page for each of your main services, so every job people search for has a page to land on.',
+    summary: `Everything in Website, plus its own page for each of your main services and up to ${CHANGE_HOURS} hour of changes a month, done for you.`,
   },
 ];
 
@@ -36,7 +38,7 @@ export const included: { name: string; detail: string }[] = [
   { name: 'Phones first', detail: 'Pages that load fast on a phone, even on a worksite.' },
   { name: 'Calls and quotes', detail: 'Click-to-call buttons and a quote form that lands on your phone.' },
   { name: 'Google Business Profile', detail: 'Set up properly with your job photos, as part of the build.' },
-  { name: 'Changes done for you', detail: "Text us what to change and it's done within 2 business days." },
+  { name: 'Your own editor (CMS)', detail: 'Change your photos and text yourself, whenever you like.' },
   { name: 'Search basics', detail: 'Page titles, descriptions, structured data and a sitemap from day one.' },
   { name: 'Hosting', detail: 'On Cloudflare, included in the monthly price.' },
 ];
@@ -47,7 +49,10 @@ export const extras: { name: string; detail: string; href?: string }[] = [
     name: 'Online booking',
     detail: 'Customers pick a service and a time on your site, through a booking system such as Square Appointments.',
   },
-  { name: 'A content editor', detail: 'Change your own services, prices, photos and text without touching code.' },
+  {
+    name: 'Changes made for you',
+    detail: `On the $79 plan, or past the ${CHANGE_HOURS} hour a month that comes with the $99 plan.`,
+  },
   { name: 'Web applications', detail: 'Tools your business runs on, built to order.' },
   {
     name: 'AI automation',

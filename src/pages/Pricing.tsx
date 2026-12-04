@@ -8,7 +8,7 @@ import { PageHead } from '../components/PageHead';
 import { CurrentYear } from '../components/CurrentYear';
 import { SITE_URL, siteConfig } from '../config/site';
 import { cn } from '../lib/utils';
-import { NOTICE_DAYS, TERM_MONTHS, aud, extras, included, keepSiteCost, plans, type Plan } from '../data/pricing';
+import { CHANGE_HOURS, NOTICE_DAYS, TERM_MONTHS, aud, extras, included, keepSiteCost, plans, type Plan } from '../data/pricing';
 
 // /pricing answers the questions a tradie asks about price, in the order they ask them,
 // each with the real number. Ruled lists, no cards; prices in the home hero's serif.
@@ -82,8 +82,8 @@ function TextLink({ href, children, dark = false }: { href: string; children: Re
 const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 
 /** Pick a plan and the payment you'd leave after; read what keeping the site costs.
- * The fill is teal-600/700: the nearest defined colours to the hero aurora as it renders
- * (hue ~172), which is the green visitors remember, not the lighter emerald tokens. */
+ * The fill is #10b981, the core emerald of the home hero's aurora (AuroraShader cEmerald),
+ * a step darker than the light accent; emerald-600 (#009966, the site's link hover) once owned. */
 function OwnershipTrack() {
   const [planId, setPlanId] = useState<Plan['id']>(plans[0].id);
   const [monthsPaid, setMonthsPaid] = useState(4);
@@ -190,10 +190,10 @@ function OwnershipTrack() {
                 'h-12 rounded-[3px] transition-colors duration-300 ease-[var(--ease-out)] motion-reduce:transition-none',
                 i < monthsPaid
                   ? owned
-                    ? 'bg-teal-700'
-                    : 'bg-teal-600'
+                    ? 'bg-emerald-600'
+                    : 'bg-[#10b981]'
                   : hover !== null && i < hover
-                    ? 'bg-teal-600/20'
+                    ? 'bg-[#10b981]/20'
                     : 'bg-zinc-200'
               )}
             />
@@ -219,7 +219,7 @@ function OwnershipTrack() {
       </div>
       <div className="mt-3 flex justify-between text-xs text-zinc-500 tabular-nums">
         <span>1st payment</span>
-        <span className={cn(owned && 'font-medium text-teal-700')}>{ordinal(TERM_MONTHS)} payment: yours</span>
+        <span className={cn(owned && 'font-medium text-emerald-700')}>{ordinal(TERM_MONTHS)} payment: yours</span>
       </div>
 
       <div className="mt-10 border-t border-zinc-200 pt-8" aria-live="polite">
@@ -233,7 +233,7 @@ function OwnershipTrack() {
           initial={enter}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className={cn('mt-2 text-[clamp(3rem,6vw,4.5rem)] leading-none tabular-nums', owned ? 'text-teal-700' : 'text-zinc-900')}
+          className={cn('mt-2 text-[clamp(3rem,6vw,4.5rem)] leading-none tabular-nums', owned ? 'text-emerald-600' : 'text-zinc-900')}
           style={{ fontFamily: serif }}
         >
           {owned ? 'The site is yours' : aud(cost)}
@@ -341,7 +341,8 @@ export default function Pricing() {
           <Container>
             <h2 className={questionHeading}>What do I get for {aud(lowest)} a month?</h2>
             <p className="mt-5 max-w-[56ch] text-lg text-zinc-600 leading-relaxed text-pretty">
-              All of this. The {aud(plans[1].price)} plan adds its own page for each of your main services.
+              All of this. The {aud(plans[1].price)} plan adds its own page for each of your main services and up to{' '}
+              {CHANGE_HOURS} hour of changes a month, done for you.
             </p>
             <dl className="mt-12 grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
               {included.map((item) => (

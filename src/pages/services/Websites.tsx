@@ -19,9 +19,9 @@ export default function Websites() {
           'Mobile-first pages that load fast on a phone, even on a worksite.',
           'Click-to-call buttons and a quote form that lands on your phone.',
           'Your Google Business Profile set up properly with your job photos.',
-          'Changes done for you: text us and it’s done within 2 business days.',
+          'A simple editor (CMS), so you can change your own photos and text.',
           'Search basics set up from day one: page titles, descriptions, structured data and a sitemap.',
-          'On the $99 plan, its own page for each of your main services, so Google and AI search tools know exactly what you do.',
+          'On the $99 plan, its own page for each of your main services, so Google and AI search tools know exactly what you do, plus up to 1 hour of changes a month, done for you.',
           'Fast, secure hosting on Cloudflare.',
         ],
       }}
