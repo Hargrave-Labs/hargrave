@@ -7,7 +7,12 @@ import { siteConfig } from '../config/site';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Contact() {
+interface ContactProps {
+  /** h1 where this section is the whole page (/contact); h2 on the home page. */
+  headingLevel?: 'h1' | 'h2';
+}
+
+export default function Contact({ headingLevel: Heading = 'h2' }: ContactProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -51,9 +56,9 @@ export default function Contact() {
             <span className="contact-anim inline-block text-[11px] font-bold tracking-[0.2em] uppercase text-zinc-400 px-3 py-1.5 rounded-full border border-zinc-300 mb-6">
               Get Started
             </span>
-            <h2 className="contact-anim text-3xl sm:text-4xl lg:text-5xl font-semibold text-zinc-900 tracking-[-0.04em] leading-[1.05]">
+            <Heading className="contact-anim text-3xl sm:text-4xl lg:text-5xl font-semibold text-zinc-900 tracking-[-0.04em] leading-[1.05]">
               Get in touch
-            </h2>
+            </Heading>
             <p className="contact-anim mt-6 text-zinc-500 leading-relaxed font-light text-lg max-w-md">
               Have a project in mind or questions about our services? Our team is
               ready to help you build something exceptional.
@@ -96,7 +101,7 @@ export default function Contact() {
                 </span>
                 <div>
                   <p className="text-xs text-zinc-400 font-light">Schedule a Call</p>
-                  <p className="text-zinc-900 font-medium">Book a 15-min intro</p>
+                  <p className="text-zinc-900 font-medium">Book a free 30-min call</p>
                 </div>
               </div>
             </div>

@@ -2,6 +2,10 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { Suspense, lazy } from 'react';
 import Home from './pages/Home';
 import Privacy from './pages/Privacy';
+import ContactPage from './pages/ContactPage';
+import Pricing from './pages/Pricing';
+import Websites from './pages/services/Websites';
+import AiAutomation from './pages/services/AiAutomation';
 import { isPortalHost } from './portal/routes';
 
 const PortalApp = lazy(() => import('./portal/PortalApp'));
@@ -39,12 +43,24 @@ function App() {
   // Marketing domain (and localhost): marketing at /, portal under /portal.
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/portal/*" element={<Suspense fallback={portalFallback}><PortalApp /></Suspense>} />
-      </Routes>
+      <MarketingRoutes />
     </BrowserRouter>
+  );
+}
+
+// The marketing site's routes. entry-server.tsx prerenders every public one at build
+// time (scripts/prerender.mjs), inside a StaticRouter instead of the BrowserRouter.
+export function MarketingRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/pricing" element={<Pricing />} />
+      <Route path="/services/websites" element={<Websites />} />
+      <Route path="/services/ai-automation" element={<AiAutomation />} />
+      <Route path="/portal/*" element={<Suspense fallback={portalFallback}><PortalApp /></Suspense>} />
+    </Routes>
   );
 }
 

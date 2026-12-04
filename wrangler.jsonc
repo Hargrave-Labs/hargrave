@@ -6,6 +6,9 @@
     "enabled": true
   },
   "assets": {
+    // Serve the prerendered dist/privacy/index.html at /privacy (the canonical URL),
+    // not as a redirect to /privacy/. DECISIONS.md D1.
+    "html_handling": "drop-trailing-slash",
     "not_found_handling": "single-page-application"
   },
   "compatibility_flags": [

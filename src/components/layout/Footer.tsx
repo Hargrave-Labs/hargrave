@@ -1,7 +1,8 @@
 import { siteConfig, navLinks } from '../../config/site';
 import { GrainOverlay } from '../ui/GrainOverlay';
 import { HLMark } from '../ui/HLMark';
-import { scrollToSection } from '../../lib/utils';
+import { CurrentYear } from '../CurrentYear';
+import { isSectionLink, scrollToSection } from '../../lib/utils';
 import { portalEntryHref } from '../../portal/routes';
 
 export function Footer() {
@@ -27,7 +28,11 @@ export function Footer() {
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    onClick={(e) => { e.preventDefault(); scrollToSection(link.href); }}
+                    onClick={(e) => {
+                      if (!isSectionLink(link.href)) return;
+                      e.preventDefault();
+                      scrollToSection(link.href);
+                    }}
                     className="text-sm text-white/55 hover:text-white transition-[color,transform] duration-200 ease-[var(--ease-out)] hover:translate-x-0.5 font-light"
                   >
                     {link.label}
@@ -66,7 +71,7 @@ export function Footer() {
 
         <div className="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-xs text-white/50">
-            &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.{' '}
+            &copy; <CurrentYear /> {siteConfig.name}. All rights reserved.{' '}
             <a href="/privacy" className="underline underline-offset-2 hover:text-white transition-colors duration-200">
               Privacy
             </a>

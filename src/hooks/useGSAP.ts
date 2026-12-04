@@ -13,9 +13,10 @@ export function useGSAP(
 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) {
-      // Skip animations but ensure elements are visible
+      // Skip animations but ensure elements are visible. Prerendered HTML writes
+      // inline styles without the space ("opacity:0"), so match both forms.
       if (scope?.current) {
-        const hidden = scope.current.querySelectorAll('[style*="opacity: 0"]');
+        const hidden = scope.current.querySelectorAll('[style*="opacity: 0"], [style*="opacity:0"]');
         hidden.forEach((el) => ((el as HTMLElement).style.opacity = '1'));
       }
       return;
