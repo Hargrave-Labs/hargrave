@@ -7,6 +7,7 @@ import Hero from '../sections/Hero';
 import About from '../sections/About';
 import Services from '../sections/ServicesCardPeel';
 import Portfolio from '../sections/Portfolio';
+import Faq from '../sections/Faq';
 import Contact from '../sections/Contact';
 
 export default function Home() {
@@ -34,6 +35,7 @@ export default function Home() {
         <About />
         <Services />
         <Portfolio />
+        <Faq />
         <CTABanner />
         <Contact />
       </main>
