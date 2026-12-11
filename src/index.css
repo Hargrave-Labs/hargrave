@@ -21,25 +21,19 @@
   --color-surface-elevated: #f5f6f5;
   --color-surface-card: #0f1210;
 
+  /* The two grounds and their text: paper (surface) and night, ink and bone. */
+  --color-ink: #18181b;
+  --color-night: #0a0b0a;
+  --color-bone: #f4f5f2;
+
   --font-heading: 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
+  /* Instrument Serif: each page's h1 (.display-heading) and the intro wordmark, nothing else. */
+  --font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
 
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-
-  --animate-fade-in-up: fade-in-up 0.8s var(--ease-smooth) both;
-}
-
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @keyframes fadeIn {
@@ -53,7 +47,8 @@
   }
 }
 
-/* Drifting green blobs for the no-WebGL aurora fallback (see AuroraShader). */
+/* Drifting green blobs of the CSS aurora (AuroraGlow): every night band, and the hero
+   when WebGL is unavailable. Frozen under reduced motion (below). */
 @keyframes aurora-drift-a {
   0% {
     transform: translate3d(0, 0, 0) scale(1.05);
@@ -79,6 +74,8 @@
   }
 
   html {
+    /* framer-motion's useScroll measures against <html>; a static root logs a warning */
+    position: relative;
     scroll-behavior: auto;
     background-color: var(--color-surface);
     color: #3f3f46;
@@ -92,9 +89,10 @@
     margin: 0;
   }
 
+  /* Pale emerald under dark emerald text: readable on paper and on night alike. */
   ::selection {
-    background-color: rgba(52, 211, 153, 0.25);
-    color: #f0fdf4;
+    background-color: #a7f3d0;
+    color: #022c22;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -106,69 +104,37 @@
   }
 }
 
-@layer utilities {
-  .text-balance {
+@layer components {
+  /* The page h1: Instrument Serif, set tight and balanced. Size and colour come from
+     utilities (PageHeading in components/ui/Typography.tsx sets both). */
+  .display-heading {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.018em;
+    line-height: 1.03;
     text-wrap: balance;
   }
 
-  .glass {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+  .aurora-drift-a {
+    animation: aurora-drift-a 26s ease-in-out infinite alternate;
+    will-change: transform;
   }
 
-  .glass-strong {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+  .aurora-drift-b {
+    animation: aurora-drift-b 34s ease-in-out infinite alternate;
+    will-change: transform;
   }
 
-  .glass-card {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1rem;
+  /* scrollToSection focuses the section it lands on, as an anchor jump would. The
+     section itself never shows a ring. */
+  [id][tabindex='-1']:focus {
+    outline: none;
   }
+}
 
-  .dark-gradient {
-    background: linear-gradient(180deg, rgba(24, 24, 27, 0.4) 0%, rgba(24, 24, 27, 0.9) 100%);
-  }
-
-  .dark-gradient-subtle {
-    background: linear-gradient(180deg, #050706 0%, #090a09 50%, #18181B 100%);
-  }
-
-  .section-dark {
-    background: linear-gradient(180deg, #050706 0%, #0a0b0a 100%);
-    position: relative;
-    border-radius: 2.5rem;
-    margin-left: 1rem;
-    margin-right: 1rem;
-    overflow: hidden;
-  }
-
-  .grain-overlay {
-    position: relative;
-  }
-
-  .grain-overlay::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: 0.15;
-    pointer-events: none;
-    z-index: 1;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 256px 256px;
-    border-radius: inherit;
-  }
-
-  .section-rounded {
-    border-radius: 2.5rem;
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
   }
 
   .label-style {
@@ -192,19 +158,15 @@
   }
 }
 
-/* Gate hover animations behind pointer capability */
-@media (hover: hover) and (pointer: fine) {
-  .hover-lift {
-    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
-  }
-  .hover-lift:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.2);
-  }
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  /* The CSS aurora holds still. */
+  .aurora-drift-a,
+  .aurora-drift-b {
+    animation: none;
+    will-change: auto;
+  }
+
   *,
   *::before,
   *::after {
@@ -212,20 +174,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* Mobile scroll performance */
-@media (max-width: 767px) {
-  .section-dark {
-    will-change: auto;
-  }
-
-  /* Disable backdrop-filter on mobile during scroll for perf */
-  .glass-card,
-  .glass,
-  .glass-strong {
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
   }
 }

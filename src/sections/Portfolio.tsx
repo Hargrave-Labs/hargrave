@@ -1,24 +1,41 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useId } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { motion } from 'framer-motion';
 import { useGSAP } from '../hooks/useGSAP';
 import { Container } from '../components/ui/Container';
-import { GrainOverlay } from '../components/ui/GrainOverlay';
+import { NightBand } from '../components/ui/NightBand';
 import { ContainerScroll } from '../components/ui/container-scroll-animation';
+import { Eyebrow, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
 import { getPortfolioProjects, type PortfolioProject } from '../lib/sanity';
+import { cn, focusRing } from '../lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const stats = [
-  { value: '50+', label: 'Projects Delivered' },
-  { value: '98%', label: 'Client Retention' },
-  { value: '34%', label: 'Avg. Cost Reduction' },
-  { value: '< 48h', label: 'Response Time' },
-];
+/**
+ * A project's live site in the device frame. It fades in over the frame's zinc screen once
+ * it has loaded, so the frame never shows a blank white box while the site boots.
+ */
+function ProjectPreview({ project }: { project: PortfolioProject }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <iframe
+      src={project.websiteUrl}
+      title={project.title}
+      onLoad={() => setLoaded(true)}
+      className={cn(
+        'h-full w-full pointer-events-none bg-white transition-opacity duration-500 ease-[var(--ease-out)]',
+        loaded ? 'opacity-100' : 'opacity-0'
+      )}
+      loading="lazy"
+      tabIndex={-1}
+      sandbox="allow-scripts allow-same-origin"
+    />
+  );
+}
 
 export default function Portfolio() {
   const headerRef = useRef<HTMLDivElement>(null);
+  const headingId = useId();
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -29,99 +46,75 @@ export default function Portfolio() {
       .finally(() => setLoading(false));
   }, []);
 
+  // The projects arrive after the page's scroll triggers were measured: re-measure once
+  // they're in, so the sections below this one reveal where they now sit.
+  useEffect(() => {
+    if (!loading) ScrollTrigger.refresh();
+  }, [loading]);
+
   useGSAP(() => {
     if (!headerRef.current) return;
     gsap.from(headerRef.current.querySelectorAll('.port-anim'), {
-      y: 30,
+      y: 20,
       opacity: 0,
       duration: 0.8,
       stagger: 0.12,
       ease: 'power3.out',
-      scrollTrigger: { trigger: headerRef.current, start: 'top 80%' },
+      scrollTrigger: { trigger: headerRef.current, start: 'top 85%', once: true },
     });
   }, [], headerRef);
 
   return (
-    <section id="portfolio">
-      {/* Header on white background */}
-      <div ref={headerRef} className="py-20 lg:py-28">
-        <Container className="text-center">
-          <p className="port-anim label-style mb-4">Selected Work</p>
-          <h2 className="port-anim text-3xl sm:text-4xl lg:text-5xl font-semibold text-zinc-900 tracking-[-0.04em] leading-[1.05] text-balance">
+    <section id="portfolio" aria-labelledby={headingId}>
+      {/* Header on paper */}
+      <div ref={headerRef} className="mx-4 pt-20 pb-14 lg:pt-28 lg:pb-20">
+        <Container>
+          <Eyebrow className="port-anim">Selected Work</Eyebrow>
+          <SectionHeading id={headingId} className="port-anim mt-4 max-w-[20ch]">
             Projects that speak for themselves.
-          </h2>
-          <p className="port-anim mt-5 text-zinc-500 text-lg max-w-2xl mx-auto font-light leading-relaxed">
+          </SectionHeading>
+          <Lead className="port-anim mt-5">
             A curated selection of work that showcases our commitment to craft, innovation,
             and measurable results.
-          </p>
+          </Lead>
         </Container>
       </div>
 
-      {/* Showcase — dark section */}
-      <div className="relative section-dark py-8">
-        <GrainOverlay />
-        <div className="relative z-10">
-          {loading && (
-            <div className="flex justify-center py-32">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-            </div>
-          )}
-          {!loading && projects.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-32 text-center">
-              <p className="text-white/50 text-lg font-light">New work coming soon.</p>
-            </div>
-          )}
-          {projects.map((project) => (
-            <a
-              key={project._id}
-              href={project.websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block"
-            >
-              <ContainerScroll
-                titleComponent={
-                  <>
-                    <h3 className="text-3xl lg:text-4xl font-semibold text-white tracking-[-0.04em] leading-[1.05]">
-                      {project.title}
-                    </h3>
-                    <p className="text-lg text-white/55 mt-3 font-light">{project.description}</p>
-                  </>
-                }
-              >
-                <iframe
-                  src={project.websiteUrl}
-                  title={project.title}
-                  className="h-full w-full rounded-2xl pointer-events-none"
-                  loading="lazy"
-                  sandbox="allow-scripts allow-same-origin"
-                />
-              </ContainerScroll>
-            </a>
-          ))}
-        </div>
-      </div>
-
-      {/* Stats bar — light */}
-      <div className="py-16 lg:py-24">
-        <Container>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
-            {stats.map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                className="text-center"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                viewport={{ once: true, margin: '-50px' }}
-              >
-                <span className="text-4xl lg:text-5xl font-semibold text-zinc-900 tracking-tight">{stat.value}</span>
-                <p className="text-sm text-zinc-400 mt-2 font-light">{stat.label}</p>
-              </motion.div>
-            ))}
+      {/* Showcase: the night band */}
+      <NightBand as="div" glow={0.7} className="mb-4 py-8">
+        {loading && (
+          <div className="flex justify-center py-32">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
           </div>
-        </Container>
-      </div>
+        )}
+        {!loading && projects.length === 0 && (
+          <Container className="py-32">
+            <Lead tone="night">New work coming soon.</Lead>
+          </Container>
+        )}
+        {projects.map((project) => (
+          <a
+            key={project._id}
+            href={project.websiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn('block rounded-[2.5rem] active:transform-none', focusRing, 'focus-visible:-outline-offset-8')}
+          >
+            <ContainerScroll
+              titleComponent={
+                <>
+                  <Subheading tone="night">{project.title}</Subheading>
+                  <Lead tone="night" className="mt-3">
+                    {project.description}
+                  </Lead>
+                </>
+              }
+            >
+              <ProjectPreview project={project} />
+            </ContainerScroll>
+          </a>
+        ))}
+      </NightBand>
     </section>
   );
 }

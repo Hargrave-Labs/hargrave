@@ -11,10 +11,6 @@ export const siteConfig = {
   email: 'hargravelabs@gmail.com',
   phone: '+61 469 726 872',
   phoneHref: '+61469726872',
-  locations: {
-    perth: 'Perth, Western Australia',
-    melbourne: 'Melbourne, Victoria',
-  },
 };
 
 export const navLinks: NavLink[] = [

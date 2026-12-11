@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { cn } from '../../lib/utils';
+import { AuroraGlow } from './AuroraGlow';
 
 interface AuroraShaderProps {
   /** Extra classes for positioning; parent controls stacking (z-index). */
@@ -11,6 +12,18 @@ interface AuroraShaderProps {
    * knocked out of the green as dark negative space).
    */
   gated?: boolean;
+  /**
+   * Lay the field out over this element's box instead of the canvas's own. A canvas
+   * larger than the element then draws, at every point inside the element, exactly what
+   * a canvas filling the element would draw there. The full-screen intro uses it to hand
+   * off to the hero's own canvas without the aurora jumping.
+   */
+  frameRef?: RefObject<HTMLElement | null>;
+  /**
+   * Drive the headline shade live, from 0 (none, as gated={false}) to 1 (as gated), by
+   * tweening `current`. Overrides `gated`. The intro eases it in as it settles into the hero.
+   */
+  gateRef?: { current: number };
 }
 
 const VERTEX_SOURCE = `#version 300 es
@@ -29,7 +42,9 @@ const FRAGMENT_SOURCE = `#version 300 es
 precision highp float;
 
 uniform float u_time;
-uniform vec2 u_resolution;
+// The box the field is laid out over, in device px from this canvas's bottom-left:
+// x, y, width, height. Normally the canvas itself (see frameRef).
+uniform vec4 u_frame;
 uniform vec2 u_mouse;
 uniform float u_dpr;
 uniform float u_gate;
@@ -86,8 +101,8 @@ vec2 warpField(vec2 p, float t) {
 }
 
 void main() {
-  vec2 uv = gl_FragCoord.xy / u_resolution.xy;
-  float aspect = u_resolution.x / u_resolution.y;
+  vec2 uv = (gl_FragCoord.xy - u_frame.xy) / u_frame.zw;
+  float aspect = u_frame.z / u_frame.w;
   vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * 1.7;
 
   float t = u_time;
@@ -156,7 +171,7 @@ void main() {
   blobA *= shade;
   blobB *= shade * 0.88;
 
-  vec3 base = mix(vec3(0.0196, 0.0275, 0.0235), vec3(0.0392, 0.0471, 0.0431), uv.y);
+  vec3 base = mix(vec3(0.0196, 0.0275, 0.0235), vec3(0.0392, 0.0471, 0.0431), clamp(uv.y, 0.0, 1.0));
 
   // Spectral shift across the flow: emerald -> teal -> cool cyan-mint,
   // tied directly to field1's own value so brightness and hue co-vary —
@@ -205,6 +220,15 @@ void main() {
 // prefers-reduced-motion is set.
 const STATIC_TIME = 24.0;
 
+// One clock for every instance on the page, started lazily when the first shader mounts,
+// so the intro and the hero, each with its own canvas, draw the same moment of the field
+// and can hand off without a jump.
+let sharedEpochMs: number | null = null;
+function auroraEpoch() {
+  if (sharedEpochMs === null) sharedEpochMs = performance.now();
+  return sharedEpochMs;
+}
+
 function compileShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -250,7 +274,7 @@ function createProgram(gl: WebGL2RenderingContext): WebGLProgram | null {
   return program;
 }
 
-export function AuroraShader({ className, gated = true }: AuroraShaderProps) {
+export function AuroraShader({ className, gated = true, frameRef, gateRef }: AuroraShaderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [supported, setSupported] = useState(true);
   const pendingTeardownRef = useRef<{ timer: number; destroy: () => void } | null>(null);
@@ -258,6 +282,10 @@ export function AuroraShader({ className, gated = true }: AuroraShaderProps) {
   // setup effect; the value is constant per mount in practice.
   const gatedRef = useRef(gated);
   gatedRef.current = gated;
+  const frameTargetRef = useRef(frameRef);
+  frameTargetRef.current = frameRef;
+  const gateSourceRef = useRef(gateRef);
+  gateSourceRef.current = gateRef;
 
   useEffect(() => {
     // React StrictMode double-invokes effects in dev: mount -> cleanup ->
@@ -322,7 +350,7 @@ export function AuroraShader({ className, gated = true }: AuroraShaderProps) {
     gl.bindVertexArray(null);
 
     const uTimeLoc = gl.getUniformLocation(program, 'u_time');
-    const uResolutionLoc = gl.getUniformLocation(program, 'u_resolution');
+    const uFrameLoc = gl.getUniformLocation(program, 'u_frame');
     const uMouseLoc = gl.getUniformLocation(program, 'u_mouse');
     const uDprLoc = gl.getUniformLocation(program, 'u_dpr');
     const uGateLoc = gl.getUniformLocation(program, 'u_gate');
@@ -348,17 +376,42 @@ export function AuroraShader({ className, gated = true }: AuroraShaderProps) {
     const mouseTarget: [number, number] = [0.5, 0.5];
     const mouseCurrent: [number, number] = [0.5, 0.5];
 
+    // The element the field is laid out over (frameRef), or null for the canvas itself.
+    const frameTarget = () => {
+      const el = frameTargetRef.current?.current;
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 ? rect : null;
+    };
+    const frame: [number, number, number, number] = [0, 0, 1, 1];
+    function updateFrame() {
+      const target = frameTarget();
+      if (!target) {
+        frame[0] = 0;
+        frame[1] = 0;
+        frame[2] = canvas!.width;
+        frame[3] = canvas!.height;
+        return;
+      }
+      const c = canvas!.getBoundingClientRect();
+      frame[0] = (target.left - c.left) * dpr;
+      frame[1] = (c.bottom - target.bottom) * dpr;
+      frame[2] = target.width * dpr;
+      frame[3] = target.height * dpr;
+    }
+
     function drawFrame(timeSec: number) {
       if (needsResize) {
         resize();
         needsResize = false;
       }
+      updateFrame();
       gl!.useProgram(program);
       gl!.uniform1f(uTimeLoc, timeSec);
-      gl!.uniform2f(uResolutionLoc, canvas!.width, canvas!.height);
+      gl!.uniform4f(uFrameLoc, frame[0], frame[1], frame[2], frame[3]);
       gl!.uniform2f(uMouseLoc, mouseCurrent[0], mouseCurrent[1]);
       gl!.uniform1f(uDprLoc, dpr);
-      gl!.uniform1f(uGateLoc, gatedRef.current ? 1.0 : 0.0);
+      gl!.uniform1f(uGateLoc, gateSourceRef.current?.current ?? (gatedRef.current ? 1.0 : 0.0));
       gl!.uniform1i(uOctavesLoc, octaves);
       gl!.uniform1f(uMobileLoc, isMobile ? 1.0 : 0.0);
       gl!.bindVertexArray(vao);
@@ -372,7 +425,7 @@ export function AuroraShader({ className, gated = true }: AuroraShaderProps) {
 
     const shouldRun = () => !disposed && !reducedMotion && isIntersecting && isDocVisible;
 
-    const startTimeMs = performance.now();
+    const startTimeMs = auroraEpoch();
     let lastFrameMs = -Infinity;
 
     function loop(nowMs: number) {
@@ -424,14 +477,14 @@ export function AuroraShader({ className, gated = true }: AuroraShaderProps) {
     };
 
     const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = frameTarget() ?? canvas.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       mouseTarget[0] = (e.clientX - rect.left) / rect.width;
       mouseTarget[1] = 1 - (e.clientY - rect.top) / rect.height;
     };
 
-    // First frame.
-    drawFrame(reducedMotion ? STATIC_TIME : 0);
+    // First frame, at the shared clock's current moment.
+    drawFrame(reducedMotion ? STATIC_TIME : (performance.now() - startTimeMs) / 1000);
 
     if (!reducedMotion) {
       intersectionObserver = new IntersectionObserver(
@@ -469,62 +522,10 @@ export function AuroraShader({ className, gated = true }: AuroraShaderProps) {
   }, []);
 
   // Graceful fallback when WebGL2 is unavailable (hardware acceleration off,
-  // older device, lost context): slow-drifting blurred green blobs instead of
-  // a dead dark hero, so it still reads as a living aurora. Placement mirrors
-  // the shader — right/bottom-biased when gated (headline stays clear), fuller
-  // and more centered when not. The global prefers-reduced-motion rule freezes
-  // the drift for motion-sensitive users.
-  if (!supported) {
-    const blobs = gated
-      ? [
-          {
-            background:
-              'radial-gradient(42% 42% at 80% 74%, rgba(16,185,129,0.42) 0%, transparent 62%)',
-            animation: 'aurora-drift-a 26s ease-in-out infinite alternate',
-            blur: 40,
-          },
-          {
-            background:
-              'radial-gradient(46% 46% at 96% 98%, rgba(94,234,212,0.30) 0%, transparent 60%), radial-gradient(36% 36% at 66% 42%, rgba(45,212,191,0.24) 0%, transparent 58%)',
-            animation: 'aurora-drift-b 34s ease-in-out infinite alternate',
-            blur: 52,
-          },
-        ]
-      : [
-          {
-            background:
-              'radial-gradient(55% 55% at 60% 55%, rgba(16,185,129,0.40) 0%, transparent 62%)',
-            animation: 'aurora-drift-a 26s ease-in-out infinite alternate',
-            blur: 46,
-          },
-          {
-            background:
-              'radial-gradient(50% 50% at 32% 68%, rgba(45,212,191,0.26) 0%, transparent 60%), radial-gradient(45% 45% at 88% 32%, rgba(94,234,212,0.24) 0%, transparent 58%)',
-            animation: 'aurora-drift-b 34s ease-in-out infinite alternate',
-            blur: 54,
-          },
-        ];
-    return (
-      <div
-        aria-hidden="true"
-        className={cn('absolute inset-0 block overflow-hidden pointer-events-none', className)}
-      >
-        {blobs.map((blob, i) => (
-          <div
-            key={i}
-            className="absolute"
-            style={{
-              inset: '-25%',
-              background: blob.background,
-              filter: `blur(${blob.blur}px)`,
-              animation: blob.animation,
-              willChange: 'transform',
-            }}
-          />
-        ))}
-      </div>
-    );
-  }
+  // older device, lost context): the shared CSS aurora instead of a dead dark hero,
+  // so it still reads as a living aurora. Placement mirrors the shader: right and
+  // bottom when gated (headline stays clear), fuller and centred when not.
+  if (!supported) return <AuroraGlow gated={gated} className={className} />;
 
   return (
     <canvas

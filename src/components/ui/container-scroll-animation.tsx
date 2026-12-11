@@ -54,19 +54,29 @@ export const ContainerScroll = ({
   );
 };
 
+/**
+ * The title over the device: left-aligned to the frame's edge, drifting up as the frame
+ * settles. Below md it takes the page gutter (with the p-2 above, 24px, as Container's px-6).
+ */
 export const Header = ({ translate, titleComponent }: { translate: MotionValue<number>; titleComponent: React.ReactNode }) => {
   return (
     <motion.div
       style={{
         translateY: translate,
       }}
-      className="max-w-5xl mx-auto text-center"
+      className="max-w-5xl mx-auto px-4 md:px-0"
     >
       {titleComponent}
     </motion.div>
   );
 };
 
+/**
+ * The device: a flat zinc frame with a hairline edge, tilting flat as it scrolls in. The
+ * radii are concentric (outer = screen + padding) and there is no drop shadow. The screen
+ * is a quiet zinc surface that its content (a live site, an image) fills edge to edge, so
+ * it reads as a screen, not a hole, while that content loads.
+ */
 export const Card = ({
   rotate,
   scale,
@@ -82,12 +92,10 @@ export const Card = ({
       style={{
         rotateX: rotate,
         scale,
-        boxShadow:
-          '0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003',
       }}
-      className="max-w-5xl -mt-12 mx-auto h-[30rem] md:h-[40rem] w-full border border-white/10 p-2 md:p-6 bg-white/5 backdrop-blur-[12px] rounded-[2.5rem] shadow-2xl"
+      className="max-w-5xl -mt-12 mx-auto h-[30rem] md:h-[40rem] w-full rounded-3xl border border-white/10 bg-zinc-900 p-2 md:rounded-[2rem] md:p-4"
     >
-      <div className="h-full w-full overflow-hidden rounded-2xl bg-zinc-900 md:rounded-2xl md:p-4">
+      <div className="relative h-full w-full overflow-hidden rounded-2xl bg-zinc-800 [&>*]:absolute [&>*]:inset-0 [&>*]:h-full [&>*]:w-full">
         {children}
       </div>
     </motion.div>
