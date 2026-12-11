@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T02:37:41+00:00",
+  "title": "Design System: Hargrave Labs",
+  "extensions": {
+    "colorMeta": {
+      "aurora-emerald": {
+        "role": "primary",
+        "displayName": "Aurora Emerald",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#6ee7b7",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "emerald-glow": {
+        "role": "primary",
+        "displayName": "Emerald Glow",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#6ee7b7",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "emerald-deep": {
+        "role": "primary",
+        "displayName": "Emerald Deep",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#6ee7b7",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "emerald-focus": {
+        "role": "primary",
+        "displayName": "Emerald Focus",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#6ee7b7",
+          "#a7f3d0",
+          "#d1fae5"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "ink-raised": {
+        "role": "neutral",
+        "displayName": "Ink Raised",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "pewter": {
+        "role": "neutral",
+        "displayName": "Pewter",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "field-stroke": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "night-lift": {
+        "role": "neutral",
+        "displayName": "Night Lift",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ],
+        "canonical": "rgba(255, 255, 255, 0.03)"
+      },
+      "night-field": {
+        "role": "neutral",
+        "displayName": "Night Field",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ],
+        "canonical": "rgba(255, 255, 255, 0.04)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Each page's h1, Instrument Serif, balanced."
+      },
+      "display-hero": {
+        "displayName": "Display (hero)",
+        "purpose": "The hero headline only; reveals line by line from behind a mask."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Every section h2, left-aligned."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and discipline titles, privacy section headings."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "Compact card titles and numbered step titles."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The paragraph under a heading, max 56ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Card text, step descriptions, captions, actions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "The eyebrow: 11px uppercase emerald, never a pill."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "State changes: hovers, press, underline, nav tint crossfade."
+      },
+      {
+        "name": "ease-smooth",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Larger moves."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Symmetric transitions."
+      },
+      {
+        "name": "reveal",
+        "value": "y 16-24px + opacity, 0.8s power3.out, stagger 0.1-0.12s, once",
+        "purpose": "Every scroll reveal."
+      },
+      {
+        "name": "hero-line",
+        "value": "yPercent 110 -> 0, 0.85s expo.out, stagger 0.07s",
+        "purpose": "The hero headline's masked line reveal."
+      },
+      {
+        "name": "press",
+        "value": "scale 0.97, 150ms ease-out",
+        "purpose": "Press feedback on pills and links."
+      },
+      {
+        "name": "aurora-drift",
+        "value": "26s and 34s ease-in-out infinite alternate",
+        "purpose": "The CSS aurora glow in night bands; frozen under reduced motion."
+      },
+      {
+        "name": "intro-morph",
+        "value": "clip-path inset(0 round 0) -> the hero's rect and 40px radius",
+        "purpose": "The intro shrinking into the hero."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action (paper)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one pill per moment on paper: Ink, white text, arrow that slides on hover.",
+      "html": "<button class=\"ds-action\">Start a Conversation <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button>",
+      "css": ".ds-action { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1); background: var(--color-ink, #18181b); color: #fff; } .ds-action:hover { background: #27272a; } .ds-action:hover svg { translate: 2px 0; } .ds-action:active { scale: 0.97; } .ds-action:focus-visible { outline: 2px solid #059669; outline-offset: 4px; } .ds-action svg { transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1); }"
+    },
+    {
+      "name": "Primary Action (night)",
+      "kind": "button",
+      "refersTo": "button-primary-night",
+      "description": "The pill on the hero and in night bands: Bone with Night text.",
+      "html": "<div class=\"ds-night-wrap\"><button class=\"ds-action-night\">Book a consult <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button></div>",
+      "css": ".ds-night-wrap { background: var(--color-night, #0a0b0a); padding: 32px; border-radius: 24px; } .ds-action-night { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1); background: var(--color-bone, #f4f5f2); color: var(--color-night, #0a0b0a); } .ds-action-night:hover { background: #fff; } .ds-action-night:hover svg { translate: 2px 0; } .ds-action-night:active { scale: 0.97; } .ds-action-night:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 4px; } .ds-action-night svg { transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1); }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "button",
+      "refersTo": "text-link",
+      "description": "The secondary action: underlined text, never a second pill.",
+      "html": "<a class=\"ds-textlink\" href=\"#\">See our capabilities <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></a>",
+      "css": ".ds-textlink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; color: #18181b; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: rgba(24,24,27,0.3); transition: text-decoration-color 200ms cubic-bezier(0.23, 1, 0.32, 1); border-radius: 2px; } .ds-textlink svg { width: 14px; height: 14px; transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-textlink:hover { text-decoration-color: #18181b; } .ds-textlink:hover svg { translate: 4px 0; } .ds-textlink:focus-visible { outline: 2px solid #059669; outline-offset: 4px; }"
+    },
+    {
+      "name": "Field (paper)",
+      "kind": "input",
+      "refersTo": "input-paper",
+      "description": "The one input on paper: visible label, 48px white control, emerald focus ring.",
+      "html": "<label class=\"ds-field\"><span>Work Email</span><input type=\"email\" placeholder=\"john.smith@company.com\"></label>",
+      "css": ".ds-field { display: block; font-family: Inter, system-ui, sans-serif; max-width: 360px; } .ds-field span { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #18181b; } .ds-field input { display: block; width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid #d4d4d8; border-radius: 12px; background: #fff; color: #18181b; font: 16px Inter, system-ui, sans-serif; } .ds-field input::placeholder { color: #71717a; } .ds-field input:focus { outline: 2px solid #059669; outline-offset: 2px; }"
+    },
+    {
+      "name": "Field (night)",
+      "kind": "input",
+      "refersTo": "input-night",
+      "description": "The same input inside a night band: a faint white lift and white/20 border.",
+      "html": "<div class=\"ds-night-field\"><label><span>First Name</span><input placeholder=\"John\"></label></div>",
+      "css": ".ds-night-field { background: #0a0b0a; padding: 32px; border-radius: 24px; font-family: Inter, system-ui, sans-serif; color-scheme: dark; } .ds-night-field label { display: block; max-width: 360px; } .ds-night-field span { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.85); } .ds-night-field input { display: block; width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; background: rgba(255,255,255,0.04); color: #fff; font: 16px Inter, system-ui, sans-serif; } .ds-night-field input::placeholder { color: rgba(255,255,255,0.55); } .ds-night-field input:focus { outline: 2px solid #6ee7b7; outline-offset: 2px; }"
+    },
+    {
+      "name": "Card (paper)",
+      "kind": "card",
+      "refersTo": "card-paper",
+      "description": "The one card on paper: white, 1px hairline, 24px corners, no shadow.",
+      "html": "<article class=\"ds-card\"><h3>Efficiency</h3><p>Streamlined processes that save time and resources</p></article>",
+      "css": ".ds-card { font-family: Inter, system-ui, sans-serif; max-width: 240px; padding: 24px; background: #fff; border: 1px solid #e4e4e7; border-radius: 24px; } .ds-card h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; color: #18181b; } .ds-card p { margin: 8px 0 0; font-size: 14px; font-weight: 300; line-height: 1.625; color: #52525b; }"
+    },
+    {
+      "name": "Night Band",
+      "kind": "custom",
+      "refersTo": "night-band",
+      "description": "The signature container: night ground, 40px corners, drifting aurora glow and grain, with an eyebrow, headline and night card inside.",
+      "html": "<section class=\"ds-band\"><div class=\"ds-band-glow\"></div><div class=\"ds-band-inner\"><p class=\"ds-band-eyebrow\">Our Services</p><h2>Two disciplines.<br>One seamless partner.</h2><div class=\"ds-band-card\"><h3>Bespoke websites that convert and scale.</h3></div></div></section>",
+      "css": ".ds-band { position: relative; overflow: hidden; isolation: isolate; border-radius: 40px; background: #0a0b0a; color: #fff; padding: 56px 40px; font-family: Inter, system-ui, sans-serif; } .ds-band-glow { position: absolute; inset: 0; z-index: 0; background: radial-gradient(46% 46% at 96% 98%, rgba(94,234,212,0.30) 0%, transparent 60%), radial-gradient(55% 55% at 70% 80%, rgba(16,185,129,0.40) 0%, transparent 62%); animation: ds-drift 26s ease-in-out infinite alternate; } @keyframes ds-drift { from { transform: translate3d(0,0,0) scale(1.05); } to { transform: translate3d(-7%,5%,0) scale(1.22); } } @media (prefers-reduced-motion: reduce) { .ds-band-glow { animation: none; } } .ds-band-inner { position: relative; z-index: 1; } .ds-band-eyebrow { margin: 0 0 16px; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: #6ee7b7; } .ds-band h2 { margin: 0; font-size: 36px; font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; color: #f4f5f2; } .ds-band-card { margin-top: 32px; padding: 24px; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; background: rgba(255,255,255,0.03); } .ds-band-card h3 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; color: #f4f5f2; }"
+    },
+    {
+      "name": "Icon Tile",
+      "kind": "custom",
+      "refersTo": "icon-tile",
+      "description": "The one icon tile: 40px, 12px radius, hairline border, 20px stroked icon beside its label.",
+      "html": "<div class=\"ds-tile-row\"><span class=\"ds-tile\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75\"/></svg></span><span>AI Workflow Design</span></div>",
+      "css": ".ds-tile-row { display: flex; align-items: center; gap: 16px; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; color: #3f3f46; } .ds-tile { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border: 1px solid #e4e4e7; border-radius: 12px; background: #fff; color: #3f3f46; transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-tile-row:hover .ds-tile { translate: 4px 0; }"
+    },
+    {
+      "name": "Eyebrow",
+      "kind": "chip",
+      "refersTo": "eyebrow",
+      "description": "The one label: 11px uppercase emerald text with wide tracking. Never a pill.",
+      "html": "<p class=\"ds-eyebrow\">Selected Work</p><h2 class=\"ds-eyebrow-h\">Projects that speak for themselves.</h2>",
+      "css": ".ds-eyebrow { margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 500; line-height: 1.5; letter-spacing: 0.2em; text-transform: uppercase; color: #047857; } .ds-eyebrow-h { margin: 16px 0 0; font-family: Inter, system-ui, sans-serif; font-size: 36px; font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; color: #18181b; }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "The floating 64px pill: blurred paper tint over paper, night tint over night, pill links with the current section filled.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-mark\">Hargrave Labs</span><span class=\"ds-nav-links\"><a class=\"is-current\" href=\"#\">Home</a><a href=\"#\">About</a><a href=\"#\">Services</a><a href=\"#\">Contact</a></span><a class=\"ds-nav-cta\" href=\"#\">Get in Touch <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; padding: 0 10px 0 20px; border: 1px solid #e4e4e7; border-radius: 9999px; background: rgba(250,251,250,0.85); backdrop-filter: blur(24px); font-family: Inter, system-ui, sans-serif; } .ds-nav-mark { font-size: 18px; font-weight: 600; letter-spacing: -0.03em; color: #18181b; } .ds-nav-links { display: flex; gap: 2px; } .ds-nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 9999px; font-size: 14px; color: #52525b; text-decoration: none; transition: background-color 200ms, color 200ms; } .ds-nav-links a:hover { color: #18181b; background: rgba(24,24,27,0.05); } .ds-nav-links a.is-current { color: #18181b; background: rgba(24,24,27,0.05); } .ds-nav-links a:focus-visible, .ds-nav-cta:focus-visible { outline: 2px solid #059669; outline-offset: 4px; } .ds-nav-cta { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 20px; border-radius: 9999px; background: #18181b; color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Aurora Studio",
+    "overview": "The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in tight Inter with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.\n\nThe mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: browser wireframes, pipeline dashboards with live status, numbered four-step processes, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.\n\nThe components hold back so the moments land. One pill per moment, secondary actions as underlined text, hairline cards with no shadows and no gradients, a single 11px label style. Everything is left-aligned, everything uses the same few radii, and every surface is either paper or night, never a third thing.",
+    "keyCharacteristics": [
+      "Two grounds only, paper and night, alternating down the page.",
+      "The aurora appears only on night: the hero shader and the glow inside each band.",
+      "One accent hue (emerald); every other colour is zinc.",
+      "Flat surfaces: hairline borders, no shadows, no gradient fills.",
+      "Instrument Serif for each page's h1 and the intro wordmark; Inter for everything else.",
+      "Motion that settles: reveals rise 16 to 24px over 0.8s and stop; nothing loops except the aurora."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Emerald is the only hue on the site. Status colours, traffic-light window dots and secondary brand colours are all replaced by zinc; window dots are zinc-300 on paper and white at 20% on night.",
+        "section": "colors"
+      },
+      {
+        "name": "The Aurora Window Rule",
+        "body": "The aurora only ever appears inside a night ground. Paper never carries a glow, a gradient wash or a tinted background.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Nothing on paper is lighter than Pewter (#71717a); nothing on night is dimmer than white at 55%.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Serif Rule",
+        "body": "Instrument Serif appears only in each page's h1 and the intro wordmark. Section headings, numbers and UI never use it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Label Rule",
+        "body": "There is one label style: 11px uppercase emerald text with wide tracking. It is never a pill, a badge or a chip.",
+        "section": "typography"
+      },
+      {
+        "name": "The Alternating Ground Rule",
+        "body": "Paper and night alternate down the page: hero (night), About (paper), Services (night), Portfolio header (paper) and showcase (night), the call to action (paper), Contact (night), footer (paper). Two night bands never touch.",
+        "section": "layout"
+      },
+      {
+        "name": "The Left Edge Rule",
+        "body": "Every heading, lead and action is left-aligned on the shared edge. Nothing is centred.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Surface Rule",
+        "body": "Cards, panels, mockups and controls are flat at rest and flat on hover. A hover may nudge (translate) or firm up a line; it never adds a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Concentric Corner Rule",
+        "body": "Radii step down as you go in: band 40px, card 24px, control 12px. A child never has a larger radius than its parent.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** alternate paper and night down every page; a new section takes the opposite ground of the one above it.",
+      "**Do** put the aurora only inside night grounds: the hero shader, or a Night Band's glow.",
+      "**Do** use one primary pill per moment and make every other action a Text Link.",
+      "**Do** left-align every heading, lead and action on the shared 40px/48px edge.",
+      "**Do** keep cards flat: white or white at 3%, a 1px hairline, 24px corners.",
+      "**Do** keep touch targets at 44px or more and show the 2px emerald focus ring on every interactive element.",
+      "**Do** animate only transform, opacity and clip-path, and let every reveal finish and stop."
+    ],
+    "donts": [
+      "**Don't** add box shadows, gradient fills or glass blur to cards, panels or mockups.",
+      "**Don't** use any hue but emerald: no red, yellow or green traffic-light dots, no status colours.",
+      "**Don't** put an eyebrow in a pill, badge or chip.",
+      "**Don't** use Instrument Serif for anything but the page h1 and the intro wordmark.",
+      "**Don't** centre section headings or copy.",
+      "**Don't** stack two night bands with no paper between them.",
+      "**Don't** show stat counters or percentages unless the numbers are real.",
+      "**Don't** animate width, height, top or left, or use `transition: all`."
+    ]
+  }
+}

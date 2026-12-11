@@ -1,6 +1,10 @@
 import { useEffect, type ReactNode } from 'react';
 import { siteConfig } from '../config/site';
-import { HLMark } from '../components/ui/HLMark';
+import { Footer } from '../components/layout/Footer';
+import { Navbar } from '../components/layout/Navbar';
+import { Container } from '../components/ui/Container';
+import { TextLink } from '../components/ui/TextLink';
+import { Eyebrow, Lead, PageHeading, Subheading } from '../components/ui/Typography';
 
 const LAST_UPDATED = '2 December 2026';
 
@@ -10,9 +14,9 @@ interface PolicySection {
 }
 
 const mail = (
-  <a href={`mailto:${siteConfig.email}`} className="text-zinc-900 underline underline-offset-2 hover:text-emerald-600">
+  <TextLink inline href={`mailto:${siteConfig.email}`} className="[overflow-wrap:anywhere]">
     {siteConfig.email}
-  </a>
+  </TextLink>
 );
 
 const sections: PolicySection[] = [
@@ -93,12 +97,9 @@ const sections: PolicySection[] = [
         </ul>
         <p>
           Hargrave Labs' use and transfer of information received from Google APIs adheres to the{' '}
-          <a
-            href="https://developers.google.com/terms/api-services-user-data-policy"
-            className="text-zinc-900 underline underline-offset-2 hover:text-emerald-600"
-          >
+          <TextLink inline href="https://developers.google.com/terms/api-services-user-data-policy">
             Google API Services User Data Policy
-          </a>
+          </TextLink>
           , including the Limited Use requirements.
         </p>
       </>
@@ -144,9 +145,9 @@ const sections: PolicySection[] = [
         <li>
           If you're not happy with our response, you can complain to the Office of the Australian Information
           Commissioner at{' '}
-          <a href="https://www.oaic.gov.au" className="text-zinc-900 underline underline-offset-2 hover:text-emerald-600">
+          <TextLink inline href="https://www.oaic.gov.au">
             oaic.gov.au
-          </a>
+          </TextLink>
           .
         </li>
       </ul>
@@ -169,46 +170,48 @@ export default function Privacy() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-surface text-zinc-600">
-      <header className="mx-auto max-w-3xl px-6 pt-10">
-        <a href="/" className="inline-flex items-center gap-2 text-zinc-900 font-semibold tracking-[-0.03em]">
-          <HLMark className="h-[0.95em]" />
-          {siteConfig.name}
-        </a>
-      </header>
+    <div className="min-h-screen flex flex-col bg-surface">
+      <Navbar />
 
-      <main className="mx-auto max-w-3xl px-6 py-16 lg:py-24">
-        <p className="label-style">Privacy</p>
-        <h1 className="mt-4 text-4xl sm:text-5xl font-semibold text-zinc-900 tracking-[-0.04em] leading-[1.05]">
-          Privacy policy
-        </h1>
-        <p className="mt-4 text-sm text-zinc-500">Last updated {LAST_UPDATED}</p>
-        <p className="mt-8 text-lg leading-relaxed font-light">
-          {siteConfig.name} is a web design and AI automation studio with people in Perth and Melbourne, Australia.
-          This policy explains what personal information we collect, why, and what we do with it. Questions go to{' '}
-          {mail} or{' '}
-          <a href={`tel:${siteConfig.phoneHref}`} className="whitespace-nowrap text-zinc-900 underline underline-offset-2 hover:text-emerald-600">
-            {siteConfig.phone}
-          </a>
-          .
-        </p>
+      <main className="flex-1">
+        <div className="mx-4 pt-36 pb-16 lg:pt-40 lg:pb-20">
+          <Container>
+            <header className="max-w-[70ch]">
+              <Eyebrow>Privacy</Eyebrow>
+              <PageHeading className="mt-5">Privacy policy</PageHeading>
+              <p className="mt-5 text-sm text-zinc-500">Last updated {LAST_UPDATED}</p>
+              <Lead className="mt-8 max-w-[62ch]">
+                {siteConfig.name} is a web design and AI automation studio based in Australia.
+                This policy explains what personal information we collect, why, and what we do with it. Questions go to{' '}
+                {mail} or{' '}
+                <TextLink inline href={`tel:${siteConfig.phoneHref}`} className="whitespace-nowrap">
+                  {siteConfig.phone}
+                </TextLink>
+                .
+              </Lead>
+            </header>
 
-        {sections.map((section) => (
-          <section key={section.title} className="mt-12">
-            <h2 className="text-2xl font-semibold text-zinc-900 tracking-[-0.03em]">{section.title}</h2>
-            <div className="mt-4 space-y-4 leading-relaxed font-light [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-3 [&_strong]:font-semibold [&_strong]:text-zinc-900">
-              {section.body}
+            {/* The policy as a ledger: each heading beside its text, split by hairline rules. */}
+            <div className="mt-16 lg:mt-20">
+              {sections.map((section) => (
+                <section
+                  key={section.title}
+                  className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-zinc-200 py-10 lg:grid-cols-12 lg:py-14"
+                >
+                  <Subheading as="h2" className="lg:col-span-4">
+                    {section.title}
+                  </Subheading>
+                  <div className="max-w-[70ch] space-y-4 text-base leading-relaxed font-light text-pretty text-zinc-600 marker:text-zinc-500 lg:col-span-7 lg:col-start-6 [&_strong]:font-medium [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-5">
+                    {section.body}
+                  </div>
+                </section>
+              ))}
             </div>
-          </section>
-        ))}
+          </Container>
+        </div>
       </main>
 
-      <footer className="mx-auto max-w-3xl px-6 pb-12 text-xs text-zinc-500">
-        &copy; {new Date().getFullYear()} {siteConfig.name}.{' '}
-        <a href="/" className="underline underline-offset-2 hover:text-zinc-900">
-          Back to the home page
-        </a>
-      </footer>
+      <Footer />
     </div>
   );
 }
