@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { EnterHint, ReviewList, StepActions, StepHeader, StepPanel } from '../forms/Steps';
+import { questionClass, stepOf, useStepFlow } from '../forms/stepFlow';
 import { Action } from '../ui/Action';
 import { CheckboxField, Field } from '../ui/Field';
 import { TextLink } from '../ui/TextLink';
@@ -19,6 +21,8 @@ import {
   emptyEntry,
   entryPayload,
   fetchStartToken,
+  normaliseMobile,
+  normaliseWebsite,
   submitEntry,
   type EntryErrors,
   type EntryField,
@@ -26,14 +30,44 @@ import {
 } from '../../lib/giveaway';
 import { cn } from '../../lib/utils';
 import { Turnstile, type TurnstileHandle } from './Turnstile';
+import { loadTurnstile } from './loadTurnstile';
 
 const fieldId = (field: EntryField) => `giveaway-${field}`;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** One question a step, then the answers to check, the two boxes and the send button. */
+const STEPS = [
+  { key: 'business', fields: ['business_name'] },
+  { key: 'name', fields: ['contact_name'] },
+  { key: 'mobile', fields: ['mobile'] },
+  { key: 'email', fields: ['email'] },
+  { key: 'link', fields: ['link'] },
+  { key: 'answer', fields: ['entry_answer'] },
+  { key: 'send', fields: ['terms_accepted', 'marketing_consent'] },
+] as const satisfies readonly { key: string; fields: readonly EntryField[] }[];
+
+/** Steps that may be left empty: their button reads "Skip" until there's an answer. */
+const OPTIONAL: Partial<Record<(typeof STEPS)[number]['key'], 'link' | 'entry_answer'>> = {
+  link: 'link',
+  answer: 'entry_answer',
+};
 
 /** A start token and when this page received it, so a send never beats the 3-second floor. */
 interface StartToken {
   token: string;
   receivedAt: number;
+}
+
+/** A short first name to greet them by in the next question, or nothing. */
+function greeting(name: string) {
+  const first = name.trim().split(/\s+/)[0] ?? '';
+  return first.length > 0 && first.length <= 20 ? first : '';
+}
+
+/** "0412345678" as people write it: "0412 345 678". */
+function formatMobile(value: string) {
+  const digits = normaliseMobile(value);
+  return digits ? `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}` : value.trim();
 }
 
 interface EntryFormProps {
@@ -47,15 +81,17 @@ interface EntryFormProps {
 }
 
 /**
- * The entry form, on the night band. Checks each field in the browser (and again on the
- * server), carries the ad tags and the Turnstile token, and posts JSON to the CRM's
- * /api/giveaway-entry. Errors sit under each field; on a failed send, focus moves to the
- * first one so it's read out.
+ * The entry form, one question at a time on the night band. Each step checks its own answer
+ * (the endpoint checks everything again); the last shows every answer with a Change button,
+ * the terms and marketing boxes, the person check and the send button. It carries the ad tags
+ * and the Turnstile token and posts JSON to /api/giveaway-entry on the hargrave-forms Worker.
  */
 export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
+  const flow = useStepFlow(STEPS.length);
+  const step = STEPS[flow.index];
   const [values, setValues] = useState<EntryValues>(emptyEntry);
   const [errors, setErrors] = useState<EntryErrors>({});
-  // After the first send, fields re-check as they change so a fixed error clears at once.
+  // After a step's first try, its fields re-check as they change so a fixed error clears at once.
   const [attempted, setAttempted] = useState(false);
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -67,8 +103,10 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
   const formErrorRef = useRef<HTMLParagraphElement>(null);
 
   // The "form opened" timestamp, fetched as the page loads. The endpoint also says whether
-  // entries are still open, so a closed campaign swaps the form out straight away.
+  // entries are still open, so a closed campaign swaps the form out straight away. Turnstile's
+  // script starts loading too; the widget itself shows on the last step.
   useEffect(() => {
+    if (TURNSTILE_SITE_KEY) loadTurnstile().catch(() => undefined);
     const controller = new AbortController();
     fetchStartToken(controller.signal).then((reply) => {
       if (reply.kind === 'open') start.current = { token: reply.token, receivedAt: Date.now() };
@@ -103,18 +141,19 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
     }
   };
 
-  // The answer's limit shows as you type, not only after a send.
+  // The answer's limit shows as you type, not only after a try.
   const errorFor = (field: EntryField) =>
     field === 'entry_answer' && overLimit ? checkField('entry_answer', values) : errors[field];
-
-  const focusFirstError = (found: EntryErrors) => {
-    const first = ENTRY_FIELDS.find((field) => found[field]);
-    if (first) requestAnimationFrame(() => document.getElementById(fieldId(first))?.focus());
-  };
 
   const showFormError = (message: string) => {
     setFormError(message);
     requestAnimationFrame(() => formErrorRef.current?.focus());
+  };
+
+  /** Opens the step with the first error and puts focus on its field. */
+  const openFirstError = (found: EntryErrors) => {
+    const first = ENTRY_FIELDS.find((field) => found[field]);
+    if (first) flow.goTo(stepOf(STEPS, first), { focusId: fieldId(first) });
   };
 
   /** A start token at least 3 seconds old, fetching one now if the page load's didn't arrive. */
@@ -137,9 +176,29 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
 
   const genericError = `That didn't go through. Please try again, or email us at ${siteConfig.email}.`;
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (sending) return;
+  /** Enter or the button on a question: check this step's answer, then move on. */
+  const nextStep = () => {
+    const found: EntryErrors = {};
+    for (const field of step.fields) {
+      const message = checkField(field, values);
+      if (message) found[field] = message;
+    }
+    const failing = step.fields.filter((field) => found[field]);
+    setErrors((prev) => {
+      const next = { ...prev };
+      for (const field of step.fields) next[field] = found[field];
+      return next;
+    });
+    if (failing.length > 0) {
+      setAttempted(true);
+      announce('This answer needs another look.');
+      requestAnimationFrame(() => document.getElementById(fieldId(failing[0]))?.focus());
+      return;
+    }
+    flow.advance();
+  };
+
+  const send = async () => {
     if (giveawayClosed()) {
       onClosed(true);
       return;
@@ -152,7 +211,7 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
     const count = Object.keys(found).length;
     if (count > 0) {
       announce(count === 1 ? 'One field needs attention.' : `${count} fields need attention.`);
-      focusFirstError(found);
+      openFirstError(found);
       return;
     }
 
@@ -173,16 +232,16 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
         return;
       }
 
-      const send = (startedToken: string) =>
+      const post = (startedToken: string) =>
         submitEntry(entryPayload(values, { tracking: captureTracking(), started: startedToken, turnstileToken: token }));
 
-      let result = await send(started);
+      let result = await post(started);
       if (result.kind === 'reload') {
         // The timestamp token was refused before Turnstile was checked, so the same person
         // check can go again with a fresh token.
         started = await readyStartToken(true);
         if (started === 'closed') result = { kind: 'closed' };
-        else result = started ? await send(started) : { kind: 'error' };
+        else result = started ? await post(started) : { kind: 'error' };
       }
 
       switch (result.kind) {
@@ -195,7 +254,7 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
         case 'fields':
           setErrors(result.errors);
           announce('Some details need another look.');
-          focusFirstError(result.errors);
+          openFirstError(result.errors);
           break;
         case 'reload':
           showFormError('Please reload the page and try again.');
@@ -211,16 +270,30 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
     }
   };
 
-  return (
-    <form onSubmit={handleSubmit} noValidate aria-describedby="giveaway-form-note" className="space-y-6">
-      <p id="giveaway-form-note" className="sr-only">
-        All fields are required unless marked optional.
-      </p>
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (sending || flow.settling()) return;
+    if (flow.isLast) void send();
+    else nextStep();
+  };
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+  const optionalField = OPTIONAL[step.key as keyof typeof OPTIONAL];
+  const nextLabel = flow.editing
+    ? 'Save answer'
+    : optionalField && values[optionalField].trim() === ''
+      ? 'Skip'
+      : 'Next';
+  const name = greeting(values.contact_name);
+  const website = normaliseWebsite(values.link);
+
+  let question: ReactNode;
+  switch (step.key) {
+    case 'business':
+      question = (
         <Field
           tone="night"
-          label="Business name"
+          label="What's your business called?"
+          labelClassName={questionClass}
           id={fieldId('business_name')}
           name="business_name"
           autoComplete="organization"
@@ -229,10 +302,16 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
           value={values.business_name}
           onChange={update('business_name')}
           error={errorFor('business_name')}
+          data-step-focus=""
         />
+      );
+      break;
+    case 'name':
+      question = (
         <Field
           tone="night"
-          label="Your name"
+          label="And what's your name?"
+          labelClassName={questionClass}
           id={fieldId('contact_name')}
           name="contact_name"
           autoComplete="name"
@@ -241,23 +320,38 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
           value={values.contact_name}
           onChange={update('contact_name')}
           error={errorFor('contact_name')}
+          data-step-focus=""
         />
+      );
+      break;
+    case 'mobile':
+      question = (
         <Field
           tone="night"
-          label="Mobile"
+          label={name ? `Thanks, ${name}. What's your mobile number?` : "What's your mobile number?"}
+          labelClassName={questionClass}
           id={fieldId('mobile')}
           name="mobile"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
+          placeholder="0412 345 678"
           required
+          hint="An Australian mobile."
           value={values.mobile}
           onChange={update('mobile')}
           error={errorFor('mobile')}
+          valid={!checkField('mobile', values)}
+          data-step-focus=""
         />
+      );
+      break;
+    case 'email':
+      question = (
         <Field
           tone="night"
-          label="Email"
+          label="And your email address?"
+          labelClassName={questionClass}
           id={fieldId('email')}
           name="email"
           type="email"
@@ -265,48 +359,181 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
+          placeholder="name@yourbusiness.com.au"
           maxLength={254}
           required
           value={values.email}
           onChange={update('email')}
           error={errorFor('email')}
+          valid={!checkField('email', values)}
+          data-step-focus=""
         />
-      </div>
+      );
+      break;
+    case 'link':
+      question = (
+        <Field
+          tone="night"
+          label="Where can we see your business online?"
+          labelClassName={questionClass}
+          id={fieldId('link')}
+          name="link"
+          type="url"
+          inputMode="url"
+          autoComplete="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="yourbusiness.com.au"
+          maxLength={200}
+          hint="Your website or a social page. Skip this if you don't have one."
+          value={values.link}
+          onChange={update('link')}
+          error={errorFor('link')}
+          valid={Boolean(website)}
+          data-step-focus=""
+        />
+      );
+      break;
+    case 'answer':
+      question = (
+        <Field
+          tone="night"
+          as="textarea"
+          label={`In ${ANSWER_WORD_LIMIT} words or fewer, why does your business need a new website?`}
+          labelClassName={questionClass}
+          id={fieldId('entry_answer')}
+          name="entry_answer"
+          rows={3}
+          maxLength={400}
+          value={values.entry_answer}
+          onChange={update('entry_answer')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
+          hint={
+            <span className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+              <span>Optional, and it can lift your score.</span>
+              <span className={cn('tabular-nums', overLimit && 'font-medium text-white/85')}>
+                {words} of {ANSWER_WORD_LIMIT} words
+              </span>
+            </span>
+          }
+          error={errorFor('entry_answer')}
+          data-step-focus=""
+        />
+      );
+      break;
+    case 'send':
+      question = (
+        <div>
+          <h3 tabIndex={-1} data-step-focus="" className={cn(questionClass, 'outline-none')}>
+            Check your entry
+          </h3>
+          <ReviewList
+            onChange={(i) => flow.goTo(i, { editing: true })}
+            items={[
+              { label: 'Business', value: values.business_name.trim(), step: 0 },
+              { label: 'Name', value: values.contact_name.trim(), step: 1 },
+              { label: 'Mobile', value: formatMobile(values.mobile), step: 2 },
+              { label: 'Email', value: values.email.trim().toLowerCase(), step: 3 },
+              { label: 'Website or social page', value: values.link.trim(), step: 4 },
+              { label: 'Your answer', value: values.entry_answer.trim(), step: 5, clamp: true },
+            ]}
+          />
 
-      <Field
-        tone="night"
-        label="Your website or social page (if you have one)"
-        id={fieldId('link')}
-        name="link"
-        type="url"
-        inputMode="url"
-        autoComplete="url"
-        autoCapitalize="none"
-        spellCheck={false}
-        placeholder="yourbusiness.com.au"
-        maxLength={200}
-        value={values.link}
-        onChange={update('link')}
-        error={errorFor('link')}
-      />
+          <div className="mt-6 space-y-1">
+            <CheckboxField
+              tone="night"
+              id={fieldId('terms_accepted')}
+              name="terms_accepted"
+              required
+              checked={values.terms_accepted}
+              onChange={update('terms_accepted')}
+              error={errorFor('terms_accepted')}
+              label={
+                <>
+                  I've read the{' '}
+                  <TextLink inline tone="night" href="/giveaway/terms" target="_blank" rel="noopener">
+                    giveaway terms<span className="sr-only"> (opens in a new tab)</span>
+                  </TextLink>{' '}
+                  and{' '}
+                  <TextLink inline tone="night" href="/privacy" target="_blank" rel="noopener">
+                    privacy policy<span className="sr-only"> (opens in a new tab)</span>
+                  </TextLink>
+                  .
+                </>
+              }
+            />
+            <CheckboxField
+              tone="night"
+              id={fieldId('marketing_consent')}
+              name="marketing_consent"
+              checked={values.marketing_consent}
+              onChange={update('marketing_consent')}
+              label={GIVEAWAY_CONSENT_TEXT}
+            />
+          </div>
 
-      <Field
-        tone="night"
-        as="textarea"
-        label={`Optional: in ${ANSWER_WORD_LIMIT} words or fewer, why does your business need a new website?`}
-        id={fieldId('entry_answer')}
-        name="entry_answer"
-        rows={3}
-        maxLength={400}
-        value={values.entry_answer}
-        onChange={update('entry_answer')}
-        hint={
-          <span className={cn('tabular-nums', overLimit && 'font-medium text-white/85')}>
-            {words} of {ANSWER_WORD_LIMIT} words
-          </span>
-        }
-        error={errorFor('entry_answer')}
-      />
+          {TURNSTILE_SITE_KEY && (
+            <Turnstile
+              ref={turnstile}
+              siteKey={TURNSTILE_SITE_KEY}
+              onToken={(token) => (turnstileToken.current = token)}
+              className="mt-6 min-h-[65px]"
+            />
+          )}
+        </div>
+      );
+      break;
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate aria-label="Giveaway entry" aria-describedby="giveaway-form-note">
+      <p id="giveaway-form-note" className="sr-only">
+        One question at a time. Every question needs an answer unless it says it's optional.
+      </p>
+
+      <StepHeader flow={flow} />
+
+      <StepPanel flow={flow} stepKey={step.key}>
+        {question}
+
+        {flow.isLast && formError && (
+          <p
+            ref={formErrorRef}
+            tabIndex={-1}
+            role="alert"
+            className="mt-6 rounded-xl border border-white/20 bg-white/[0.04] px-4 py-3 text-sm text-white/85 outline-none"
+          >
+            {formError}
+          </p>
+        )}
+
+        <StepActions hint={!flow.isLast && <EnterHint withModifier={step.key === 'answer'} />}>
+          {flow.isLast ? (
+            <Action type="submit" tone="night" disabled={sending} arrow={!sending} className="w-full sm:w-auto">
+              {sending ? (
+                <>
+                  <span
+                    className="h-4 w-4 animate-spin rounded-full border-2 border-night/25 border-t-night"
+                    aria-hidden="true"
+                  />
+                  Sending...
+                </>
+              ) : (
+                'Enter the giveaway'
+              )}
+            </Action>
+          ) : (
+            <Action type="submit" tone="night" className="w-full sm:w-auto">
+              {nextLabel}
+            </Action>
+          )}
+        </StepActions>
+      </StepPanel>
 
       {/* Hidden from people (and from autofill): only a bot fills this in. */}
       <div hidden>
@@ -321,73 +548,6 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
           onChange={update('company_site')}
         />
       </div>
-
-      <div className="space-y-1">
-        <CheckboxField
-          tone="night"
-          id={fieldId('terms_accepted')}
-          name="terms_accepted"
-          required
-          checked={values.terms_accepted}
-          onChange={update('terms_accepted')}
-          error={errorFor('terms_accepted')}
-          label={
-            <>
-              I've read the{' '}
-              <TextLink inline tone="night" href="/giveaway/terms" target="_blank" rel="noopener">
-                giveaway terms<span className="sr-only"> (opens in a new tab)</span>
-              </TextLink>{' '}
-              and{' '}
-              <TextLink inline tone="night" href="/privacy" target="_blank" rel="noopener">
-                privacy policy<span className="sr-only"> (opens in a new tab)</span>
-              </TextLink>
-              .
-            </>
-          }
-        />
-        <CheckboxField
-          tone="night"
-          id={fieldId('marketing_consent')}
-          name="marketing_consent"
-          checked={values.marketing_consent}
-          onChange={update('marketing_consent')}
-          label={GIVEAWAY_CONSENT_TEXT}
-        />
-      </div>
-
-      {TURNSTILE_SITE_KEY && (
-        <Turnstile
-          ref={turnstile}
-          siteKey={TURNSTILE_SITE_KEY}
-          onToken={(token) => (turnstileToken.current = token)}
-          className="min-h-[65px]"
-        />
-      )}
-
-      {formError && (
-        <p
-          ref={formErrorRef}
-          tabIndex={-1}
-          role="alert"
-          className="rounded-xl border border-white/20 bg-white/[0.04] px-4 py-3 text-sm text-white/85 outline-none"
-        >
-          {formError}
-        </p>
-      )}
-
-      <Action type="submit" tone="night" disabled={sending} arrow={!sending} className="w-full">
-        {sending ? (
-          <>
-            <span
-              className="h-4 w-4 animate-spin rounded-full border-2 border-night/25 border-t-night"
-              aria-hidden="true"
-            />
-            Sending...
-          </>
-        ) : (
-          'Enter the giveaway'
-        )}
-      </Action>
 
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}

@@ -27,6 +27,13 @@ interface FieldOwnProps {
   className?: string;
   /** Classes for the control itself (rows height, a wider padding). */
   controlClassName?: string;
+  /** Classes for the label (a one-question form sets the question large). */
+  labelClassName?: string;
+  /**
+   * For a text input: true shows an emerald tick inside the control once the value passes its
+   * check. Only ever good news; errors still wait for a send. Leave undefined for no tick.
+   */
+  valid?: boolean;
   /** The ground the field sits on. Default 'paper'. */
   tone?: Tone;
 }
@@ -40,7 +47,18 @@ export type TextareaFieldProps = FieldOwnProps &
 
 export type FieldProps = InputFieldProps | SelectFieldProps | TextareaFieldProps;
 
-const OWN_KEYS = ['label', 'hint', 'error', 'className', 'controlClassName', 'as', 'id', 'tone'] as const;
+const OWN_KEYS = [
+  'label',
+  'hint',
+  'error',
+  'className',
+  'controlClassName',
+  'labelClassName',
+  'valid',
+  'as',
+  'id',
+  'tone',
+] as const;
 
 /** The props that go to the control: everything but the field's own. */
 function controlProps<T extends FieldProps>(props: T) {
@@ -70,6 +88,28 @@ function Chevron({ tone }: { tone: Tone }) {
       focusable="false"
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+    </svg>
+  );
+}
+
+/** The tick inside a text input whose value passes: emerald, scaling up from 0.6 as it fades in. */
+function ValidTick({ tone, shown }: { tone: Tone; shown: boolean }) {
+  return (
+    <svg
+      className={cn(
+        'pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2',
+        'transition-[opacity,scale] duration-300 ease-[var(--ease-out)]',
+        tone === 'night' ? 'text-emerald-300' : 'text-emerald-700',
+        shown ? 'scale-100 opacity-100' : 'scale-60 opacity-0'
+      )}
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={2.25}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
     </svg>
   );
 }
@@ -134,7 +174,7 @@ export function Field(props: FieldProps) {
         className={cn(controlClass, 'resize-y py-3 leading-relaxed', props.controlClassName)}
       />
     );
-  } else {
+  } else if (props.valid === undefined) {
     control = (
       <input
         {...controlProps(props)}
@@ -143,11 +183,23 @@ export function Field(props: FieldProps) {
         className={cn(controlClass, props.controlClassName)}
       />
     );
+  } else {
+    control = (
+      <div className="relative">
+        <input
+          {...controlProps(props)}
+          id={id}
+          {...described}
+          className={cn(controlClass, 'pr-12', props.controlClassName)}
+        />
+        <ValidTick tone={tone} shown={props.valid} />
+      </div>
+    );
   }
 
   return (
     <div className={props.className}>
-      <label htmlFor={id} className={cn(fieldLabelClass, fieldLabelTones[tone])}>
+      <label htmlFor={id} className={cn(fieldLabelClass, fieldLabelTones[tone], props.labelClassName)}>
         {props.label}
       </label>
       {control}
