@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
-// Cloudflare Turnstile, rendered explicitly so the script loads only on the giveaway page.
+// Cloudflare Turnstile, rendered explicitly so the script loads only where a form needs it
+// (the giveaway page, and the contact form once it's near the screen).
 // https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/
 
 interface TurnstileOptions {
@@ -51,6 +52,11 @@ export interface TurnstileHandle {
 
 interface TurnstileProps {
   siteKey: string;
+  /**
+   * Which form this check is for. The endpoint checks it, so a token made for one form can't
+   * be spent on another.
+   */
+  action?: string;
   /** Called with a token when the check passes, and with '' when it expires or fails. */
   onToken: (token: string) => void;
   className?: string;
@@ -58,7 +64,7 @@ interface TurnstileProps {
 
 /** The person check, in Turnstile's dark theme for the night band. Sized to its column. */
 export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Turnstile(
-  { siteKey, onToken, className },
+  { siteKey, action = 'giveaway-entry', onToken, className },
   ref
 ) {
   const container = useRef<HTMLDivElement>(null);
@@ -85,7 +91,7 @@ export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Tu
           sitekey: siteKey,
           theme: 'dark',
           size: 'flexible',
-          action: 'giveaway-entry',
+          action,
           callback: (token) => onTokenRef.current(token),
           'expired-callback': () => onTokenRef.current(''),
           'error-callback': () => onTokenRef.current(''),
@@ -97,7 +103,7 @@ export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Tu
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
       widgetId.current = null;
     };
-  }, [siteKey]);
+  }, [siteKey, action]);
 
   return <div ref={container} className={className} />;
 });

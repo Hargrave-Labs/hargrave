@@ -26,7 +26,11 @@ const sections: PolicySection[] = [
       <ul>
         <li>
           <strong>Enquiries.</strong> When you use the contact form we receive your first and last name, email
-          address, company size and message. The form is delivered to us by Web3Forms, which emails it to us.
+          address, company size and message, along with the page you sent it from, the ad tags in the link you
+          followed (UTM tags and Meta's click ID) and the site that sent you there. Enquiries are stored in our own
+          CRM, which we host ourselves in Australia, and Web3Forms also emails us a copy. To stop repeat and
+          automated messages, we keep a scrambled (hashed) form of your IP address, never the address itself, and a
+          Cloudflare Turnstile spam check runs on the form.
         </li>
         <li>
           <strong>Client portal.</strong> Clients sign in to app.hargravelabs.com with their email address, using a
@@ -62,9 +66,10 @@ const sections: PolicySection[] = [
           <strong>Visiting this site.</strong> We don't use analytics or advertising trackers on hargravelabs.com,
           and the site itself sets no cookies. The site loads fonts from Google Fonts, so your browser connects to
           Google's servers, and our host, Cloudflare, processes basic request details such as your IP address to
-          deliver and protect the site. On the giveaway page, Cloudflare Turnstile checks that you're a person and
-          may store a little data in your browser to do it, and the page keeps the ad tags from your link in your
-          browser until you close the tab, so they go with your entry. Neither is used for advertising.
+          deliver and protect the site. On the giveaway page and the contact form, Cloudflare Turnstile checks that
+          you're a person and may store a little data in your browser to do it, and the site keeps the ad tags from
+          your link in your browser until you close the tab, so they go with your entry or enquiry. Neither is used
+          for advertising.
         </li>
       </ul>
     ),
@@ -130,11 +135,12 @@ const sections: PolicySection[] = [
     title: 'Who we share it with',
     body: (
       <p>
-        The service providers that run these things for us: Web3Forms (contact form), Supabase (client portal and
-        our CRM), Cloudflare (hosting and the giveaway's spam check), Google (Gmail and Google Fonts), Twilio (texts
-        and calls for our clients) and Anthropic (AI processing of outreach replies). We also share giveaway
-        entrants' email address and mobile number with Meta, in hashed (scrambled) form, to measure our ads. Some of
-        them store data outside Australia, including in the United States.
+        The service providers that run these things for us: Web3Forms (emailing us contact form enquiries),
+        Supabase (client portal, and our CRM's encrypted backups), Cloudflare (hosting, and the spam check on our
+        forms), Google (Gmail and Google Fonts), Twilio (texts and calls for our clients) and Anthropic (AI
+        processing of outreach replies). We also share giveaway entrants' email address, mobile number and name
+        with Meta, in hashed (scrambled) form, to measure our ads. Some of them store data outside Australia,
+        including in the United States.
       </p>
     ),
   },
