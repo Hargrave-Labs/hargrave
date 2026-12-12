@@ -83,7 +83,7 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
       id="home"
       ref={ref}
       data-ground="night"
-      className="relative mx-4 mt-4 mb-4 flex min-h-[calc(100svh-2rem)] flex-col overflow-hidden rounded-[2.5rem] bg-night"
+      className="relative mx-2 mt-2 mb-2 flex min-h-[calc(100svh-1rem)] flex-col overflow-hidden rounded-[2rem] bg-night sm:mx-4 sm:mt-4 sm:mb-4 sm:min-h-[calc(100svh-2rem)] sm:rounded-[2.5rem]"
       style={{ WebkitTransform: 'translateZ(0)', colorScheme: 'dark' }}
     >
       {/* Living background: the night ground (also the fallback while WebGL is unavailable),
@@ -98,7 +98,7 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
 
       <GrainOverlay />
 
-      <Container className="hero-fit relative z-10 flex w-full flex-1 flex-col justify-center">
+      <Container className="hero-fit relative z-10 flex w-full flex-1 flex-col justify-center px-8 sm:px-6 lg:px-8">
         <div>
           {/* Editorial serif headline: full width, masked line reveal, controlled breaks per breakpoint */}
           <h1
@@ -119,19 +119,28 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
               </span>
             </span>
 
-            {/* Mobile (below md): three lines, flush left */}
-            <span className="md:hidden" aria-hidden="true">
-              <span className="block overflow-hidden">
-                <span className="hero-line inline-block whitespace-nowrap">We build the software</span>
-              </span>
-              <span className="block overflow-hidden">
-                <span className="hero-line inline-block whitespace-nowrap">and automation your</span>
-              </span>
-              <span className="block overflow-hidden">
-                <span className="hero-line inline-block whitespace-nowrap">
-                  business runs on<span className="text-emerald-300/90">.</span>
+            {/* Small tablets (sm to md): three lines, flush left */}
+            <span className="hidden sm:block md:hidden" aria-hidden="true">
+              {['We build the software', 'and automation your', 'business runs on'].map((line, i) => (
+                <span key={line} className="block overflow-hidden pb-[0.06em]">
+                  <span className="hero-line inline-block whitespace-nowrap">
+                    {line}
+                    {i === 2 && <span className="text-emerald-300/90">.</span>}
+                  </span>
                 </span>
-              </span>
+              ))}
+            </span>
+
+            {/* Phones: four short lines, so the headline can be set as large as the giveaway's */}
+            <span className="sm:hidden" aria-hidden="true">
+              {['We build the', 'software and', 'automation your', 'business runs on'].map((line, i) => (
+                <span key={line} className="block overflow-hidden pb-[0.06em]">
+                  <span className="hero-line inline-block whitespace-nowrap">
+                    {line}
+                    {i === 3 && <span className="text-emerald-300/90">.</span>}
+                  </span>
+                </span>
+              ))}
             </span>
           </h1>
 
@@ -146,7 +155,7 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
             <Action ref={ctaRef} href="#contact" tone="night">
               Book a consult
             </Action>
-            <TextLink href="#services" tone="night" arrow className="max-sm:[@media(max-height:600px)]:hidden">
+            <TextLink href="#services" tone="night" arrow className="max-sm:hidden">
               See our capabilities
             </TextLink>
           </div>

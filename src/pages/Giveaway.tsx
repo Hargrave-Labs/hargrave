@@ -272,8 +272,8 @@ export default function Giveaway() {
           <Container className="hero-fit relative z-10 flex w-full flex-1 items-center px-8 sm:px-6 lg:px-8">
             <div className="grid w-full grid-cols-1 items-center gap-x-10 lg:grid-cols-12">
               {/* The whole hero fits the first screen: the headline and the gaps scale with the
-                  screen's height, and on a phone the written close date is for screen readers only
-                  (the countdown shows it, and it's written out again further down). */}
+                  screen's height, and the written close date is for screen readers only (the countdown
+                  shows it, and it's written out again further down). */}
               <div className="lg:col-span-6">
                 <h1
                   id="giveaway-heading"

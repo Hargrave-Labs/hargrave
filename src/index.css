@@ -186,8 +186,10 @@
     padding-top: clamp(6rem, 17svh, 10rem);
     padding-bottom: clamp(1.5rem, 6svh, 5rem);
   }
+  /* Phones: the home headline runs over four lines, capped by the width (the longest line is
+     about 5.6em) and by the height its hero leaves, like the giveaway's. */
   .home-title {
-    font-size: clamp(2rem, 6.4svh, 2.6rem);
+    font-size: clamp(2rem, min(calc((100vw - 5rem) / 5.75), calc(15.2svh - 3rem)), 4.75rem);
   }
   @media (min-width: 640px) {
     .home-title {
