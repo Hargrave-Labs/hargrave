@@ -21,8 +21,8 @@ interface CTABannerProps {
 
 /** The closing call to action, on paper between the night portfolio band and the night contact band: left-aligned, one action and one quiet link. */
 export function CTABanner({
-  title = "Let's Build Something Exceptional",
-  description = "Ready to transform your business with AI automation or a world-class website? We'd love to hear from you.",
+  title = 'Want a site like this for your business?',
+  description = "Tell us what your business does and we'll show you what your site could look like. $500 to set up, then $99 a month.",
   className,
 }: CTABannerProps) {
   const ref = useRef<HTMLElement>(null);
