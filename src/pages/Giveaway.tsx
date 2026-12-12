@@ -193,38 +193,37 @@ export default function Giveaway() {
       tl.from('.gw-eyebrow', { y: 10, opacity: 0, duration: 0.5 })
         .from('.gw-line', { yPercent: 110, duration: 0.95, ease: 'expo.out', stagger: 0.08 }, '-=0.25')
         .from('.gw-sub', { y: 14, opacity: 0, duration: 0.5 }, '-=0.45')
-        .from('.gw-count > div > *', { y: 14, opacity: 0, duration: 0.45, stagger: 0.06 }, '-=0.3')
-        .from('.gw-cta', { y: 10, opacity: 0, duration: 0.45 }, '-=0.25');
+        .from('.gw-cta', { y: 10, opacity: 0, duration: 0.45 }, '-=0.3')
+        .from('.gw-count > div > *', { y: 14, opacity: 0, duration: 0.45, stagger: 0.06 }, '<0.05');
     },
     [],
     hero
   );
 
-  // Below the hero: each group rises into place once, and the pictures in the prize cards and
-  // the line through the steps play as they come into view.
+  // Below the hero nothing waits hidden: a section is there as soon as it enters the screen, and
+  // only rises a few pixels into place. The pictures in the prize cards and the line through the
+  // steps play as they come into view, from a state that already reads (a stack, an empty track).
   useGSAP(
     () => {
       gsap.utils.toArray<HTMLElement>('[data-reveal-group]').forEach((group) => {
         gsap.from(group.querySelectorAll('[data-reveal]'), {
-          y: 20,
-          opacity: 0,
+          y: 24,
           duration: 0.8,
-          stagger: 0.1,
+          stagger: 0.08,
           ease: 'power3.out',
-          scrollTrigger: { trigger: group, start: 'top 80%', once: true },
+          scrollTrigger: { trigger: group, start: 'top bottom', once: true },
         });
       });
 
       const pages = root.current?.querySelector('.pv-pages');
       if (pages) {
         gsap.from(pages.querySelectorAll('.pv-page'), {
-          x: (i) => -i * 26,
-          rotate: 0,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.09,
+          x: 0,
+          rotation: 0,
+          duration: 1,
+          stagger: 0.06,
           ease: 'expo.out',
-          scrollTrigger: { trigger: pages, start: 'top 85%', once: true },
+          scrollTrigger: { trigger: pages, start: 'top 90%', once: true },
         });
       }
 
@@ -233,7 +232,7 @@ export default function Giveaway() {
         gsap.fromTo(
           months.querySelectorAll('.pv-fill'),
           { scaleX: 0 },
-          { scaleX: 1, duration: 0.6, stagger: 0.28, ease: 'power2.inOut', scrollTrigger: { trigger: months, start: 'top 85%', once: true } }
+          { scaleX: 1, duration: 0.6, stagger: 0.28, ease: 'power2.inOut', scrollTrigger: { trigger: months, start: 'top 90%', once: true } }
         );
       }
 
@@ -246,17 +245,16 @@ export default function Giveaway() {
           duration: 0.55,
           stagger: 0.12,
           ease: 'expo.out',
-          scrollTrigger: { trigger: actions, start: 'top 85%', once: true },
+          scrollTrigger: { trigger: actions, start: 'top 90%', once: true },
         });
       }
 
       const steps = root.current?.querySelector('.gw-steps');
       if (steps) {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: steps, start: 'top 75%', once: true } });
+        const tl = gsap.timeline({ scrollTrigger: { trigger: steps, start: 'top 85%', once: true } });
         tl.fromTo(steps.querySelectorAll('.gw-track-fill'), { scale: 0 }, { scale: 1, duration: 1.8, ease: 'power2.inOut' }, 0);
         steps.querySelectorAll('.gw-step').forEach((step, i) => {
-          tl.from(step.querySelector('.gw-node-lit'), { opacity: 0, scale: 0.6, duration: 0.5, ease: 'expo.out' }, i * 0.85)
-            .from(step.querySelectorAll('.gw-step-text'), { y: 14, opacity: 0, duration: 0.6, stagger: 0.08 }, i * 0.85 + 0.1);
+          tl.from(step.querySelector('.gw-node-lit'), { opacity: 0, scale: 0.6, duration: 0.5, ease: 'expo.out' }, i * 0.85);
         });
       }
     },
@@ -274,7 +272,7 @@ export default function Giveaway() {
           ref={hero}
           aria-labelledby="giveaway-heading"
           data-ground="night"
-          className="relative isolate mx-4 mt-4 flex min-h-[calc(100svh-2rem)] flex-col overflow-hidden rounded-[2.5rem] bg-night"
+          className="relative isolate mx-2 mt-2 flex min-h-[calc(100svh-1rem)] flex-col overflow-hidden rounded-[2rem] bg-night sm:mx-4 sm:mt-4 sm:min-h-[calc(100svh-2rem)] sm:rounded-[2.5rem]"
           style={{ colorScheme: 'dark' }}
         >
           <div className="absolute inset-0">
@@ -283,16 +281,17 @@ export default function Giveaway() {
           </div>
           <GrainOverlay />
 
-          <Container className="relative z-10 flex flex-1 items-center pt-36 pb-16 md:pt-40 lg:pb-20">
+          <Container className="relative z-10 flex flex-1 items-center px-8 pt-28 pb-14 sm:px-6 sm:pt-36 sm:pb-16 md:pt-40 lg:px-8 lg:pb-20">
             <div className="grid w-full grid-cols-1 items-center gap-x-10 gap-y-16 lg:grid-cols-12">
-              <div className="lg:col-span-6">
+              {/* On phones the action follows the introduction, so it's on the first screen. */}
+              <div className="flex flex-col sm:block lg:col-span-6">
                 <Eyebrow tone="night" className="gw-eyebrow">
                   Christmas giveaway
                 </Eyebrow>
                 <h1
                   id="giveaway-heading"
                   aria-label="Win a new website for your business."
-                  className="display-heading mt-5 text-[2.75rem] text-bone sm:text-[3.6rem] lg:text-[clamp(3.4rem,5.4vw,5.75rem)]"
+                  className="display-heading mt-4 text-[clamp(2.75rem,16.5vw,4.75rem)] text-bone sm:mt-5 sm:text-[3.6rem] lg:text-[clamp(3.4rem,5.4vw,5.75rem)]"
                 >
                   <span className="hidden sm:block" aria-hidden="true">
                     <span className="block overflow-hidden pb-[0.06em]">
@@ -316,24 +315,24 @@ export default function Giveaway() {
                   </span>
                 </h1>
 
-                <Lead tone="night" className="gw-sub mt-7 md:text-xl">
+                <Lead tone="night" className="gw-sub mt-6 sm:mt-7 md:text-xl">
                   This Christmas we're giving one Australian business a new website, with the setup and first 3
                   months on us. Tell us about yours.
                 </Lead>
 
                 {!closed && (
-                  <div className="gw-count mt-9">
+                  <div className="gw-count mt-9 max-sm:order-2 max-sm:mt-12">
                     <Countdown to={GIVEAWAY_CLOSES_AT} />
                   </div>
                 )}
-                <p className={cn('gw-sub mt-5 text-base font-light', mutedTones.night)}>
+                <p className={cn('gw-sub mt-5 text-base font-light max-sm:order-2', mutedTones.night)}>
                   {closed
                     ? 'Entries are closed. We announce the winner on Christmas Day.'
                     : 'Entries close Wednesday 23 December at 11:59pm AEDT. We announce the winner on Christmas Day.'}
                 </p>
 
                 {open && (
-                  <div className="gw-cta mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+                  <div className="gw-cta mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 max-sm:order-1 max-sm:mt-8">
                     <Action ref={cta} href="#enter" tone="night" onClick={onSectionClick('#enter')}>
                       Enter the giveaway
                     </Action>
@@ -567,26 +566,31 @@ export default function Giveaway() {
   );
 }
 
-/** Five pages fanned like cards: the site's five pages, laid out as they come into view. */
+/** Five pages fanned like cards: the site's five pages, a single stack that fans out as it comes into view. */
 function PagesPicture() {
   return (
     <div aria-hidden="true" className="pv-pages relative mx-auto h-44 w-full max-w-[17rem] sm:h-48">
       {[0, 1, 2, 3, 4].map((i) => (
         <div
           key={i}
-          className="pv-page absolute top-1/2 left-1/2 h-36 w-28 rounded-xl border border-zinc-200 bg-white p-2.5 sm:h-40 sm:w-[7.5rem]"
-          style={{ transform: `translate(calc(-50% + ${(i - 2) * 30}px), -50%) rotate(${(i - 2) * 5}deg)`, zIndex: i === 2 ? 5 : 5 - Math.abs(i - 2) }}
+          className="absolute top-1/2 left-1/2 h-36 w-28 -translate-x-1/2 -translate-y-1/2 sm:h-40 sm:w-[7.5rem]"
+          style={{ zIndex: 5 - Math.abs(i - 2) }}
         >
-          <span className="flex gap-1">
-            {[0, 1, 2].map((d) => (
-              <span key={d} className="size-1.5 rounded-full bg-zinc-300" />
-            ))}
-          </span>
-          <span className="mt-3 block h-2 w-[80%] rounded-full bg-zinc-800" />
-          <span className="mt-1.5 block h-2 w-[55%] rounded-full bg-zinc-800" />
-          <span className="mt-3 block aspect-[4/3] rounded-md bg-zinc-100" />
-          <span className="mt-2 block h-1.5 w-[70%] rounded-full bg-zinc-200" />
-          {i === 2 && <span className="mt-2 block h-4 w-12 rounded-full bg-emerald-500" />}
+          <div
+            className="pv-page size-full rounded-xl border border-zinc-200 bg-white p-2.5"
+            style={{ transform: `translateX(${(i - 2) * 30}px) rotate(${(i - 2) * 5}deg)` }}
+          >
+            <span className="flex gap-1">
+              {[0, 1, 2].map((d) => (
+                <span key={d} className="size-1.5 rounded-full bg-zinc-300" />
+              ))}
+            </span>
+            <span className="mt-3 block h-2 w-[80%] rounded-full bg-zinc-800" />
+            <span className="mt-1.5 block h-2 w-[55%] rounded-full bg-zinc-800" />
+            <span className="mt-3 block aspect-[4/3] rounded-md bg-zinc-100" />
+            <span className="mt-2 block h-1.5 w-[70%] rounded-full bg-zinc-200" />
+            {i === 2 && <span className="mt-2 block h-4 w-12 rounded-full bg-emerald-500" />}
+          </div>
         </div>
       ))}
     </div>
