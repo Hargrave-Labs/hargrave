@@ -1,65 +1,52 @@
-# Hargrave Labs
+# Hargrave Labs website
 
-Premium website for Hargrave Labs — AI Automation & Digital Excellence.
+The marketing site at [hargravelabs.com](https://hargravelabs.com), the Christmas giveaway at `/giveaway`, and the client portal at [app.hargravelabs.com](https://app.hargravelabs.com).
 
-## Tech Stack
+## Stack
 
-- **Framework:** React 19 + TypeScript
-- **Build:** Vite 8
-- **Styling:** Tailwind CSS 4
-- **Animations:** GSAP (ScrollTrigger) + Framer Motion
-- **Routing:** React Router v7
+- React 19, TypeScript, Vite 8, Tailwind CSS 4
+- GSAP (ScrollTrigger) and Framer Motion for motion; everything respects reduced motion
+- React Router 7
+- Deployed as a Cloudflare Worker with static assets (`wrangler.jsonc`, single-page mode)
+- Sanity for portfolio content (`studio/`), Supabase for the client portal (`supabase/`)
+- Forms post to the `hargrave-forms` Worker (code in the `hargrave-twenty` repo), which checks Turnstile and writes into Twenty CRM
 
-## Getting Started
+## Commands
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+npm run dev       # local dev server
+npm run build     # type-check and build to dist/
+npm run lint
+npm run preview   # build, then serve with wrangler dev
+npm run deploy    # build and deploy to Cloudflare (production)
 ```
 
-## Pages
-
-- **Home** — Hero section with GSAP parallax, services preview, portfolio preview, value proposition
-- **About** — Company story, approach, core values
-- **Services** — AI Automation & Website Design/Development with process overview
-- **Portfolio** — Selected project showcases
-- **Contact** — Contact form (Web3Forms integration), company info
-
-## Project Structure
+## Where things live
 
 ```
 src/
-├── components/
-│   ├── layout/     # Navbar, Footer, Layout, PageTransition
-│   ├── ui/         # Button, Card, Container, Input, SectionHeading
-│   └── sections/   # Hero, CTABanner
-├── pages/          # Home, About, Services, Portfolio, Contact
-├── hooks/          # useGSAP (GSAP + React 18 cleanup)
-├── data/           # Services, projects content
-├── config/         # Site metadata, navigation
-├── lib/            # Utilities, animation defaults
-└── types/          # TypeScript interfaces
+  pages/        Home, Giveaway, GiveawayTerms, Privacy, NotFound
+  sections/     The home page's sections: Hero, About, ServicesCardPeel, Portfolio, Contact
+  components/   layout (Navbar, Footer), ui (the design system), forms, contact, giveaway
+  config/       site.ts (name, phone, email, nav), contact.ts, giveaway.ts (dates, endpoints, keys)
+  lib/          form logic and helpers
+  portal/       the client portal (Supabase auth, change requests)
+public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images)
 ```
+
+## SEO and link previews
+
+The site renders in the browser, and link scrapers don't run JavaScript, so each page's head is written at build time:
+
+- `index.html` holds the home page's title, description, canonical and Open Graph tags between the `route-head` markers, plus the business's JSON-LD.
+- `vite.config.ts` (`ROUTE_HEADS`) writes a copy of `index.html` for each other page with its own head. Add a page there when it needs its own title or preview image.
+- `public/sitemap.xml` lists real paths only (no `#section` links). Update it when a page is added or removed.
 
 ## Configuration
 
-- **Contact form:** Replace `YOUR_ACCESS_KEY_HERE` in `src/pages/Contact.tsx` with your Web3Forms access key
-- **Site metadata:** Edit `src/config/site.ts` for company info, nav links, etc.
-- **Content:** Edit files in `src/data/` to update services and portfolio projects
+Copy `.env.example` to `.env.local`. Production values for the forms (endpoints, Turnstile site key) are set in `src/config/`; local builds point them at mocks through the `VITE_*` variables described in `.env.example`.
 
 ## Design
 
-- Dark, sophisticated palette (deep blacks, grays, muted stone accents)
-- GSAP scroll-triggered animations for content reveals and parallax
-- Framer Motion for page transitions and micro-interactions
-- Mobile-first responsive design (375px to 1440px+)
-- Premium typography with Inter font family
+Read `DESIGN.md` and `.impeccable.md` before changing anything visual. House rules: no eyebrows above headings, no status tags or pills, no horizontal scrolling marquees.
