@@ -1,5 +1,5 @@
 // The giveaway entry: checking it in the browser, the ad tags that travel with it, and the
-// CRM endpoint (/api/giveaway-entry in hargrave-crm). The endpoint checks everything again;
+// entry endpoint (/api/giveaway-entry on the hargrave-forms Worker). The endpoint checks everything again;
 // these checks are for clear messages next to each field.
 import {
   ANSWER_WORD_LIMIT,
@@ -49,7 +49,7 @@ export function countWords(text: string) {
 /**
  * An Australian mobile as the CRM stores it: digits only, +61 or 61 becomes 0, so
  * "+61 412 345 678" and "0412 345 678" are both 0412345678. Null when it isn't one.
- * Matches normPhone() and the AU_MOBILE check in hargrave-crm.
+ * Matches normPhone() and the AU_MOBILE check in the hargrave-forms Worker.
  */
 export function normaliseMobile(value: string): string | null {
   let digits = value.replace(/\D/g, '');
@@ -218,7 +218,7 @@ export async function fetchStartToken(signal?: AbortSignal): Promise<StartReply>
   }
 }
 
-/** The JSON the endpoint takes (README, "Giveaway entry endpoint", in hargrave-crm). */
+/** The JSON the endpoint takes (forms-worker/README.md in hargrave-twenty). */
 export function entryPayload(values: EntryValues, extras: { tracking: Tracking; started: string; turnstileToken: string }) {
   const answer = values.entry_answer.trim();
   return {

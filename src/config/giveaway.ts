@@ -19,15 +19,16 @@ export const GIVEAWAY_CONSENT_TEXT =
 export const ANSWER_WORD_LIMIT = 25;
 
 /**
- * The CRM's entry endpoint (GET for the timestamp token, POST for the entry). It only answers
- * hargravelabs.com and www, so a local build points VITE_GIVEAWAY_ENDPOINT at a mock.
+ * The entry endpoint (GET for the timestamp token, POST for the entry): the hargrave-forms
+ * Worker (code in hargrave-twenty/forms-worker), which writes the entry into Twenty CRM. It only
+ * answers hargravelabs.com and www, so a local build points VITE_GIVEAWAY_ENDPOINT at a mock.
  */
 export const GIVEAWAY_ENDPOINT: string =
-  import.meta.env.VITE_GIVEAWAY_ENDPOINT || 'https://hargrave-crm.pages.dev/api/giveaway-entry';
+  import.meta.env.VITE_GIVEAWAY_ENDPOINT || 'https://hargrave-forms.hargravelabs.workers.dev/api/giveaway-entry';
 
 /**
  * Cloudflare Turnstile's public site key: the "Hargrave Labs giveaway form" widget (Managed,
- * hargravelabs.com and www). The secret lives in the CRM. The widget refuses localhost, so a
+ * hargravelabs.com and www). The secret lives in the Worker. The widget refuses localhost, so a
  * local build sets VITE_TURNSTILE_SITE_KEY to the test key 1x00000000000000000000AA.
  */
 export const TURNSTILE_SITE_KEY: string = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAGr2OhpzR1E1lH8n';
