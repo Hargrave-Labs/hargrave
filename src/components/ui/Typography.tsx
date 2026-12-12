@@ -54,8 +54,10 @@ type EyebrowProps = ComponentPropsWithRef<'p'> & {
 };
 
 /**
- * The one label style: 11px, medium, tracking 0.2em, uppercase through CSS (the source
- * string keeps its case), emerald. Plain text, never a pill.
+ * The 11px label style: medium, tracking 0.2em, uppercase through CSS (the source string keeps
+ * its case), emerald. Footer column headings only. Never above a section or page heading (no
+ * eyebrows), and never a pill, badge, chip or status tag: DESIGN.md, The No Eyebrow Rule and
+ * The No Status Tag Rule.
  */
 export function Eyebrow({ tone = 'paper', as = 'p', className, ...rest }: EyebrowProps) {
   const Tag = as as 'p';

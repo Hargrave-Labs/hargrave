@@ -176,3 +176,78 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Heroes fit the first screen on every device, phone to desktop (DESIGN.md, The One Screen Hero
+   Rule). .hero-fit is a hero's inner padding: it clears the floating nav and grows with the
+   screen's height. The giveaway headline sizes to the width and to the height the rest of its
+   hero leaves; its picture shows only where it fits beside the text, sized to the height. */
+@layer components {
+  .hero-fit {
+    padding-top: clamp(6rem, 17svh, 10rem);
+    padding-bottom: clamp(1.5rem, 6svh, 5rem);
+  }
+  /* Phones: the home headline runs over four lines, capped by the width (the longest line is
+     about 5.6em) and by the height its hero leaves, like the giveaway's. */
+  .home-title {
+    font-size: clamp(2rem, min(calc((100vw - 5rem) / 5.75), calc(15.2svh - 3rem)), 4.75rem);
+  }
+  @media (min-width: 640px) {
+    .home-title {
+      font-size: clamp(2.4rem, 8svh, 3.4rem);
+    }
+  }
+  @media (min-width: 768px) {
+    .home-title {
+      font-size: clamp(2.8rem, min(7.2vw, 16svh), 7.3rem);
+    }
+  }
+  .gw-title {
+    font-size: clamp(2.25rem, min(16.5vw, calc((100svh - 31rem) / 3.3)), 4.75rem);
+  }
+  @media (min-width: 640px) {
+    .gw-title {
+      font-size: clamp(2.5rem, calc((100svh - 30rem) / 2.2), 3.6rem);
+    }
+  }
+  @media (min-width: 1024px) {
+    .gw-title {
+      font-size: clamp(2.5rem, min(5.4vw, calc((100svh - 35rem) / 2.2)), 5.75rem);
+    }
+  }
+  /* The picture's height is about 254px plus half its width, and the hero leaves it 77svh less
+     2rem; so its width is twice what's left after the fixed part, with a little to spare. */
+  .gw-mock {
+    max-width: clamp(18rem, calc(154svh - 37.5rem), 40rem);
+  }
+  @media (max-width: 639px) and (max-height: 600px) {
+    .gw-count {
+      display: none;
+    }
+  }
+  /* A phone held sideways: only the headline and the actions fit under the nav, so the
+     introduction and the countdown step out; the text stays for screen readers. */
+  @media (max-height: 480px) {
+    .hero-fit {
+      padding-top: 5.5rem;
+      padding-bottom: 1rem;
+    }
+    .home-title,
+    .gw-title {
+      font-size: clamp(1.75rem, 11svh, 3rem);
+    }
+    .hero-squeeze {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+    .gw-count {
+      display: none;
+    }
+  }
+}

@@ -266,7 +266,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "The eyebrow: 11px uppercase emerald, never a pill."
+        "purpose": "Footer column headings only: 11px uppercase Emerald Deep. Never above a heading, never a pill."
       }
     },
     "shadows": [],
@@ -380,9 +380,9 @@
       "name": "Night Band",
       "kind": "custom",
       "refersTo": "night-band",
-      "description": "The signature container: night ground, 40px corners, drifting aurora glow and grain, with an eyebrow, headline and night card inside.",
-      "html": "<section class=\"ds-band\"><div class=\"ds-band-glow\"></div><div class=\"ds-band-inner\"><p class=\"ds-band-eyebrow\">Our Services</p><h2>Two disciplines.<br>One seamless partner.</h2><div class=\"ds-band-card\"><h3>Bespoke websites that convert and scale.</h3></div></div></section>",
-      "css": ".ds-band { position: relative; overflow: hidden; isolation: isolate; border-radius: 40px; background: #0a0b0a; color: #fff; padding: 56px 40px; font-family: Inter, system-ui, sans-serif; } .ds-band-glow { position: absolute; inset: 0; z-index: 0; background: radial-gradient(46% 46% at 96% 98%, rgba(94,234,212,0.30) 0%, transparent 60%), radial-gradient(55% 55% at 70% 80%, rgba(16,185,129,0.40) 0%, transparent 62%); animation: ds-drift 26s ease-in-out infinite alternate; } @keyframes ds-drift { from { transform: translate3d(0,0,0) scale(1.05); } to { transform: translate3d(-7%,5%,0) scale(1.22); } } @media (prefers-reduced-motion: reduce) { .ds-band-glow { animation: none; } } .ds-band-inner { position: relative; z-index: 1; } .ds-band-eyebrow { margin: 0 0 16px; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: #6ee7b7; } .ds-band h2 { margin: 0; font-size: 36px; font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; color: #f4f5f2; } .ds-band-card { margin-top: 32px; padding: 24px; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; background: rgba(255,255,255,0.03); } .ds-band-card h3 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; color: #f4f5f2; }"
+      "description": "The signature container: night ground, 40px corners, drifting aurora glow and grain, with a headline that stands on its own and a night card inside.",
+      "html": "<section class=\"ds-band\"><div class=\"ds-band-glow\"></div><div class=\"ds-band-inner\"><h2>Two disciplines.<br>One seamless partner.</h2><div class=\"ds-band-card\"><h3>Bespoke websites that convert and scale.</h3></div></div></section>",
+      "css": ".ds-band { position: relative; overflow: hidden; isolation: isolate; border-radius: 40px; background: #0a0b0a; color: #fff; padding: 56px 40px; font-family: Inter, system-ui, sans-serif; } .ds-band-glow { position: absolute; inset: 0; z-index: 0; background: radial-gradient(46% 46% at 96% 98%, rgba(94,234,212,0.30) 0%, transparent 60%), radial-gradient(55% 55% at 70% 80%, rgba(16,185,129,0.40) 0%, transparent 62%); animation: ds-drift 26s ease-in-out infinite alternate; } @keyframes ds-drift { from { transform: translate3d(0,0,0) scale(1.05); } to { transform: translate3d(-7%,5%,0) scale(1.22); } } @media (prefers-reduced-motion: reduce) { .ds-band-glow { animation: none; } } .ds-band-inner { position: relative; z-index: 1; } .ds-band h2 { margin: 0; font-size: 36px; font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; color: #f4f5f2; } .ds-band-card { margin-top: 32px; padding: 24px; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; background: rgba(255,255,255,0.03); } .ds-band-card h3 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.03em; color: #f4f5f2; }"
     },
     {
       "name": "Icon Tile",
@@ -391,14 +391,6 @@
       "description": "The one icon tile: 40px, 12px radius, hairline border, 20px stroked icon beside its label.",
       "html": "<div class=\"ds-tile-row\"><span class=\"ds-tile\"><svg width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75\"/></svg></span><span>AI Workflow Design</span></div>",
       "css": ".ds-tile-row { display: flex; align-items: center; gap: 16px; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; color: #3f3f46; } .ds-tile { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border: 1px solid #e4e4e7; border-radius: 12px; background: #fff; color: #3f3f46; transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-tile-row:hover .ds-tile { translate: 4px 0; }"
-    },
-    {
-      "name": "Eyebrow",
-      "kind": "chip",
-      "refersTo": "eyebrow",
-      "description": "The one label: 11px uppercase emerald text with wide tracking. Never a pill.",
-      "html": "<p class=\"ds-eyebrow\">Selected Work</p><h2 class=\"ds-eyebrow-h\">Projects that speak for themselves.</h2>",
-      "css": ".ds-eyebrow { margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 500; line-height: 1.5; letter-spacing: 0.2em; text-transform: uppercase; color: #047857; } .ds-eyebrow-h { margin: 16px 0 0; font-family: Inter, system-ui, sans-serif; font-size: 36px; font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; color: #18181b; }"
     },
     {
       "name": "Navigation Bar",
@@ -411,13 +403,15 @@
   ],
   "narrative": {
     "northStar": "The Aurora Studio",
-    "overview": "The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in tight Inter with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.\n\nThe mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: browser wireframes, pipeline dashboards with live status, numbered four-step processes, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.\n\nThe components hold back so the moments land. One pill per moment, secondary actions as underlined text, hairline cards with no shadows and no gradients, a single 11px label style. Everything is left-aligned, everything uses the same few radii, and every surface is either paper or night, never a third thing.",
+    "overview": "The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in tight Inter with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.\n\nThe mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: browser wireframes, pipeline dashboards with live status, numbered four-step processes, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.\n\nThe components hold back so the moments land. One pill per moment, secondary actions as underlined text, hairline cards with no shadows and no gradients. No eyebrows, no callouts, no badges: every heading stands on its own, and copy is short enough to read at a glance. Everything is left-aligned, everything uses the same few radii, and every surface is either paper or night, never a third thing.",
     "keyCharacteristics": [
       "Two grounds only, paper and night, alternating down the page.",
       "The aurora appears only on night: the hero shader and the glow inside each band.",
       "One accent hue (emerald); every other colour is zinc.",
       "Flat surfaces: hairline borders, no shadows, no gradient fills.",
       "Instrument Serif for each page's h1 and the intro wordmark; Inter for everything else.",
+      "No eyebrows above headings, and no status callouts, badges or chips.",
+      "Heroes that fit the first screen on every device, and nothing that scrolls sideways on its own.",
       "Motion that settles: reveals rise 16 to 24px over 0.8s and stop; nothing loops except the aurora."
     ],
     "rules": [
@@ -442,8 +436,13 @@
         "section": "typography"
       },
       {
-        "name": "The Quiet Label Rule",
-        "body": "There is one label style: 11px uppercase emerald text with wide tracking. It is never a pill, a badge or a chip.",
+        "name": "The No Eyebrow Rule",
+        "body": "Headings stand on their own: no eyebrow, kicker or small label above any heading, on any page. The 11px label style exists only for footer column headings, and it is never a pill, a badge or a chip.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Status Tag Rule",
+        "body": "No status tags anywhere on the site, ever: no pill, chip or badge holding a dot, a state or a short claim (\"$500 setup fee covered\", \"Live\", \"New\", \"Performance First\"), whether in a section, a card or inside a mockup. A fact belongs in the sentence or the heading it supports.",
         "section": "typography"
       },
       {
@@ -454,6 +453,16 @@
       {
         "name": "The Left Edge Rule",
         "body": "Every heading, lead and action is left-aligned on the shared edge. Nothing is centred.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Screen Hero Rule",
+        "body": "Every hero fits inside the first screen on every device, from a small phone (upright or sideways) to a large desktop, so the whole hero is visible without scrolling. Spacing and the headline scale with the screen's height as well as its width; a picture shows only where it fits beside the text; and on the smallest screens supporting lines step out of view (kept for screen readers) rather than push the hero past the fold.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Marquee Rule",
+        "body": "Nothing moves sideways on its own: no horizontal marquees, tickers, logo belts or auto-scrolling rows, at any width. A set of items sits still in a list, a grid or the copy.",
         "section": "layout"
       },
       {
@@ -479,7 +488,11 @@
     "donts": [
       "**Don't** add box shadows, gradient fills or glass blur to cards, panels or mockups.",
       "**Don't** use any hue but emerald: no red, yellow or green traffic-light dots, no status colours.",
-      "**Don't** put an eyebrow in a pill, badge or chip.",
+      "**Don't** put an eyebrow, kicker or small label above a heading.",
+      "**Don't** add status callouts, badges or chips: no dot-plus-label-plus-claim boxes like \"Performance First\", and no \"Live\", \"Running\" or \"Complete\" tags. If a point matters, it goes in the copy.",
+      "**Don't** number steps or sections (01, 02); the list order carries the sequence.",
+      "**Don't** run horizontal marquees, tickers, logo belts or any row that scrolls sideways on its own.",
+      "**Don't** let a hero run past the first screen on any device; it fits the viewport, phone to desktop.",
       "**Don't** use Instrument Serif for anything but the page h1 and the intro wordmark.",
       "**Don't** centre section headings or copy.",
       "**Don't** stack two night bands with no paper between them.",

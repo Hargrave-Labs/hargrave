@@ -8,7 +8,7 @@ import { Container } from '../components/ui/Container';
 import { IconTile } from '../components/ui/IconTile';
 import { Panel } from '../components/ui/Panel';
 import { Body, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
-import { eyebrowClass, eyebrowTones, mockDotTones, mutedTones, ruleTones, textTones } from '../components/ui/system';
+import { mockDotTones, ruleTones } from '../components/ui/system';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -114,15 +114,10 @@ export default function About() {
               </div>
               <div className="space-y-4">
                 {/* Hero visual: a flat emerald tint */}
-                <div className="flex h-32 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.07]">
-                  <span className={cn(eyebrowClass, eyebrowTones.night)}>Brand Analysis</span>
-                </div>
+                <div className="h-32 rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.07]" />
                 {/* Progress bars */}
                 <Panel tone="night" padded={false} className="rounded-2xl p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className={cn('text-[11px] uppercase tracking-[0.2em]', mutedTones.night)}>
-                      System Analysis
-                    </span>
+                  <div className="mb-3 flex items-center justify-end">
                     <div className="flex gap-1">
                       <MockDot className="size-2.5" />
                       <MockDot className="size-2.5" />
@@ -150,7 +145,7 @@ export default function About() {
                     </div>
                   </div>
                 </Panel>
-                {/* Status bar */}
+                {/* Output row: a skeleton line, no status words */}
                 <motion.div
                   className="flex items-center gap-3 rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.07] px-4 py-3"
                   initial={reduceMotion ? false : { opacity: 0, x: -20 }}
@@ -158,11 +153,7 @@ export default function About() {
                   transition={{ duration: 0.6, delay: 0.8 }}
                   viewport={{ once: true }}
                 >
-                  <span className="flex items-center gap-1.5">
-                    <span className="rounded bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">AI</span>
-                    <span className={cn('rounded bg-white/10 px-2 py-0.5 text-[10px] font-semibold', mutedTones.night)}>UX</span>
-                  </span>
-                  <span className={cn('text-sm font-light', textTones.night)}>Generating 12 variants...</span>
+                  <span className="h-2 w-2/3 rounded bg-emerald-300/15" />
                 </motion.div>
               </div>
             </Panel>

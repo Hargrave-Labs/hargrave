@@ -83,7 +83,7 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
       id="home"
       ref={ref}
       data-ground="night"
-      className="relative mx-4 mt-4 mb-4 flex min-h-[calc(100svh-2rem)] flex-col overflow-hidden rounded-[2.5rem] bg-night"
+      className="relative mx-2 mt-2 mb-2 flex min-h-[calc(100svh-1rem)] flex-col overflow-hidden rounded-[2rem] bg-night sm:mx-4 sm:mt-4 sm:mb-4 sm:min-h-[calc(100svh-2rem)] sm:rounded-[2.5rem]"
       style={{ WebkitTransform: 'translateZ(0)', colorScheme: 'dark' }}
     >
       {/* Living background: the night ground (also the fallback while WebGL is unavailable),
@@ -98,11 +98,11 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
 
       <GrainOverlay />
 
-      <Container className="relative z-10 flex w-full flex-1 flex-col justify-center pt-36 pb-16 md:pt-40 md:pb-20">
+      <Container className="hero-fit relative z-10 flex w-full flex-1 flex-col justify-center px-8 sm:px-6 lg:px-8">
         <div>
           {/* Editorial serif headline: full width, masked line reveal, controlled breaks per breakpoint */}
           <h1
-            className="hero-title display-heading text-bone text-[2.6rem] sm:text-[3.4rem] md:text-[clamp(2.8rem,7.2vw,7.3rem)]"
+            className="hero-title home-title display-heading text-bone"
             aria-label={HEADLINE_SENTENCE}
           >
             {/* Desktop (md+): two lines, second line indented */}
@@ -119,34 +119,43 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
               </span>
             </span>
 
-            {/* Mobile (below md): three lines, flush left */}
-            <span className="md:hidden" aria-hidden="true">
-              <span className="block overflow-hidden">
-                <span className="hero-line inline-block whitespace-nowrap">We build the software</span>
-              </span>
-              <span className="block overflow-hidden">
-                <span className="hero-line inline-block whitespace-nowrap">and automation your</span>
-              </span>
-              <span className="block overflow-hidden">
-                <span className="hero-line inline-block whitespace-nowrap">
-                  business runs on<span className="text-emerald-300/90">.</span>
+            {/* Small tablets (sm to md): three lines, flush left */}
+            <span className="hidden sm:block md:hidden" aria-hidden="true">
+              {['We build the software', 'and automation your', 'business runs on'].map((line, i) => (
+                <span key={line} className="block overflow-hidden pb-[0.06em]">
+                  <span className="hero-line inline-block whitespace-nowrap">
+                    {line}
+                    {i === 2 && <span className="text-emerald-300/90">.</span>}
+                  </span>
                 </span>
-              </span>
+              ))}
+            </span>
+
+            {/* Phones: four short lines, so the headline can be set as large as the giveaway's */}
+            <span className="sm:hidden" aria-hidden="true">
+              {['We build the', 'software and', 'automation your', 'business runs on'].map((line, i) => (
+                <span key={line} className="block overflow-hidden pb-[0.06em]">
+                  <span className="hero-line inline-block whitespace-nowrap">
+                    {line}
+                    {i === 3 && <span className="text-emerald-300/90">.</span>}
+                  </span>
+                </span>
+              ))}
             </span>
           </h1>
 
           {/* Concrete subhead with a point of view, capped ~60ch */}
-          <Lead tone="night" className="hero-sub mt-8 max-w-xl md:text-xl">
+          <Lead tone="night" className="hero-sub hero-squeeze mt-[clamp(1.25rem,3.5svh,2rem)] max-w-xl md:text-xl max-sm:[@media(max-height:600px)]:text-base">
             Hargrave Labs is an AI automation and web engineering studio. We design,
             build, and ship production systems that make small teams move like large ones.
           </Lead>
 
           {/* One decisive action, one quiet link */}
-          <div className="hero-cta mt-11 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <div className="hero-cta mt-[clamp(1.5rem,5svh,2.75rem)] flex flex-wrap items-center gap-x-8 gap-y-4">
             <Action ref={ctaRef} href="#contact" tone="night">
               Book a consult
             </Action>
-            <TextLink href="#services" tone="night" arrow>
+            <TextLink href="#services" tone="night" arrow className="max-sm:hidden">
               See our capabilities
             </TextLink>
           </div>

@@ -5,7 +5,7 @@ import { useGSAP } from '../hooks/useGSAP';
 import { Container } from '../components/ui/Container';
 import { NightBand } from '../components/ui/NightBand';
 import { ContainerScroll } from '../components/ui/container-scroll-animation';
-import { Eyebrow, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
+import { Lead, SectionHeading, Subheading } from '../components/ui/Typography';
 import { getPortfolioProjects, type PortfolioProject } from '../lib/sanity';
 import { cn, focusRing } from '../lib/utils';
 
@@ -69,8 +69,7 @@ export default function Portfolio() {
       {/* Header on paper */}
       <div ref={headerRef} className="mx-4 pt-20 pb-14 lg:pt-28 lg:pb-20">
         <Container>
-          <Eyebrow className="port-anim">Selected Work</Eyebrow>
-          <SectionHeading id={headingId} className="port-anim mt-4 max-w-[20ch]">
+          <SectionHeading id={headingId} className="port-anim max-w-[20ch]">
             Projects that speak for themselves.
           </SectionHeading>
           <Lead className="port-anim mt-5">
