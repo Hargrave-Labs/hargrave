@@ -44,6 +44,9 @@ const ROUTE_HEADS: RouteHead[] = [
   },
 ];
 
+/** The home page's head tags in index.html, markers included. */
+const ROUTE_HEAD_BLOCK = /<!-- route-head:start[\s\S]*?<!-- route-head:end -->/;
+
 const escapeAttr = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -64,11 +67,20 @@ function headFor(html: string, route: RouteHead) {
     `<meta name="twitter:card" content="summary_large_image" />`,
   ].join('\n    ');
 
+  // index.html carries the home page's canonical and link-preview tags between these markers;
+  // each route swaps the whole block for its own, so no page ends up with two og:title tags.
+  if (!ROUTE_HEAD_BLOCK.test(html)) {
+    throw new Error('route-html: index.html has lost its route-head markers');
+  }
   const out = html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(route.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${escapeAttr(route.description)}" />`)
-    .replace('</head>', `  ${tags}\n  </head>`);
-  if (!out.includes(`<title>${escapeAttr(route.title)}</title>`) || !out.includes('og:image')) {
+    .replace(ROUTE_HEAD_BLOCK, tags);
+  if (
+    !out.includes(`<title>${escapeAttr(route.title)}</title>`) ||
+    (out.match(/property="og:image"/g) ?? []).length !== 1 ||
+    (out.match(/rel="canonical"/g) ?? []).length !== 1
+  ) {
     throw new Error(`route-html: couldn't write the head for ${route.path}`);
   }
   return out;
