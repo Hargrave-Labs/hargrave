@@ -6,8 +6,8 @@ import { cn } from '../lib/utils';
 import { Container } from '../components/ui/Container';
 import { NightBand } from '../components/ui/NightBand';
 import { Panel } from '../components/ui/Panel';
-import { Body, Eyebrow, SectionHeading, Subheading } from '../components/ui/Typography';
-import { eyebrowClass, eyebrowTones, mockDotTones, mutedTones, ruleTones, textTones } from '../components/ui/system';
+import { Body, SectionHeading, Subheading } from '../components/ui/Typography';
+import { mockDotTones, ruleTones, textTones } from '../components/ui/system';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,7 +25,7 @@ interface DisciplineContent {
   title: string;
   desc: string;
   steps: Step[];
-  callout?: { label: string; text: string };
+  note?: string;
 }
 
 const webSteps: Step[] = [
@@ -48,10 +48,7 @@ const webContent: DisciplineContent = {
   title: 'Bespoke websites that convert and scale.',
   desc: 'From high-converting landing pages to complex web applications, we build digital experiences that rank, engage, and drive revenue — engineered for performance from the ground up.',
   steps: webSteps,
-  callout: {
-    label: 'Performance First',
-    text: 'Every site ships with responsive design across all breakpoints, and SEO-ready architecture — no shortcuts.',
-  },
+  note: 'Every site ships with responsive design across all breakpoints, and SEO-ready architecture — no shortcuts.',
 };
 
 const aiContent: DisciplineContent = {
@@ -80,24 +77,16 @@ const mockSurface = cn('rounded-xl border bg-white/[0.03]', ruleTones.night);
 const mockLine = 'rounded bg-white/10';
 const mockLineQuiet = 'rounded bg-white/[0.06]';
 
-/** One numbered step: the number in tabular figures, then the title and line. */
+/** One step: its title and line. The list order carries the sequence, so there are no numbers. */
 function StepItem({ step }: { step: Step }) {
   return (
-    <li className="group grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 py-4 first:pt-0 last:pb-0">
-      <span
-        aria-hidden="true"
-        className="text-xs font-medium tabular-nums text-white opacity-40 transition-opacity duration-200 ease-[var(--ease-out)] group-hover:opacity-100"
-      >
-        {step.num}
-      </span>
-      <div>
-        <Subheading as="h4" size="sm" tone="night">
-          {step.title}
-        </Subheading>
-        <Body size="sm" tone="night" className="mt-1">
-          {step.desc}
-        </Body>
-      </div>
+    <li className="py-4 first:pt-0 last:pb-0">
+      <Subheading as="h4" size="sm" tone="night">
+        {step.title}
+      </Subheading>
+      <Body size="sm" tone="night" className="mt-1">
+        {step.desc}
+      </Body>
     </li>
   );
 }
@@ -158,31 +147,10 @@ const pipeline = [
 function AiWireframe() {
   return (
     <MockFrame>
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="size-2 animate-pulse rounded-full bg-emerald-400" />
-          <span className={cn('text-[11px] uppercase tracking-[0.2em]', mutedTones.night)}>Pipeline Active</span>
-        </div>
-        <span className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-medium text-emerald-300">
-          Live
-        </span>
-      </div>
       <div className="space-y-3">
         {pipeline.map((node) => (
           <div key={node.label} className={cn('p-4', mockSurface)}>
-            <div className="mb-2.5 flex items-center justify-between">
-              <span className={cn('text-xs font-medium', textTones.night)}>{node.label}</span>
-              <span
-                className={cn(
-                  'text-[10px] font-medium',
-                  node.status === 'complete' && 'text-emerald-300',
-                  node.status === 'active' && 'text-white/70',
-                  node.status === 'pending' && 'text-white/40'
-                )}
-              >
-                {node.status === 'complete' ? 'Complete' : node.status === 'active' ? 'Running...' : 'Queued'}
-              </span>
-            </div>
+            <p className={cn('mb-2.5 text-xs font-medium', textTones.night)}>{node.label}</p>
             <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
               <div
                 className={cn(
@@ -198,12 +166,6 @@ function AiWireframe() {
         ))}
       </div>
       <div className="mt-4 rounded-xl border border-emerald-300/15 bg-emerald-400/[0.07] p-4">
-        <div className="mb-3 flex items-center gap-2">
-          <svg className="size-3.5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-          </svg>
-          <span className={cn(eyebrowClass, eyebrowTones.night)}>Output Ready</span>
-        </div>
         <div className="space-y-1.5">
           <div className="h-2 w-full rounded bg-emerald-300/10" />
           <div className="h-2 w-4/5 rounded bg-emerald-300/10" />
@@ -220,9 +182,6 @@ function CardContent({ content, wireframe }: { content: DisciplineContent; wiref
   return (
     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-16">
       <div>
-        <Eyebrow tone="night" className="mb-3">
-          {content.label}
-        </Eyebrow>
         <Subheading id={content.id} tone="night">
           {content.title}
         </Subheading>
@@ -236,18 +195,11 @@ function CardContent({ content, wireframe }: { content: DisciplineContent; wiref
           ))}
         </ol>
 
-        {content.callout && (
-          <div className={cn('mt-8 max-w-sm rounded-2xl border bg-white/[0.03] p-5', ruleTones.night)}>
-            <div className="mb-2 flex items-center gap-2">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-400" />
-              <Eyebrow tone="night" as="span">
-                {content.callout.label}
-              </Eyebrow>
-            </div>
-            <Body size="sm" tone="night">
-              {content.callout.text}
-            </Body>
-          </div>
+        {/* A point worth making goes in the copy, not in a labelled callout box. */}
+        {content.note && (
+          <Body tone="night" className="mt-8 max-w-lg">
+            {content.note}
+          </Body>
         )}
       </div>
 
@@ -304,9 +256,6 @@ export default function ServicesCardPeel() {
       <Container>
         {/* Section header */}
         <div className="mb-12 lg:mb-16">
-          <Eyebrow tone="night" className="mb-4">
-            Our Services
-          </Eyebrow>
           <SectionHeading id="services-heading" tone="night">
             Two disciplines.<br />One seamless partner.
           </SectionHeading>

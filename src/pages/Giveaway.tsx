@@ -42,7 +42,7 @@ const STEPS = [
 ];
 
 const QUESTIONS: { q: string; a: ReactNode }[] = [
-  { q: 'Who can enter?', a: "Businesses anywhere in Australia. You don't need an ABN. One entry per business." },
+  { q: 'Who can enter?', a: 'Businesses anywhere in Australia. One entry per business.' },
   { q: 'Does it cost anything?', a: 'No. Entering is free.' },
   {
     q: 'How do you pick the winner?',
@@ -312,11 +312,15 @@ export default function Giveaway() {
                     <Countdown to={GIVEAWAY_CLOSES_AT} />
                   </div>
                 )}
-                <p className={cn('gw-sub mt-[clamp(0.75rem,2svh,1.25rem)] text-base font-light', !closed && 'hero-squeeze max-sm:sr-only', mutedTones.night)}>
-                  {closed
-                    ? 'Entries are closed. We announce the winner on Christmas Day.'
-                    : 'Entries close Wednesday 23 December at 11:59pm AEDT. We announce the winner on Christmas Day.'}
-                </p>
+                {/* The countdown says when entries close, and the dates follow further down, so the written
+                    close date is for screen readers only (the countdown is hidden from them). */}
+                {closed ? (
+                  <p className={cn('gw-sub mt-[clamp(0.75rem,2svh,1.25rem)] text-base font-light', mutedTones.night)}>
+                    Entries are closed. We announce the winner on Christmas Day.
+                  </p>
+                ) : (
+                  <p className="sr-only">Entries close Wednesday 23 December at 11:59pm AEDT. We announce the winner on Christmas Day.</p>
+                )}
 
                 {open && (
                   <div className="gw-cta mt-[clamp(1.25rem,4.5svh,2.5rem)] flex flex-wrap items-center gap-x-8 gap-y-4">
