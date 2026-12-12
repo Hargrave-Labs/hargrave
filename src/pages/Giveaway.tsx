@@ -6,7 +6,6 @@ import { Navbar } from '../components/layout/Navbar';
 import { Countdown } from '../components/giveaway/Countdown';
 import { EntryForm } from '../components/giveaway/EntryForm';
 import { LiquidType } from '../components/giveaway/LiquidType';
-import { MarqueeRow } from '../components/giveaway/MarqueeRow';
 import { SiteBuildMockup } from '../components/giveaway/SiteBuildMockup';
 import { Action } from '../components/ui/Action';
 import { AuroraShader } from '../components/ui/AuroraShader';
@@ -35,18 +34,6 @@ const PRIZE = {
   months: 'The first 3 months of the $99/month plan free, with hosting and everything else in the plan included.',
   phone: 'Built for phones first, fast to load, and set up so customers can call, quote or book.',
 };
-
-/** The moving row under the hero: the prize in short. */
-const PRIZE_WORDS = [
-  'A custom website',
-  'Up to 5 pages',
-  '$500 setup covered',
-  '3 months free',
-  'Hosting included',
-  'Built for phones first',
-  'Fast to load',
-  'Call, quote or book',
-] as const;
 
 const STEPS = [
   { when: 'Until 23 Dec', text: 'Enter by Wednesday 23 December. It takes about a minute.' },
@@ -192,8 +179,8 @@ export default function Giveaway() {
       const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
       tl.from('.gw-line', { yPercent: 110, duration: 0.95, ease: 'expo.out', stagger: 0.08 })
         .from('.gw-sub', { y: 14, opacity: 0, duration: 0.5 }, '-=0.45')
-        .from('.gw-cta', { y: 10, opacity: 0, duration: 0.45 }, '-=0.3')
-        .from('.gw-count > div > *', { y: 14, opacity: 0, duration: 0.45, stagger: 0.06 }, '<0.05');
+        .from('.gw-count > div > *', { y: 14, opacity: 0, duration: 0.45, stagger: 0.06 }, '-=0.3')
+        .from('.gw-cta', { y: 10, opacity: 0, duration: 0.45 }, '-=0.25');
     },
     [],
     hero
@@ -282,14 +269,16 @@ export default function Giveaway() {
           </div>
           <GrainOverlay />
 
-          <Container className="relative z-10 flex flex-1 items-center px-8 pt-28 pb-14 sm:px-6 sm:pt-36 sm:pb-16 md:pt-40 lg:px-8 lg:pb-20">
-            <div className="grid w-full grid-cols-1 items-center gap-x-10 gap-y-16 lg:grid-cols-12">
-              {/* On phones the action follows the introduction, so it's on the first screen. */}
-              <div className="flex flex-col sm:block lg:col-span-6">
+          <Container className="hero-fit relative z-10 flex w-full flex-1 items-center px-8 sm:px-6 lg:px-8">
+            <div className="grid w-full grid-cols-1 items-center gap-x-10 lg:grid-cols-12">
+              {/* The whole hero fits the first screen: the headline and the gaps scale with the
+                  screen's height, and on a phone the written close date is for screen readers only
+                  (the countdown shows it, and it's written out again further down). */}
+              <div className="lg:col-span-6">
                 <h1
                   id="giveaway-heading"
                   aria-label="Win a new website for your business."
-                  className="display-heading text-[clamp(2.75rem,16.5vw,4.75rem)] text-bone sm:text-[3.6rem] lg:text-[clamp(3.4rem,5.4vw,5.75rem)]"
+                  className="gw-title display-heading text-bone"
                 >
                   <span className="hidden sm:block" aria-hidden="true">
                     <span className="block overflow-hidden pb-[0.06em]">
@@ -313,52 +302,45 @@ export default function Giveaway() {
                   </span>
                 </h1>
 
-                <Lead tone="night" className="gw-sub mt-6 sm:mt-7 md:text-xl">
+                <Lead tone="night" className="gw-sub hero-squeeze mt-[clamp(1rem,3svh,1.75rem)] md:text-xl">
                   This Christmas we're giving one Australian business a new website, with the setup and first 3
                   months on us. Tell us about yours.
                 </Lead>
 
                 {!closed && (
-                  <div className="gw-count mt-9 max-sm:order-2 max-sm:mt-12">
+                  <div className="gw-count mt-[clamp(1.25rem,4svh,2.25rem)]">
                     <Countdown to={GIVEAWAY_CLOSES_AT} />
                   </div>
                 )}
-                <p className={cn('gw-sub mt-5 text-base font-light max-sm:order-2', mutedTones.night)}>
+                <p className={cn('gw-sub mt-[clamp(0.75rem,2svh,1.25rem)] text-base font-light', !closed && 'hero-squeeze max-sm:sr-only', mutedTones.night)}>
                   {closed
                     ? 'Entries are closed. We announce the winner on Christmas Day.'
                     : 'Entries close Wednesday 23 December at 11:59pm AEDT. We announce the winner on Christmas Day.'}
                 </p>
 
                 {open && (
-                  <div className="gw-cta mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 max-sm:order-1 max-sm:mt-8">
+                  <div className="gw-cta mt-[clamp(1.25rem,4.5svh,2.5rem)] flex flex-wrap items-center gap-x-8 gap-y-4">
                     <Action ref={cta} href="#enter" tone="night" onClick={onSectionClick('#enter')}>
                       Enter the giveaway
                     </Action>
-                    <TextLink href="#prize" tone="night" arrow onClick={onSectionClick('#prize')}>
+                    <TextLink href="#prize" tone="night" arrow onClick={onSectionClick('#prize')} className="max-sm:hidden">
                       See the prize
                     </TextLink>
                   </div>
                 )}
               </div>
 
-              <div className="lg:col-span-6">
-                <SiteBuildMockup />
+              {/* The picture of the prize, where it fits beside the text. */}
+              <div className="hidden lg:col-span-6 lg:block">
+                <div className="gw-mock mx-auto w-full">
+                  <SiteBuildMockup />
+                </div>
               </div>
             </div>
           </Container>
         </section>
 
-        {/* Paper: the prize in short, moving, then in full. */}
-        <div className="mx-4 pt-16 lg:pt-20">
-          <Container>
-            <MarqueeRow
-              items={PRIZE_WORDS}
-              label="The prize in short"
-              className="text-lg font-semibold tracking-[-0.03em] text-ink sm:text-3xl lg:text-[2.5rem]"
-            />
-          </Container>
-        </div>
-
+        {/* Paper: the prize in full. */}
         <section id="prize" aria-labelledby={prizeId} className="mx-4 scroll-mt-28 py-20 lg:py-28">
           <Container>
             <div className="grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-12">

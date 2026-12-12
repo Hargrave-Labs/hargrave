@@ -411,6 +411,7 @@
       "Flat surfaces: hairline borders, no shadows, no gradient fills.",
       "Instrument Serif for each page's h1 and the intro wordmark; Inter for everything else.",
       "No eyebrows above headings, and no status callouts, badges or chips.",
+      "Heroes that fit the first screen on every device, and nothing that scrolls sideways on its own.",
       "Motion that settles: reveals rise 16 to 24px over 0.8s and stop; nothing loops except the aurora."
     ],
     "rules": [
@@ -455,6 +456,16 @@
         "section": "layout"
       },
       {
+        "name": "The One Screen Hero Rule",
+        "body": "Every hero fits inside the first screen on every device, from a small phone (upright or sideways) to a large desktop, so the whole hero is visible without scrolling. Spacing and the headline scale with the screen's height as well as its width; a picture shows only where it fits beside the text; and on the smallest screens supporting lines step out of view (kept for screen readers) rather than push the hero past the fold.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Marquee Rule",
+        "body": "Nothing moves sideways on its own: no horizontal marquees, tickers, logo belts or auto-scrolling rows, at any width. A set of items sits still in a list, a grid or the copy.",
+        "section": "layout"
+      },
+      {
         "name": "The Flat Surface Rule",
         "body": "Cards, panels, mockups and controls are flat at rest and flat on hover. A hover may nudge (translate) or firm up a line; it never adds a shadow.",
         "section": "elevation"
@@ -480,6 +491,8 @@
       "**Don't** put an eyebrow, kicker or small label above a heading.",
       "**Don't** add status callouts, badges or chips: no dot-plus-label-plus-claim boxes like \"Performance First\", and no \"Live\", \"Running\" or \"Complete\" tags. If a point matters, it goes in the copy.",
       "**Don't** number steps or sections (01, 02); the list order carries the sequence.",
+      "**Don't** run horizontal marquees, tickers, logo belts or any row that scrolls sideways on its own.",
+      "**Don't** let a hero run past the first screen on any device; it fits the viewport, phone to desktop.",
       "**Don't** use Instrument Serif for anything but the page h1 and the intro wordmark.",
       "**Don't** centre section headings or copy.",
       "**Don't** stack two night bands with no paper between them.",

@@ -98,11 +98,11 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
 
       <GrainOverlay />
 
-      <Container className="relative z-10 flex w-full flex-1 flex-col justify-center pt-36 pb-16 md:pt-40 md:pb-20">
+      <Container className="hero-fit relative z-10 flex w-full flex-1 flex-col justify-center">
         <div>
           {/* Editorial serif headline: full width, masked line reveal, controlled breaks per breakpoint */}
           <h1
-            className="hero-title display-heading text-bone text-[2.6rem] sm:text-[3.4rem] md:text-[clamp(2.8rem,7.2vw,7.3rem)]"
+            className="hero-title home-title display-heading text-bone"
             aria-label={HEADLINE_SENTENCE}
           >
             {/* Desktop (md+): two lines, second line indented */}
@@ -136,17 +136,17 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
           </h1>
 
           {/* Concrete subhead with a point of view, capped ~60ch */}
-          <Lead tone="night" className="hero-sub mt-8 max-w-xl md:text-xl">
+          <Lead tone="night" className="hero-sub hero-squeeze mt-[clamp(1.25rem,3.5svh,2rem)] max-w-xl md:text-xl max-sm:[@media(max-height:600px)]:text-base">
             Hargrave Labs is an AI automation and web engineering studio. We design,
             build, and ship production systems that make small teams move like large ones.
           </Lead>
 
           {/* One decisive action, one quiet link */}
-          <div className="hero-cta mt-11 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <div className="hero-cta mt-[clamp(1.5rem,5svh,2.75rem)] flex flex-wrap items-center gap-x-8 gap-y-4">
             <Action ref={ctaRef} href="#contact" tone="night">
               Book a consult
             </Action>
-            <TextLink href="#services" tone="night" arrow>
+            <TextLink href="#services" tone="night" arrow className="max-sm:[@media(max-height:600px)]:hidden">
               See our capabilities
             </TextLink>
           </div>

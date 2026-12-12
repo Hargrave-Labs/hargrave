@@ -168,6 +168,7 @@ The components hold back so the moments land. One pill per moment, secondary act
 - Flat surfaces: hairline borders, no shadows, no gradient fills.
 - Instrument Serif for each page's h1 and the intro wordmark; Inter for everything else.
 - No eyebrows above headings, and no status callouts, badges or chips.
+- Heroes that fit the first screen on every device, and nothing that scrolls sideways on its own.
 - Motion that settles: reveals rise 16 to 24px over 0.8s and stop; nothing loops except the aurora.
 
 ## Colors
@@ -206,7 +207,7 @@ A monochrome zinc system with a single emerald voice, split across a light paper
 **Character:** A condensed, editorial serif used once per page against a tight, light-weight Inter. The serif gives each page one cinematic line; Inter does all the technical work.
 
 ### Hierarchy
-- **Display** (400, clamp(2.75rem, 6vw, 5rem), 1.03): each page's h1, balanced. The hero's version scales up to 7.3rem and reveals line by line from behind a mask.
+- **Display** (400, clamp(2.75rem, 6vw, 5rem), 1.03): each page's h1, balanced. The hero's version scales up to 7.3rem, and down with the screen's height so the hero always fits the first screen, and reveals line by line from behind a mask.
 - **Headline** (600, 1.875rem to 2.75rem, 1.06, -0.035em): every section h2. Left-aligned, balanced, often broken across two lines.
 - **Title** (600, 1.25rem to 1.5rem, 1.15, -0.03em): card and discipline titles, privacy section headings.
 - **Title Small** (600, 1rem, 1.375, -0.015em): compact card titles and numbered step titles.
@@ -231,6 +232,10 @@ Paper sections take 96px of vertical padding (128px to 144px on desktop). Bands 
 **The Alternating Ground Rule.** Paper and night alternate down the page: hero (night), About (paper), Services (night), Portfolio header (paper) and showcase (night), the call to action (paper), Contact (night), footer (paper). Two night bands never touch.
 
 **The Left Edge Rule.** Every heading, lead and action is left-aligned on the shared edge. Nothing is centred.
+
+**The One Screen Hero Rule.** Every hero fits inside the first screen on every device, from a small phone (upright or sideways) to a large desktop, so the whole hero is visible without scrolling. Spacing and the headline scale with the screen's height as well as its width; a picture shows only where it fits beside the text; and on the smallest screens supporting lines step out of view (kept for screen readers) rather than push the hero past the fold.
+
+**The No Marquee Rule.** Nothing moves sideways on its own: no horizontal marquees, tickers, logo belts or auto-scrolling rows, at any width. A set of items sits still in a list, a grid or the copy.
 
 ## Elevation & Depth
 
@@ -321,6 +326,8 @@ The signature container. A night ground inset 16px from the viewport with 40px c
 - **Don't** put an eyebrow, kicker or small label above a heading.
 - **Don't** add status callouts, badges or chips: no dot-plus-label-plus-claim boxes like "Performance First", and no "Live", "Running" or "Complete" tags. If a point matters, it goes in the copy.
 - **Don't** number steps or sections (01, 02); the list order carries the sequence.
+- **Don't** run horizontal marquees, tickers, logo belts or any row that scrolls sideways on its own.
+- **Don't** let a hero run past the first screen on any device; it fits the viewport, phone to desktop.
 - **Don't** use Instrument Serif for anything but the page h1 and the intro wordmark.
 - **Don't** centre section headings or copy.
 - **Don't** stack two night bands with no paper between them.
