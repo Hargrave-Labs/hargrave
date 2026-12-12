@@ -78,3 +78,19 @@ export const fieldControlTones: Record<Tone, string> = {
 /** A field's visible label. */
 export const fieldLabelClass = 'mb-2 block text-sm font-medium';
 export const fieldLabelTones: Record<Tone, string> = { paper: 'text-zinc-900', night: 'text-white/85' };
+
+/** A field with an error: the border firms to ink on paper, near-white on night (no red; one hue). */
+export const fieldInvalidTones: Record<Tone, string> = { paper: 'border-zinc-900', night: 'border-white/80' };
+
+/** The checkbox: a 20px box at 6px radius, the field's border, the emerald ring on keyboard focus. */
+export const checkboxControlClass =
+  'peer size-5 shrink-0 cursor-pointer appearance-none rounded-md border ' +
+  'transition-[background-color,border-color] duration-150 ease-[var(--ease-out)] ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
+/** Unticked like a field; ticked it fills with the ground's pill colour (ink on paper, bone on night). */
+export const checkboxControlTones: Record<Tone, string> = {
+  paper: 'border-zinc-300 bg-white outline-emerald-600 checked:border-ink checked:bg-ink',
+  night: 'border-white/20 bg-white/[0.04] outline-emerald-300 checked:border-bone checked:bg-bone',
+};
+/** The tick drawn over a checked box. */
+export const checkboxMarkTones: Record<Tone, string> = { paper: 'text-white', night: 'text-night' };
