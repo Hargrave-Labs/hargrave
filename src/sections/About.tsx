@@ -13,18 +13,18 @@ import { mockDotTones, ruleTones } from '../components/ui/system';
 gsap.registerPlugin(ScrollTrigger);
 
 const capabilities = [
-  { icon: 'M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z', label: 'AI Workflow Design' },
-  { icon: 'M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z', label: 'Rapid Prototyping' },
-  { icon: 'M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5', label: 'React & Next.js Export' },
-  { icon: 'M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z', label: 'Cloud-Native Delivery' },
-  { icon: 'M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z', label: 'Enterprise Security' },
-  { icon: 'M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z', label: 'Performance Analytics' },
+  { icon: 'M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z', label: 'Built for phones first' },
+  { icon: 'M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z', label: 'A page for each main service' },
+  { icon: 'M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5', label: 'A call button on every page' },
+  { icon: 'M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z', label: 'Hosting included' },
+  { icon: 'M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z', label: 'Up to an hour of changes each month' },
+  { icon: 'M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z', label: 'Yours to keep after 9 months' },
 ];
 
 const values = [
-  { label: 'Efficiency', desc: 'Streamlined processes that save time and resources' },
-  { label: 'Innovation', desc: 'Cutting-edge AI solutions tailored to your needs' },
-  { label: 'Partnership', desc: 'A single trusted partner for your digital growth' },
+  { label: '$500 to set up', desc: 'One setup fee, then a flat monthly price with no surprise bills' },
+  { label: '$99 a month', desc: 'Hosting, care and up to an hour of changes every month' },
+  { label: 'Yours after 9 months', desc: 'After 9 months the site is yours, and the plan runs month to month' },
 ];
 
 /** The mockup's bars fill left to right through clip-path, so nothing animates width. */
@@ -79,14 +79,10 @@ export default function About() {
           {/* Left — text */}
           <div>
             <SectionHeading className="about-anim">
-              Where AI Expertise
-              <br />
-              Meets Development
-              <br />
-              Excellence
+              A custom website for your business, without the big upfront bill.
             </SectionHeading>
             <Lead className="about-anim mt-6">
-              Hargrave Labs brings the best of both worlds: innovative AI automation to optimise processes and expert web development to establish your online presence. With our specialised dual-focus approach, we provide your business with a single, trusted partner to elevate efficiency, engagement, and growth.
+              We design and build a fast, mobile-first site for your business, with a page for each main service and a call button on every page. We look after it every month, and we build AI automation for businesses that want their busywork handled too.
             </Lead>
 
             {/* Values / mission */}
