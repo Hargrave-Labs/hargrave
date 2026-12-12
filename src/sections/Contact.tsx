@@ -7,7 +7,7 @@ import { Container } from '../components/ui/Container';
 import { IconTile } from '../components/ui/IconTile';
 import { NightBand } from '../components/ui/NightBand';
 import { TextLink } from '../components/ui/TextLink';
-import { Body, Eyebrow, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
+import { Body, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
 import { mutedTones } from '../components/ui/system';
 import { siteConfig } from '../config/site';
 import { captureTracking } from '../lib/giveaway';
@@ -63,8 +63,7 @@ export default function Contact() {
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-24">
           {/* Left — info */}
           <div>
-            <Eyebrow tone="night" className="contact-anim">Get Started</Eyebrow>
-            <SectionHeading id={headingId} tone="night" className="contact-anim mt-4">
+            <SectionHeading id={headingId} tone="night" className="contact-anim">
               Get in touch
             </SectionHeading>
             <Lead tone="night" className="contact-anim mt-5">

@@ -140,11 +140,8 @@ components:
     textColor: "{colors.graphite}"
     rounded: "{rounded.control}"
     size: "40px"
-  eyebrow:
+  footer-heading:
     textColor: "{colors.emerald-deep}"
-    typography: "{typography.label}"
-  eyebrow-night:
-    textColor: "{colors.emerald-glow}"
     typography: "{typography.label}"
   nav-bar:
     backgroundColor: "{colors.paper}"
@@ -162,7 +159,7 @@ The site is a studio with windows. The page itself is paper: a cool off-white gr
 
 The mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: browser wireframes, pipeline dashboards with live status, numbered four-step processes, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.
 
-The components hold back so the moments land. One pill per moment, secondary actions as underlined text, hairline cards with no shadows and no gradients, a single 11px label style. Everything is left-aligned, everything uses the same few radii, and every surface is either paper or night, never a third thing.
+The components hold back so the moments land. One pill per moment, secondary actions as underlined text, hairline cards with no shadows and no gradients. No eyebrows, no callouts, no badges: every heading stands on its own, and copy is short enough to read at a glance. Everything is left-aligned, everything uses the same few radii, and every surface is either paper or night, never a third thing.
 
 **Key Characteristics:**
 - Two grounds only, paper and night, alternating down the page.
@@ -170,6 +167,7 @@ The components hold back so the moments land. One pill per moment, secondary act
 - One accent hue (emerald); every other colour is zinc.
 - Flat surfaces: hairline borders, no shadows, no gradient fills.
 - Instrument Serif for each page's h1 and the intro wordmark; Inter for everything else.
+- No eyebrows above headings, and no status callouts, badges or chips.
 - Motion that settles: reveals rise 16 to 24px over 0.8s and stop; nothing loops except the aurora.
 
 ## Colors
@@ -178,8 +176,8 @@ A monochrome zinc system with a single emerald voice, split across a light paper
 
 ### Primary
 - **Aurora Emerald** (#34d399): the brand's own green. It is the hue of the aurora shader and glow, the "Complete" and "Running" bars in the mockups, and the full stop after the hero headline.
-- **Emerald Glow** (#6ee7b7): the accent on night. Eyebrow labels, status dots and highlight text inside bands and the hero.
-- **Emerald Deep** (#047857): the accent on paper. Eyebrow labels and the Client Login link, dark enough for AA on paper.
+- **Emerald Glow** (#6ee7b7): the accent on night. Focus rings and highlight text inside bands and the hero.
+- **Emerald Deep** (#047857): the accent on paper. Footer column headings and the Client Login link, dark enough for AA on paper.
 - **Emerald Focus** (#059669): the keyboard focus ring on paper (2px outline, 4px offset). On night the ring and field outlines use Emerald Glow.
 
 ### Neutral
@@ -214,12 +212,14 @@ A monochrome zinc system with a single emerald voice, split across a light paper
 - **Title Small** (600, 1rem, 1.375, -0.015em): compact card titles and numbered step titles.
 - **Lead** (300, 1.125rem, 1.625, max 56ch): the paragraph under a heading.
 - **Body** (300, 1rem or 0.875rem, 1.625): everything else. The privacy policy caps lines at 70ch.
-- **Label** (500, 11px, 0.2em, uppercase): the eyebrow above a heading, the "Output Ready" and "Pipeline Active" captions in mockups, footer column headings.
+- **Label** (500, 11px, 0.2em, uppercase): footer column headings only.
 
 ### Named Rules
 **The One Serif Rule.** Instrument Serif appears only in each page's h1 and the intro wordmark. Section headings, numbers and UI never use it.
 
-**The Quiet Label Rule.** There is one label style: 11px uppercase emerald text with wide tracking. It is never a pill, a badge or a chip.
+**The No Eyebrow Rule.** Headings stand on their own: no eyebrow, kicker or small label above any heading, on any page. The 11px label style exists only for footer column headings, and it is never a pill, a badge or a chip.
+
+**The No Status Tag Rule.** No status tags anywhere on the site, ever: no pill, chip or badge holding a dot, a state or a short claim ("$500 setup fee covered", "Live", "New", "Performance First"), whether in a section, a card or inside a mockup. A fact belongs in the sentence or the heading it supports.
 
 ## Layout
 
@@ -285,8 +285,8 @@ The signature container. A night ground inset 16px from the viewport with 40px c
 ### Icon Tiles
 - A 40px square at 12px radius with a hairline border holding a 20px stroked icon. White with zinc-700 icons on paper; white at 3% with white 60% icons on night. They sit beside the item they label, never alone.
 
-### Eyebrow
-- The Label style in Emerald Deep on paper and Emerald Glow on night, 16px above its heading. Optionally led by a 6px emerald dot inside a mockup or callout.
+### Labels
+- The Label style in Emerald Deep, used only as footer column headings. There is no eyebrow component above headings, and no tag, badge or chip component at all.
 
 ### Navigation
 - **Style:** a floating 64px pill, max 1600px, fixed 32px in from the top and sides (16px inside the hero band). Links are 14px pills (44px tall) at zinc-600 on paper or white 80% on night, with the current section filled at 5% or 10%.
@@ -295,7 +295,7 @@ The signature container. A night ground inset 16px from the viewport with 40px c
 - **Mobile:** a 44px menu button opens a full sheet with 30px links, focus held inside and Escape to close.
 
 ### Mockups
-- Browser windows and pipeline dashboards drawn in the system's own materials: a night panel, zinc window dots, white-at-3% inner panels, emerald bars for progress, and Label-style captions. Skeleton lines stand in for text. They are illustrations, not screenshots.
+- Browser windows and pipeline dashboards drawn in the system's own materials: a night panel, zinc window dots, white-at-3% inner panels and emerald bars for progress. Skeleton lines stand in for text, with no captions, status words or tags. They are illustrations, not screenshots.
 
 ### Motion
 - **Reveals:** elements rise 16 to 24px and fade in over 0.8s (power3.out), staggered 0.1s to 0.12s, once per visit.
@@ -318,7 +318,9 @@ The signature container. A night ground inset 16px from the viewport with 40px c
 ### Don't:
 - **Don't** add box shadows, gradient fills or glass blur to cards, panels or mockups.
 - **Don't** use any hue but emerald: no red, yellow or green traffic-light dots, no status colours.
-- **Don't** put an eyebrow in a pill, badge or chip.
+- **Don't** put an eyebrow, kicker or small label above a heading.
+- **Don't** add status callouts, badges or chips: no dot-plus-label-plus-claim boxes like "Performance First", and no "Live", "Running" or "Complete" tags. If a point matters, it goes in the copy.
+- **Don't** number steps or sections (01, 02); the list order carries the sequence.
 - **Don't** use Instrument Serif for anything but the page h1 and the intro wordmark.
 - **Don't** centre section headings or copy.
 - **Don't** stack two night bands with no paper between them.

@@ -16,7 +16,7 @@ import { HERO_SCRIM } from '../components/ui/heroScrim';
 import { IconTile } from '../components/ui/IconTile';
 import { NightBand } from '../components/ui/NightBand';
 import { TextLink } from '../components/ui/TextLink';
-import { Body, Eyebrow, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
+import { Body, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
 import { mutedTones, panelTones, ruleTones } from '../components/ui/system';
 import { GIVEAWAY_CLOSES_AT, GIVEAWAY_WINNER_DATE, giveawayClosed } from '../config/giveaway';
 import { useGSAP } from '../hooks/useGSAP';
@@ -190,8 +190,7 @@ export default function Giveaway() {
   useGSAP(
     () => {
       const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
-      tl.from('.gw-eyebrow', { y: 10, opacity: 0, duration: 0.5 })
-        .from('.gw-line', { yPercent: 110, duration: 0.95, ease: 'expo.out', stagger: 0.08 }, '-=0.25')
+      tl.from('.gw-line', { yPercent: 110, duration: 0.95, ease: 'expo.out', stagger: 0.08 })
         .from('.gw-sub', { y: 14, opacity: 0, duration: 0.5 }, '-=0.45')
         .from('.gw-cta', { y: 10, opacity: 0, duration: 0.45 }, '-=0.3')
         .from('.gw-count > div > *', { y: 14, opacity: 0, duration: 0.45, stagger: 0.06 }, '<0.05');
@@ -251,10 +250,12 @@ export default function Giveaway() {
 
       const steps = root.current?.querySelector('.gw-steps');
       if (steps) {
+        // Each date lights up in turn and the line runs on to the next.
         const tl = gsap.timeline({ scrollTrigger: { trigger: steps, start: 'top 85%', once: true } });
-        tl.fromTo(steps.querySelectorAll('.gw-track-fill'), { scale: 0 }, { scale: 1, duration: 1.8, ease: 'power2.inOut' }, 0);
         steps.querySelectorAll('.gw-step').forEach((step, i) => {
-          tl.from(step.querySelector('.gw-node-lit'), { opacity: 0, scale: 0.6, duration: 0.5, ease: 'expo.out' }, i * 0.85);
+          tl.from(step.querySelector('.gw-node-lit'), { opacity: 0, scale: 0.4, duration: 0.45, ease: 'expo.out' }, i * 0.75);
+          const link = step.querySelector('.gw-link-fill');
+          if (link) tl.fromTo(link, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'power2.inOut' }, i * 0.75 + 0.15);
         });
       }
     },
@@ -285,13 +286,10 @@ export default function Giveaway() {
             <div className="grid w-full grid-cols-1 items-center gap-x-10 gap-y-16 lg:grid-cols-12">
               {/* On phones the action follows the introduction, so it's on the first screen. */}
               <div className="flex flex-col sm:block lg:col-span-6">
-                <Eyebrow tone="night" className="gw-eyebrow">
-                  Christmas giveaway
-                </Eyebrow>
                 <h1
                   id="giveaway-heading"
                   aria-label="Win a new website for your business."
-                  className="display-heading mt-4 text-[clamp(2.75rem,16.5vw,4.75rem)] text-bone sm:mt-5 sm:text-[3.6rem] lg:text-[clamp(3.4rem,5.4vw,5.75rem)]"
+                  className="display-heading text-[clamp(2.75rem,16.5vw,4.75rem)] text-bone sm:text-[3.6rem] lg:text-[clamp(3.4rem,5.4vw,5.75rem)]"
                 >
                   <span className="hidden sm:block" aria-hidden="true">
                     <span className="block overflow-hidden pb-[0.06em]">
@@ -381,10 +379,6 @@ export default function Giveaway() {
                         <span className="text-[5rem] leading-none font-semibold tracking-[-0.06em] text-ink tabular-nums sm:text-[6rem]">5</span>
                         <span className="text-base font-medium text-zinc-600">pages, custom built</span>
                       </p>
-                      <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-zinc-200 px-3 py-1 text-sm font-medium text-ink">
-                        <span className="size-1.5 rounded-full bg-emerald-500" />
-                        $500 setup fee covered
-                      </p>
                       <Body className="mt-5 max-w-[46ch] text-zinc-700">{PRIZE.site}</Body>
                     </div>
                     <PagesPicture />
@@ -429,28 +423,27 @@ export default function Giveaway() {
                   How it works
                 </SectionHeading>
               </div>
-              <ol className="gw-steps relative grid grid-cols-1 gap-12 sm:grid-cols-3 sm:gap-8 lg:col-span-8">
-                {/* The track: across on wider screens, down on phones. */}
-                <span aria-hidden="true" className="absolute top-5 left-5 hidden h-px w-[calc(100%-2.5rem)] bg-white/10 sm:block">
-                  <span className="gw-track-fill absolute inset-0 origin-left bg-emerald-400" />
-                </span>
-                <span aria-hidden="true" className="absolute top-5 left-5 h-[calc(100%-2.5rem)] w-px bg-white/10 sm:hidden">
-                  <span className="gw-track-fill absolute inset-0 origin-top bg-emerald-400" />
-                </span>
+              <ol className="gw-steps grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-8 lg:col-span-8">
                 {STEPS.map((step, i) => (
                   <li key={step.when} className="gw-step relative flex gap-5 sm:flex-col sm:gap-6">
-                    <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-night text-sm font-semibold text-white/60 tabular-nums">
-                      {i + 1}
+                    {/* The line on to the next date: down on phones, across on wider screens. */}
+                    {i < STEPS.length - 1 && (
                       <span
                         aria-hidden="true"
-                        className="gw-node-lit absolute -inset-px flex items-center justify-center rounded-xl bg-emerald-400 text-sm font-semibold text-night"
+                        className="absolute top-[22px] -bottom-[46px] left-[6.5px] w-px bg-white/10 sm:top-[6.5px] sm:-right-[31px] sm:bottom-auto sm:left-[15px] sm:h-px sm:w-auto"
                       >
-                        {i + 1}
+                        <span className="gw-link-fill absolute inset-0 origin-top bg-emerald-400 sm:origin-left" />
                       </span>
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className="relative mt-[7px] size-3.5 shrink-0 rounded-full border border-white/30 bg-night sm:mt-0"
+                    >
+                      <span className="gw-node-lit absolute -inset-px rounded-full bg-emerald-400" />
                     </span>
                     <div>
-                      <p className="gw-step-text text-[11px] font-medium tracking-[0.2em] text-emerald-300 uppercase">{step.when}</p>
-                      <Body tone="night" className="gw-step-text mt-3">
+                      <h3 className="text-lg font-semibold tracking-[-0.02em] text-bone sm:text-xl">{step.when}</h3>
+                      <Body tone="night" className="mt-2">
                         {step.text}
                       </Body>
                     </div>

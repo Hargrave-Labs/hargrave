@@ -4,7 +4,6 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { cn, focusRing, prefersReducedMotion } from '../../lib/utils';
-import { eyebrowClass, eyebrowTones } from '../ui/system';
 import { modifierKeyLabel, questionClass, type Direction, type FocusRequest, type StepFlow } from './stepFlow';
 
 const EASE_SMOOTH = [0.16, 1, 0.3, 1] as const;
@@ -40,7 +39,7 @@ export function StepHeader({ flow, done = false }: { flow: StepFlow; done?: bool
   return (
     <div className="mb-8">
       <div className="flex min-h-11 items-center justify-between gap-4">
-        <p className={cn(eyebrowClass, eyebrowTones.night)}>
+        <p className="text-sm font-medium text-white/60">
           Step <span className="tabular-nums">{index + 1}</span> of <span className="tabular-nums">{total}</span>
         </p>
         {index > 0 && !done && (

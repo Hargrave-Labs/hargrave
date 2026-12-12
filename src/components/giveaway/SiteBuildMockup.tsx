@@ -5,9 +5,10 @@ import { prefersReducedMotion } from '../../lib/utils';
 
 // The giveaway hero's picture of the prize: a website that builds itself as the page opens. A
 // browser window arrives, types its address and lays in a nav, a headline, a picture and three
-// cards; then the phone version slides up beside it and a pointer taps Book. Drawn in the
-// site's own mockup materials (solid night panels, white-at-3% insets, zinc dots, emerald for live),
-// skeleton lines standing in for text. It plays once; after that the two layers drift a few
+// cards; then the phone version slides up beside it, a pointer taps Book and the button confirms
+// with a tick. Drawn in the site's own mockup materials (solid night panels, white-at-3% insets,
+// zinc dots, one emerald accent), skeleton lines standing in for text. No captions, status words
+// or tags (DESIGN.md: The No Status Tag Rule). It plays once; after that the two layers drift a few
 // pixels with the pointer on desktop. Under reduced motion it simply stands finished.
 
 const bar = 'block rounded-full';
@@ -37,7 +38,6 @@ export function SiteBuildMockup() {
         .from(q('.sb-card'), { y: 16, opacity: 0, duration: 0.5, stagger: 0.08 }, '-=0.35')
         .from(q('.sb-phone'), { y: 48, opacity: 0, duration: 0.9, ease: 'expo.out' }, '-=0.2')
         .from(q('.sb-phone-row'), { y: 8, opacity: 0, duration: 0.35, stagger: 0.06 }, '-=0.5')
-        .from(q('.sb-live'), { x: 6, opacity: 0, duration: 0.4 }, '-=0.2')
         .fromTo(
           q('.sb-cursor'),
           { opacity: 0, x: 46, y: 64 },
@@ -45,7 +45,7 @@ export function SiteBuildMockup() {
           '+=0.15'
         )
         .to(q('.sb-book'), { scale: 0.92, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' })
-        .from(q('.sb-toast'), { y: 10, opacity: 0, duration: 0.55, ease: 'expo.out' }, '-=0.05')
+        .from(q('.sb-booked'), { scale: 0.5, opacity: 0, duration: 0.45, ease: 'expo.out' }, '-=0.05')
         .to(q('.sb-cursor'), { opacity: 0, duration: 0.45 }, '+=0.7');
     },
     [],
@@ -83,7 +83,7 @@ export function SiteBuildMockup() {
     <div ref={root} aria-hidden="true" className="relative mx-auto w-full max-w-[40rem] pr-8 pb-12 sm:pr-14 sm:pb-16">
       <div ref={back}>
         <div className="sb-window overflow-hidden rounded-3xl border border-white/10 bg-night">
-          {/* Window bar: zinc dots, the address typing itself, then "Live". */}
+          {/* Window bar: zinc dots and the address typing itself. */}
           <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
             <span className="flex gap-1.5">
               {[0, 1, 2].map((i) => (
@@ -96,10 +96,6 @@ export function SiteBuildMockup() {
                 <path d="M8 11V7a4 4 0 018 0v4" />
               </svg>
               <span className="sb-url truncate">yourbusiness.com.au</span>
-            </span>
-            <span className="sb-live ml-auto flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] text-emerald-300 uppercase">
-              <span className="size-1.5 rounded-full bg-emerald-400" />
-              Live
             </span>
           </div>
 
@@ -156,16 +152,16 @@ export function SiteBuildMockup() {
               <span className="flex h-6 items-center justify-center rounded-full border border-white/20 text-[9px] text-white/70">Quote</span>
               <span className="sb-book relative flex h-6 items-center justify-center rounded-full bg-bone text-[9px] font-medium text-night">
                 Book
+                <span className="sb-booked absolute inset-0 flex items-center justify-center rounded-full bg-emerald-400 text-night">
+                  <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>
                 <svg className="sb-cursor absolute top-3 left-4 size-5 opacity-0 drop-shadow-none" viewBox="0 0 24 24">
                   <path d="M5 3l14 8-6.5 1.5L9 19z" fill="#f4f5f2" stroke="#0a0b0a" strokeWidth={1.5} strokeLinejoin="round" />
                 </svg>
               </span>
             </div>
-          </div>
-
-          <div className="sb-toast absolute -top-5 right-[60%] flex items-center gap-2 rounded-xl border border-white/10 bg-night px-3 py-2 text-[11px] whitespace-nowrap text-white/85">
-            <span className="size-1.5 rounded-full bg-emerald-400" />
-            New booking
           </div>
         </div>
       </div>
