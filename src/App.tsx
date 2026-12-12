@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { Suspense, lazy } from 'react';
 import Home from './pages/Home';
 import Privacy from './pages/Privacy';
+import NotFound from './pages/NotFound';
 import { isPortalHost } from './portal/routes';
 
 const PortalApp = lazy(() => import('./portal/PortalApp'));
@@ -51,6 +52,7 @@ function App() {
         <Route path="/giveaway" element={<Suspense fallback={pageFallback}><Giveaway /></Suspense>} />
         <Route path="/giveaway/terms" element={<Suspense fallback={pageFallback}><GiveawayTerms /></Suspense>} />
         <Route path="/portal/*" element={<Suspense fallback={portalFallback}><PortalApp /></Suspense>} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );
