@@ -4,9 +4,9 @@ import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { Container } from '../components/ui/Container';
 import { TextLink } from '../components/ui/TextLink';
-import { Eyebrow, Lead, PageHeading, Subheading } from '../components/ui/Typography';
+import { Lead, PageHeading, Subheading } from '../components/ui/Typography';
 
-const LAST_UPDATED = '2 December 2026';
+const LAST_UPDATED = '12 December 2026';
 
 interface PolicySection {
   title: string;
@@ -49,10 +49,22 @@ const sections: PolicySection[] = [
           to provide that service to our client, and you can ask us to stop texting you at any time.
         </li>
         <li>
-          <strong>Visiting this site.</strong> We don't use analytics, advertising trackers or cookies on
-          hargravelabs.com. The site loads fonts from Google Fonts, so your browser connects to Google's servers, and
-          our host, Cloudflare, processes basic request details such as your IP address to deliver and protect the
-          site.
+          <strong>Giveaway entries.</strong> When you enter our Christmas giveaway we collect your business name, your
+          name, email address and mobile number, your website or social page if you give one, and your answer to the
+          optional question. We also record whether you ticked the marketing box (with its wording and when you
+          ticked it), when you agreed to the giveaway terms, the ad tags in the link you followed (UTM tags and
+          Meta's click ID), the page you entered from and the site that sent you there. To stop repeat and automated
+          entries, we keep a scrambled (hashed) form of your IP address, never the address itself. Entries are
+          stored in our own CRM, which we host ourselves in Australia, and its encrypted backups are kept with
+          Supabase in Sydney. A Cloudflare Turnstile spam check runs on the entry form.
+        </li>
+        <li>
+          <strong>Visiting this site.</strong> We don't use analytics or advertising trackers on hargravelabs.com,
+          and the site itself sets no cookies. The site loads fonts from Google Fonts, so your browser connects to
+          Google's servers, and our host, Cloudflare, processes basic request details such as your IP address to
+          deliver and protect the site. On the giveaway page, Cloudflare Turnstile checks that you're a person and
+          may store a little data in your browser to do it, and the page keeps the ad tags from your link in your
+          browser until you close the tab, so they go with your entry. Neither is used for advertising.
         </li>
       </ul>
     ),
@@ -65,7 +77,16 @@ const sections: PolicySection[] = [
         <li>To run the client portal.</li>
         <li>To send review requests and missed-call texts for clients who use those services.</li>
         <li>To contact businesses about our services, and to honour requests to stop.</li>
-        <li>We don't sell personal information, and we don't use it for advertising.</li>
+        <li>To run the giveaway: to confirm your entry, judge it and contact the winner.</li>
+        <li>
+          To email giveaway entrants about websites and offers, but only if they ticked the marketing box. You can
+          unsubscribe from those emails at any time.
+        </li>
+        <li>
+          We don't sell personal information. To measure our ads, we share giveaway entrants' email address, mobile
+          number and name with Meta in hashed (scrambled) form, along with the IP address and browser details the
+          entry came from.
+        </li>
       </ul>
     ),
   },
@@ -109,9 +130,10 @@ const sections: PolicySection[] = [
     title: 'Who we share it with',
     body: (
       <p>
-        Only the service providers that run these things for us: Web3Forms (contact form), Supabase (client portal),
-        Cloudflare (hosting), Google (Gmail and Google Fonts), Twilio (texts and calls for our clients) and Anthropic (AI
-        processing of outreach replies). Some of
+        The service providers that run these things for us: Web3Forms (contact form), Supabase (client portal and
+        our CRM), Cloudflare (hosting and the giveaway's spam check), Google (Gmail and Google Fonts), Twilio (texts
+        and calls for our clients) and Anthropic (AI processing of outreach replies). We also share giveaway
+        entrants' email address and mobile number with Meta, in hashed (scrambled) form, to measure our ads. Some of
         them store data outside Australia, including in the United States.
       </p>
     ),
@@ -126,6 +148,10 @@ const sections: PolicySection[] = [
         </li>
         <li>Outreach contact details: while they're relevant to our outreach.</li>
         <li>Customer numbers and texts we handle for a client: while we provide that service to them.</li>
+        <li>
+          Giveaway entries: for 12 months after the giveaway ends, or for longer if you become a client.
+        </li>
+        <li>Marketing consent from the giveaway: until you unsubscribe.</li>
         <li>
           If you ask us to stop contacting you, we keep your address on a do-not-contact list so we never email you
           again.
@@ -177,8 +203,7 @@ export default function Privacy() {
         <div className="mx-4 pt-36 pb-16 lg:pt-40 lg:pb-20">
           <Container>
             <header className="max-w-[70ch]">
-              <Eyebrow>Privacy</Eyebrow>
-              <PageHeading className="mt-5">Privacy policy</PageHeading>
+              <PageHeading>Privacy policy</PageHeading>
               <p className="mt-5 text-sm text-zinc-500">Last updated {LAST_UPDATED}</p>
               <Lead className="mt-8 max-w-[62ch]">
                 {siteConfig.name} is a web design and AI automation studio based in Australia.
