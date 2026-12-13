@@ -72,17 +72,16 @@ export default function Portfolio() {
             <Lead tone="night">New work coming soon.</Lead>
           </Container>
         )}
-        {/* Each project: its site's intro settling on the hero, played once in the device frame
-            (an iPad when the project has a card clip at that size), with the way into its case
-            study under the title. The clips download in the background once the page has
-            loaded, so they're ready by the time the visitor gets here. */}
+        {/* Each project: the title and the way into its case study above, and below it the
+            device frame tilting flat as it scrolls in, with the site's intro settling on its hero
+            played once inside (the laptop cut, or the phone cut on phones). The clips download in
+            the background once the page has loaded, so they're ready by the time the visitor
+            gets here. */}
         {projects.map((project) => {
           const href = `/work/${project.slug}`;
-          const card = project.cardVideo;
           return (
             <article key={project.slug}>
               <ContainerScroll
-                device={card ? 'tablet' : 'laptop'}
                 titleComponent={
                   <>
                     <Subheading tone="night">{project.title}</Subheading>
@@ -96,8 +95,7 @@ export default function Portfolio() {
                 }
               >
                 <LoopVideo
-                  video={card ?? project.video}
-                  orientation={card ? 'landscape' : 'auto'}
+                  video={project.video}
                   label={`the ${project.title} site`}
                   once
                   preloadInBackground
