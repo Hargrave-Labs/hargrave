@@ -10,6 +10,7 @@ import { PrizeBuild } from '../components/giveaway/PrizeBuild';
 import { LiquidType } from '../components/giveaway/LiquidType';
 import { SiteBuildMockup } from '../components/giveaway/SiteBuildMockup';
 import { Action } from '../components/ui/Action';
+import Portfolio from '../sections/Portfolio';
 import { AuroraShader } from '../components/ui/AuroraShader';
 import { Container } from '../components/ui/Container';
 import { GrainOverlay } from '../components/ui/GrainOverlay';
@@ -330,6 +331,11 @@ export default function Giveaway() {
             </div>
           </Container>
         </NightBand>
+
+        {/* Paper, then night: the home page's portfolio as it is, so visitors see our work before the
+            call to enter. Its clips download only as they come within a screen of view, not in the
+            background, to keep the page light for phones arriving from ads. */}
+        <Portfolio preload="near" />
 
         {/* Paper: the day it all comes to, set large. The type ripples under a fine pointer. */}
         <section aria-labelledby={statementId} className="mx-4 py-24 lg:py-36">

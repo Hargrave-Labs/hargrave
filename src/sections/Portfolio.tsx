@@ -13,7 +13,14 @@ import { getWork, type WorkProject } from '../lib/work';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Portfolio() {
+/**
+ * The portfolio: each project's site settling on its hero in a device frame, with the way into its
+ * case study. With `preload="idle"` (the home page) the clips download in the background once the
+ * page has loaded, so they're ready by the time the visitor scrolls down. With `preload="near"`
+ * (the giveaway page, where most visitors arrive from ads on phones) a clip downloads only once it
+ * comes within a screen of view, so visitors who stop at the form never fetch it.
+ */
+export default function Portfolio({ preload = 'idle' }: { preload?: 'idle' | 'near' }) {
   const headerRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
   const [projects, setProjects] = useState<WorkProject[]>([]);
@@ -74,8 +81,7 @@ export default function Portfolio() {
         )}
         {/* Each project: its site's intro settling on the hero, played once in the device frame
             (an iPad when the project has a card clip at that size), with the way into its case
-            study under the title. The clips download in the background once the page has
-            loaded, so they're ready by the time the visitor gets here. */}
+            study under the title. */}
         {projects.map((project) => {
           const href = `/work/${project.slug}`;
           const card = project.cardVideo;
@@ -100,7 +106,8 @@ export default function Portfolio() {
                   orientation={card ? 'landscape' : 'auto'}
                   label={`the ${project.title} site`}
                   once
-                  preloadInBackground
+                  preloadInBackground={preload === 'idle'}
+                  preloadWhenNear={preload === 'near'}
                   link={{ href, onClick: go(href) }}
                   className="absolute inset-0"
                   controls={false}
