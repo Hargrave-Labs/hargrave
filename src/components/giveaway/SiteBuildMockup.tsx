@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '../../hooks/useGSAP';
+import { previewDomain } from '../../lib/giveaway';
 import { prefersReducedMotion } from '../../lib/utils';
 
 // The giveaway hero's picture of the prize: a website that builds itself as the page opens. A
@@ -10,10 +11,13 @@ import { prefersReducedMotion } from '../../lib/utils';
 // zinc dots, one emerald accent), skeleton lines standing in for text. No captions, status words
 // or tags (DESIGN.md: The No Status Tag Rule). It plays once; after that the two layers drift a few
 // pixels with the pointer on desktop. Under reduced motion it simply stands finished.
+// Once the visitor types their business name in the hero, the site carries it: in the address,
+// the logo, the headline and on the phone, so the prize reads as theirs.
 
 const bar = 'block rounded-full';
 
-export function SiteBuildMockup() {
+export function SiteBuildMockup({ name = '' }: { name?: string }) {
+  const shown = name.trim();
   const root = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLDivElement>(null);
   const front = useRef<HTMLDivElement>(null);
@@ -95,13 +99,19 @@ export function SiteBuildMockup() {
                 <rect x="5" y="11" width="14" height="10" rx="2" />
                 <path d="M8 11V7a4 4 0 018 0v4" />
               </svg>
-              <span className="sb-url truncate">yourbusiness.com.au</span>
+              <span className="sb-url truncate">{previewDomain(shown)}</span>
             </span>
           </div>
 
           <div className="space-y-5 p-4 sm:space-y-6 sm:p-6">
             <div className="sb-nav flex items-center gap-3">
-              <span className={`${bar} h-3 w-14 bg-white/30`} />
+              {shown ? (
+                <span key="name" className="max-w-[9rem] truncate text-xs font-semibold tracking-[-0.01em] text-white/85 animate-[fadeIn_300ms_var(--ease-out)_both]">
+                  {shown}
+                </span>
+              ) : (
+                <span className={`${bar} h-3 w-14 bg-white/30`} />
+              )}
               <span className="ml-auto hidden gap-3 sm:flex">
                 {[0, 1, 2].map((i) => (
                   <span key={i} className={`${bar} h-2 w-9 bg-white/15`} />
@@ -112,8 +122,19 @@ export function SiteBuildMockup() {
 
             <div className="grid grid-cols-5 items-center gap-4 sm:gap-5">
               <div className="col-span-3 space-y-2.5">
-                <span className={`sb-line ${bar} h-3.5 w-[92%] bg-white/35 sm:h-4`} />
-                <span className={`sb-line ${bar} h-3.5 w-[68%] bg-white/35 sm:h-4`} />
+                {shown ? (
+                  <span
+                    key="name"
+                    className="line-clamp-2 text-[clamp(1.1rem,2.3vw,2rem)] leading-[1.05] font-semibold tracking-[-0.035em] [overflow-wrap:anywhere] text-bone animate-[fadeIn_300ms_var(--ease-out)_both]"
+                  >
+                    {shown}
+                  </span>
+                ) : (
+                  <>
+                    <span className={`sb-line ${bar} h-3.5 w-[92%] bg-white/35 sm:h-4`} />
+                    <span className={`sb-line ${bar} h-3.5 w-[68%] bg-white/35 sm:h-4`} />
+                  </>
+                )}
                 <span className={`sb-line ${bar} mt-4 h-2 w-[84%] bg-white/15`} />
                 <span className={`sb-line ${bar} h-2 w-[58%] bg-white/15`} />
                 <span className="sb-cta mt-4 block h-7 w-20 rounded-full bg-bone sm:h-8 sm:w-24" />
@@ -144,8 +165,16 @@ export function SiteBuildMockup() {
         <div className="sb-phone relative rounded-[1.75rem] border border-white/15 bg-night p-1.5">
           <div className="space-y-2.5 rounded-[1.4rem] bg-white/[0.04] p-3">
             <span className="mx-auto block h-1 w-8 rounded-full bg-white/20" />
-            <span className={`sb-phone-row ${bar} h-2.5 w-[86%] bg-white/35`} />
-            <span className={`sb-phone-row ${bar} h-2.5 w-[62%] bg-white/35`} />
+            {shown ? (
+              <span className="sb-phone-row line-clamp-2 text-[13px] leading-tight font-semibold tracking-[-0.02em] [overflow-wrap:anywhere] text-bone">
+                {shown}
+              </span>
+            ) : (
+              <>
+                <span className={`sb-phone-row ${bar} h-2.5 w-[86%] bg-white/35`} />
+                <span className={`sb-phone-row ${bar} h-2.5 w-[62%] bg-white/35`} />
+              </>
+            )}
             <span className="sb-phone-row block aspect-[5/3] rounded-lg border border-white/10 bg-white/[0.05]" />
             <div className="sb-phone-row grid grid-cols-3 gap-1.5 pt-1">
               <span className="flex h-6 items-center justify-center rounded-full border border-white/20 text-[9px] text-white/70">Call</span>
