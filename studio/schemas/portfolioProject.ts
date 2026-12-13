@@ -1,51 +1,228 @@
-import { defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
+
+// A portfolio project: the card on the home page (a looping clip of the site loading into its
+// hero) and the case study at /work/<slug>. The site reads the file fields as CDN URLs
+// (src/lib/sanity.ts). Until a project's video is uploaded here, the site shows its bundled
+// copy (src/data/work.ts) instead.
+
+const VIDEO_ACCEPT = 'video/mp4,video/webm';
 
 export default defineType({
   name: 'portfolioProject',
   title: 'Portfolio Project',
   type: 'document',
+  groups: [
+    { name: 'card', title: 'Card', default: true },
+    { name: 'caseStudy', title: 'Case study' },
+  ],
   fields: [
     defineField({
       name: 'title',
       title: 'Title',
       type: 'string',
+      group: 'card',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'Slug',
+      description: 'The case study’s address: hargravelabs.com/work/<slug>.',
+      type: 'slug',
+      group: 'card',
+      options: { source: 'title', maxLength: 64 },
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'description',
       title: 'Description',
+      description: 'One sentence, shown on the card and under the case study’s title.',
       type: 'text',
       rows: 3,
+      group: 'card',
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'landscapeImage',
-      title: 'Landscape Image',
-      description: 'Image for desktop/landscape view',
+      name: 'video',
+      title: 'Video',
+      description:
+        'The site’s loading animation flowing into its hero, recorded at laptop size (16:10 MP4, no sound, about 8 to 12 seconds). It loops on the card and fills the case study’s hero.',
+      type: 'file',
+      group: 'card',
+      options: { accept: VIDEO_ACCEPT },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'poster',
+      title: 'Poster image',
+      description:
+        'A still from the video, ideally the settled hero. It shows while the video loads, and in its place for visitors who turn motion off.',
       type: 'image',
+      group: 'card',
       options: { hotspot: true },
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'portraitImage',
-      title: 'Portrait Image',
-      description: 'Image for mobile/portrait view',
-      type: 'image',
-      options: { hotspot: true },
-      validation: (rule) => rule.required(),
+      name: 'videoPortrait',
+      title: 'Phone video',
+      description: 'Optional. The same clip recorded at phone size (portrait). Phones play this one when it’s set.',
+      type: 'file',
+      group: 'card',
+      options: { accept: VIDEO_ACCEPT },
     }),
     defineField({
+      name: 'posterPortrait',
+      title: 'Phone poster image',
+      description: 'Optional. A still from the phone video.',
+      type: 'image',
+      group: 'card',
+      options: { hotspot: true },
+    }),
+    defineField({
+      // Stored as websiteUrl, the field's name from before the video card, so existing links carry over.
       name: 'websiteUrl',
-      title: 'Website URL',
+      title: 'Live site',
+      description: 'Optional. The published site’s address. Leave it empty if the site is no longer live.',
       type: 'url',
-      validation: (rule) => rule.required().uri({ scheme: ['http', 'https'] }),
+      group: 'card',
+      validation: (rule) => rule.uri({ scheme: ['http', 'https'] }),
     }),
     defineField({
       name: 'order',
       title: 'Display Order',
       type: 'number',
       description: 'Lower numbers appear first',
+      group: 'card',
       initialValue: 0,
+    }),
+
+    defineField({
+      name: 'brief',
+      title: 'The brief',
+      description: 'What the client needed. Separate paragraphs with a blank line.',
+      type: 'text',
+      rows: 6,
+      group: 'caseStudy',
+    }),
+    defineField({
+      name: 'built',
+      title: 'What we built',
+      description: 'One sentence.',
+      type: 'string',
+      group: 'caseStudy',
+    }),
+    defineField({
+      name: 'stack',
+      title: 'Built with',
+      description: 'For example: React, GSAP, Sanity and Cloudflare.',
+      type: 'string',
+      group: 'caseStudy',
+    }),
+    defineField({
+      name: 'year',
+      title: 'Year',
+      type: 'number',
+      group: 'caseStudy',
+      validation: (rule) => rule.integer().min(2000).max(2100),
+    }),
+    defineField({
+      name: 'theme',
+      title: 'Why it looks like this',
+      description: 'How the design theme was chosen, and why. Separate paragraphs with a blank line.',
+      type: 'text',
+      rows: 6,
+      group: 'caseStudy',
+    }),
+    defineField({
+      name: 'themeNotes',
+      title: 'Theme notes',
+      description: 'The theme’s parts, such as Colour, Type and Motion: a label and one sentence each. Three fill a row.',
+      type: 'array',
+      group: 'caseStudy',
+      validation: (rule) => rule.max(6),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'themeNote',
+          fields: [
+            defineField({ name: 'label', title: 'Label', type: 'string', validation: (rule) => rule.required() }),
+            defineField({ name: 'text', title: 'Sentence', type: 'string', validation: (rule) => rule.required() }),
+          ],
+          preview: { select: { title: 'label', subtitle: 'text' } },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'chapters',
+      title: 'Walkthrough',
+      description: 'The parts of the site worth showing, in order: a title, what it does, and a clip of it.',
+      type: 'array',
+      group: 'caseStudy',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'chapter',
+          title: 'Chapter',
+          fields: [
+            defineField({ name: 'title', title: 'Title', type: 'string', validation: (rule) => rule.required() }),
+            defineField({
+              name: 'body',
+              title: 'What it does',
+              type: 'text',
+              rows: 4,
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: 'video',
+              title: 'Video (laptop)',
+              description: '16:10 MP4, no sound.',
+              type: 'file',
+              options: { accept: VIDEO_ACCEPT },
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: 'poster',
+              title: 'Poster image (laptop)',
+              description: 'The video’s first frame.',
+              type: 'image',
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: 'videoPortrait',
+              title: 'Video (phone)',
+              description: 'Optional. Portrait MP4; shown beside the laptop clip.',
+              type: 'file',
+              options: { accept: VIDEO_ACCEPT },
+            }),
+            defineField({
+              name: 'posterPortrait',
+              title: 'Poster image (phone)',
+              type: 'image',
+            }),
+          ],
+          preview: { select: { title: 'title', subtitle: 'body', media: 'poster' } },
+        }),
+      ],
+    }),
+
+    // The card used to frame the live site and these two screenshots. Kept read-only, and only
+    // where a document still has them, so nothing uploaded before is lost.
+    defineField({
+      name: 'landscapeImage',
+      title: 'Landscape Image',
+      type: 'image',
+      group: 'card',
+      readOnly: true,
+      hidden: ({ value }) => !value,
+      deprecated: { reason: 'Replaced by the video and poster image. No longer shown on the site.' },
+    }),
+    defineField({
+      name: 'portraitImage',
+      title: 'Portrait Image',
+      type: 'image',
+      group: 'card',
+      readOnly: true,
+      hidden: ({ value }) => !value,
+      deprecated: { reason: 'Replaced by the phone video and poster. No longer shown on the site.' },
     }),
   ],
   orderings: [
@@ -58,7 +235,9 @@ export default defineType({
   preview: {
     select: {
       title: 'title',
-      media: 'landscapeImage',
+      poster: 'poster',
+      legacy: 'landscapeImage',
     },
+    prepare: ({ title, poster, legacy }) => ({ title, media: poster ?? legacy }),
   },
 });
