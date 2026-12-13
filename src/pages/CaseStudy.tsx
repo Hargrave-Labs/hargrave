@@ -176,6 +176,7 @@ export default function CaseStudy() {
             video={project.video}
             label={`the ${project.title} site`}
             eager
+            once
             // No z-index on the wrapper, so the control can rise above the scrims and the title.
             // Raised 9% so the hero's edge trims the client site's own nav, which would only
             // ever show half-hidden behind ours.

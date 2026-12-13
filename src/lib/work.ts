@@ -27,8 +27,10 @@ export interface WorkProject {
   title: string;
   /** One sentence for the portfolio card and the case study's hero. */
   description: string;
-  /** The loader and hero, looping: the card's clip and the case study's hero. */
+  /** The loader settling on the hero, played once: the case study's hero, and the card's clip without `cardVideo`. */
   video: WorkVideo;
+  /** The card's clip: the same intro recorded at iPad size held upright (820 by 1180), and its last frame. */
+  cardVideo?: WorkVideo;
   /** The live site, when it is still published. */
   liveUrl?: string;
   /** What the client needed, in paragraphs. */
@@ -67,6 +69,7 @@ function image(source: SanityPortfolioProject['poster'], width: number) {
 function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProject): WorkProject | null {
   const poster = image(doc.poster, 1600) ?? seed?.video.poster;
   if (!doc.video || !poster) return null;
+  const cardPoster = image(doc.cardPoster, 1000);
   const facts = [
     doc.built && { label: 'What we built', text: doc.built },
     doc.stack && { label: 'Built with', text: doc.stack },
@@ -100,6 +103,7 @@ function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProjec
       portraitSrc: doc.videoPortrait ?? undefined,
       portraitPoster: image(doc.posterPortrait, 800),
     },
+    cardVideo: doc.cardVideo && cardPoster ? { src: doc.cardVideo, poster: cardPoster } : undefined,
     brief: doc.brief ? paragraphs(doc.brief) : seed?.brief ?? [],
     theme: doc.theme ? paragraphs(doc.theme) : seed?.theme ?? [],
     themeNotes: doc.themeNotes?.length

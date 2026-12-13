@@ -1,7 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
-// A portfolio project: the card on the home page (a looping clip of the site loading into its
-// hero) and the case study at /work/<slug>. The site reads the file fields as CDN URLs
+// A portfolio project: the card on the home page (a clip of the site's intro settling on its
+// hero, played once) and the case study at /work/<slug>. The site reads the file fields as CDN URLs
 // (src/lib/sanity.ts). Until a project's video is uploaded here, the site shows its bundled
 // copy (src/data/work.ts) instead.
 
@@ -43,9 +43,9 @@ export default defineType({
     }),
     defineField({
       name: 'video',
-      title: 'Video',
+      title: 'Hero video',
       description:
-        'The site’s loading animation flowing into its hero, recorded at laptop size (16:10 MP4, no sound, about 8 to 12 seconds). It loops on the card and fills the case study’s hero.',
+        'The site’s loading animation settling on its hero, recorded at laptop size (16:10 MP4, no sound, about 8 seconds, no scrolling). It plays once in the case study’s hero, and on the card when there is no card video.',
       type: 'file',
       group: 'card',
       options: { accept: VIDEO_ACCEPT },
@@ -55,7 +55,7 @@ export default defineType({
       name: 'poster',
       title: 'Poster image',
       description:
-        'A still from the video, ideally the settled hero. It shows while the video loads, and in its place for visitors who turn motion off.',
+        'The video’s last frame: the settled hero. Visitors who turn motion off see it in place of the video.',
       type: 'image',
       group: 'card',
       options: { hotspot: true },
@@ -76,6 +76,26 @@ export default defineType({
       type: 'image',
       group: 'card',
       options: { hotspot: true },
+    }),
+    defineField({
+      name: 'cardVideo',
+      title: 'Card video (iPad)',
+      description:
+        'The same intro recorded at iPad size held upright (820 by 1180 MP4, no sound, about 6 seconds, no scrolling), so the card shows the site as it really looks. It plays once on the home page and stops on the hero. Without it, the card plays the hero video.',
+      type: 'file',
+      group: 'card',
+      options: { accept: VIDEO_ACCEPT },
+    }),
+    defineField({
+      name: 'cardPoster',
+      title: 'Card poster image',
+      description: 'The card video’s last frame: the settled hero. Visitors who turn motion off see it in place of the video.',
+      type: 'image',
+      group: 'card',
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          context.document?.cardVideo && !value ? 'Add the card video’s last frame, or the card will play the hero video.' : true
+        ),
     }),
     defineField({
       // Stored as websiteUrl, the field's name from before the video card, so existing links carry over.

@@ -11,6 +11,11 @@ import type { WorkProject, WorkVideo } from '../lib/work';
 /** A Sanity file asset's address, from the hash in its id (file-<hash>-mp4). */
 const sanityFile = (hash: string) => `https://cdn.sanity.io/files/ub47w8yp/production/${hash}.mp4`;
 
+// The card clips (cardVideo) are each site's intro settling on its hero at iPad size, 820 by
+// 1180, played once; their posters are the last frame. Mirari was recorded from its repo's
+// feature/square-booking-link branch, MT Entertainment from main at 9bca0db (the Viewfinder
+// hero), both on 2026-12-13.
+
 /**
  * A clip and its poster: the laptop cut, plus the phone cut when there is one. Posters are
  * public/work/<slug>/<name>-desktop.jpg and <name>-phone.jpg.
@@ -34,6 +39,10 @@ export const seedProjects: WorkProject[] = [
     description:
       'A night-dark site for a premium mobile detailer, with three clear packages and booking in under a minute.',
     video: clip(MIRARI, 'card', 'fc6a3cd6682141826314f93ef8725ac5253df960', 'e089fe4c9449036e45fd96ecd3e27a58c1346384'),
+    cardVideo: {
+      src: sanityFile('62de213513d4eb30e6d6444a7e65c6235df063f9'),
+      poster: `/work/${MIRARI}/card-tablet.jpg`,
+    },
     brief: [
       'Mirari details cars at the customer’s home: the interior, the exterior or both. They wanted a site that felt as premium as the finish they leave, and that turned a visit into a booking without a phone call.',
       'It had to explain three packages plainly, show real cars they had worked on rather than stock photos, and let the owner change packages, photos, reviews and booking links without us.',
@@ -82,6 +91,10 @@ export const seedProjects: WorkProject[] = [
     description:
       'A cinematic portfolio for a photo and film studio: the studio lights come on, then the work takes over.',
     video: clip(MT, 'card', 'f213afbc50473af7e702723ffe2ffef415236189', '698173a9f9abc114728b80ab251478b2cb0e0cc6'),
+    cardVideo: {
+      src: sanityFile('feb02769db85e85054fdb259586e7edcfd06eb6d'),
+      poster: `/work/${MT}/card-tablet.jpg`,
+    },
     liveUrl: 'https://mt-entertainment.com/',
     brief: [
       'MT Entertainment shoots photography, videography, cinematography and event media. They asked for a minimal, professional portfolio site: the work first, the studio second.',
