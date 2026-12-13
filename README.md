@@ -48,7 +48,7 @@ The site renders in the browser, and link scrapers don't run JavaScript, so each
 
 Copy `.env.example` to `.env.local`. Production values for the forms (endpoints, Turnstile site key) are set in `src/config/`; local builds point them at mocks through the `VITE_*` variables described in `.env.example`.
 
-Cloudflare Web Analytics is off until it has a token: `VITE_CF_WEB_ANALYTICS_TOKEN` at build time, or the token committed as the default in `src/config/analytics.ts` (it's public; every tracked page prints it). With a token, the beacon loads on hargravelabs.com and www only, never on localhost, the workers.dev previews or the client portal, and the privacy policy switches to its analytics wording; without one, the policy says the site runs no analytics.
+Cloudflare Web Analytics uses hargravelabs.com's token, set in `src/config/analytics.ts` (it's public, since every tracked page prints it; `VITE_CF_WEB_ANALYTICS_TOKEN` overrides it). The beacon loads on hargravelabs.com and www only, never on localhost, the workers.dev previews or the client portal. In the Cloudflare dashboard the site must stay on "Enable with JS Snippet installation": the automatic setup would add a second beacon and, on the free plan, would also run on the portal. The privacy policy's analytics wording follows the token; with none, it says the site runs no analytics.
 
 ## Design
 

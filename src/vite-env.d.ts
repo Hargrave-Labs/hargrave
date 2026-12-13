@@ -11,7 +11,7 @@ interface ImportMetaEnv {
   readonly VITE_TURNSTILE_SITE_KEY?: string;
   /** Overrides the contact form's enquiry endpoint (src/config/contact.ts), e.g. with a local Worker. */
   readonly VITE_CONTACT_ENDPOINT?: string;
-  /** Cloudflare Web Analytics token (src/config/analytics.ts). Unset: no beacon, and the privacy policy says so. */
+  /** Overrides the Cloudflare Web Analytics token set in src/config/analytics.ts. */
   readonly VITE_CF_WEB_ANALYTICS_TOKEN?: string;
 }
 

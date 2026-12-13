@@ -1,12 +1,14 @@
 /**
  * Cloudflare Web Analytics: the free, cookieless beacon (no Worker, no paid plan).
  *
- * The token is the site's Web Analytics token from the Cloudflare dashboard (Web Analytics →
- * hargravelabs.com → Manage site → the JS snippet's "token" value). It isn't a secret: every
- * page that runs the beacon prints it. Empty means no beacon, and the privacy policy then says
- * the site runs no analytics, so the two can't disagree.
+ * The token is hargravelabs.com's Web Analytics token from the Cloudflare dashboard (Web
+ * Analytics → hargravelabs.com → Manage site, set to "Enable with JS Snippet installation", so
+ * Cloudflare doesn't inject a second beacon). It isn't a secret: every page that runs the beacon
+ * prints it. VITE_CF_WEB_ANALYTICS_TOKEN overrides it. With no token there's no beacon, and the
+ * privacy policy then says the site runs no analytics, so the two can't disagree.
  */
-export const CF_WEB_ANALYTICS_TOKEN: string = import.meta.env.VITE_CF_WEB_ANALYTICS_TOKEN || '';
+export const CF_WEB_ANALYTICS_TOKEN: string =
+  import.meta.env.VITE_CF_WEB_ANALYTICS_TOKEN || '09fe0c10b71d4225a14d10e317bf5fa8';
 
 export const webAnalyticsOn = CF_WEB_ANALYTICS_TOKEN !== '';
 
