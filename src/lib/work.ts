@@ -7,6 +7,13 @@ export interface WorkVideo {
   poster: string;
   portraitSrc?: string;
   portraitPoster?: string;
+  /**
+   * A still from the site's own static files (`public/work/<slug>/`), shown in place of the clip
+   * when it can't be loaded, for example when Sanity stops serving files at its plan's cap. Without
+   * one the poster is shown; in the bundled copy the poster is already a static file.
+   */
+  still?: string;
+  portraitStill?: string;
 }
 
 /** One stop on the case study's walk through the site: what it does, and the clip that shows it. */
@@ -65,6 +72,11 @@ function image(source: SanityPortfolioProject['poster'], width: number) {
   return source ? urlFor(source).width(width).auto('format').quality(80).url() : undefined;
 }
 
+/** The bundled clip's posters, which are static files, as the stills for a clip that comes from Sanity. */
+function stills(seed: WorkVideo | undefined) {
+  return { still: seed?.poster, portraitStill: seed?.portraitPoster };
+}
+
 /** A project from Sanity, its case study filled in from the bundled copy where the document leaves it empty. */
 function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProject): WorkProject | null {
   const poster = image(doc.poster, 1600) ?? seed?.video.poster;
@@ -87,6 +99,7 @@ function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProjec
           poster: chapterPoster,
           portraitSrc: c.videoPortrait ?? undefined,
           portraitPoster: image(c.posterPortrait, 800),
+          ...stills(seed?.chapters.find((s) => s.title === c.title)?.video),
         },
       };
     })
@@ -102,8 +115,12 @@ function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProjec
       poster,
       portraitSrc: doc.videoPortrait ?? undefined,
       portraitPoster: image(doc.posterPortrait, 800),
+      ...stills(seed?.video),
     },
-    cardVideo: doc.cardVideo && cardPoster ? { src: doc.cardVideo, poster: cardPoster } : undefined,
+    cardVideo:
+      doc.cardVideo && cardPoster
+        ? { src: doc.cardVideo, poster: cardPoster, ...stills(seed?.cardVideo ?? seed?.video) }
+        : undefined,
     brief: doc.brief ? paragraphs(doc.brief) : seed?.brief ?? [],
     theme: doc.theme ? paragraphs(doc.theme) : seed?.theme ?? [],
     themeNotes: doc.themeNotes?.length
@@ -114,19 +131,32 @@ function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProjec
   };
 }
 
+/** How long the portfolio waits for Sanity before it uses the bundled copy. It usually answers in well under a second. */
+const SANITY_TIMEOUT_MS = 4000;
+
 /**
  * The projects, in Sanity's order. A document with its video uploaded comes from Sanity; one
  * that hasn't been moved over yet (no video) uses the bundled copy with the same slug, so the
  * card and case study work before and after the content is moved. When Sanity can't be reached
- * (an origin outside its CORS list, such as a preview deploy) every project comes from the
- * bundled copy.
+ * (an origin outside its CORS list such as a preview deploy, the project over its plan's cap, or
+ * no answer within SANITY_TIMEOUT_MS) every project comes from the bundled copy.
  */
 async function loadWork(): Promise<WorkProject[]> {
   let docs: SanityPortfolioProject[];
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error('Sanity took too long'));
+    }, SANITY_TIMEOUT_MS);
+  });
   try {
-    docs = await getPortfolioProjects();
+    docs = await Promise.race([getPortfolioProjects(controller.signal), timeout]);
   } catch {
     return seedProjects;
+  } finally {
+    clearTimeout(timer);
   }
   if (!docs.length) return seedProjects;
   const projects = docs.map((doc) => {

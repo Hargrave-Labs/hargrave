@@ -5,6 +5,12 @@ import { cn, focusRing } from '../../lib/utils';
 
 const PHONE = '(max-width: 767px)';
 const REDUCE = '(prefers-reduced-motion: reduce)';
+/**
+ * How long a clip may be wanted on screen without starting before it gives up and shows its
+ * still: long enough for a slow phone connection to start an 8-second clip, short enough that a
+ * host that never answers doesn't leave a spinner turning.
+ */
+const STALL_MS = 6000;
 
 export interface LoopVideoProps {
   video: WorkVideo;
@@ -25,7 +31,7 @@ export interface LoopVideoProps {
   /**
    * Show the play, pause and replay control (default). Without it (the portfolio cards) the clip
    * starts on its own as it comes into view, plays again each time the visitor scrolls back to it,
-   * and shows its poster whenever it can't play: under reduced motion, when the browser won't start
+   * and shows a still whenever it can't play: under reduced motion, when the browser won't start
    * it, or when it fails to load.
    */
   controls?: boolean;
@@ -90,7 +96,8 @@ function afterPageLoad(run: () => void) {
  * spinner shows while the clip is wanted but not yet moving. Under reduced motion it stays on the
  * poster until the visitor presses play. The control pauses, resumes and replays it, and the
  * visitor's choice holds while it scrolls in and out of view. With `controls={false}` there is
- * no control: see that prop.
+ * no control: see that prop. If the clip fails to load, or hasn't started STALL_MS after it was
+ * wanted, a still from the site's own files (`video.still`, else the poster) covers it for good.
  */
 export function LoopVideo({
   video,
@@ -118,9 +125,11 @@ export function LoopVideo({
   // The browser wouldn't start it on its own (iOS Low Power Mode, for one): it rests on its
   // poster, with the play control showing when there is one, and no spinner.
   const [refused, setRefused] = useState(false);
-  // The clip couldn't be loaded at all (a network error, or its host refusing it): it rests on
-  // its poster, which is a static file of the site's own.
+  // The clip couldn't be loaded at all (a network error, or its host refusing it, as Sanity does
+  // past its plan's cap), or it was wanted on screen and hadn't started after STALL_MS (a host
+  // that never answers). Either way the still, a static file of the site's own, stands in for it.
   const [failed, setFailed] = useState(false);
+  const [stalled, setStalled] = useState(false);
   // The background download, as a blob URL, and the browser's own preloading as the fallback.
   const [blobSrc, setBlobSrc] = useState<string | null>(null);
   const [warm, setWarm] = useState(false);
@@ -133,7 +142,11 @@ export function LoopVideo({
   const src = blobSrc ?? remoteSrc;
   const poster = portrait && video.portraitPoster ? video.portraitPoster : video.poster;
   const wantsPlay = userPaused === null ? !reduce : !userPaused;
-  const loading = wantsPlay && inView && !ended && !moving && !refused && !failed;
+  const still =
+    portrait && video.portraitPoster ? (video.portraitStill ?? video.portraitPoster) : (video.still ?? video.poster);
+  // The clip can't be shown: the still covers it, with no spinner and no control.
+  const broken = failed || stalled;
+  const loading = wantsPlay && inView && !ended && !moving && !refused && !broken;
   // Without a control there's no replay button, so a clip that has ended plays again the next
   // time the visitor scrolls back to it.
   const replayOnReturn = once && !controls;
@@ -175,12 +188,25 @@ export function LoopVideo({
     };
   }, [preloadInBackground, remoteSrc]);
 
+  // Give up on a clip that's wanted on screen but hasn't started within STALL_MS.
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => {
+      setStalled(true);
+      ref.current?.pause();
+    }, STALL_MS);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
   /** Starts the clip; called from the control too, so iOS counts the tap as the gesture. */
   const play = (el: HTMLVideoElement) => {
     if (!blobSrc) started.current = true;
     el.play().then(
       () => setRefused(false),
-      () => setRefused(true)
+      // A pause before it got going (scrolled away) aborts the play; that isn't a refusal.
+      (error: unknown) => {
+        if ((error as { name?: string } | null)?.name !== 'AbortError') setRefused(true);
+      }
     );
   };
 
@@ -191,11 +217,11 @@ export function LoopVideo({
     // plays a clip inline on its own when it is muted.
     el.muted = true;
     if (ended) return;
-    if (wantsPlay && inView) play(el);
+    if (wantsPlay && inView && !broken) play(el);
     else el.pause();
     // `play` reads blobSrc, which `src` already tracks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wantsPlay, inView, src, ended]);
+  }, [wantsPlay, inView, src, ended, broken]);
 
   const onControl = () => {
     const el = ref.current;
@@ -216,30 +242,33 @@ export function LoopVideo({
   const action = ended ? 'Replay' : playing ? 'Pause' : 'Play';
 
   const picture = (
-    <video
-      ref={ref}
-      src={src}
-      // A clip that plays once opens on its intro, so a poster of the settled hero would flash
-      // before it: the poster is only for when it can't play (motion off, refused, or failed).
-      poster={once && !reduce && !refused && !failed ? undefined : poster}
-      muted
-      loop={!once}
-      playsInline
-      preload={eager || blobSrc || warm ? 'auto' : 'none'}
-      aria-hidden="true"
-      tabIndex={-1}
-      disablePictureInPicture
-      onPlay={() => setPlaying(true)}
-      onPause={() => setPlaying(false)}
-      onPlaying={() => setMoving(true)}
-      onWaiting={() => setMoving(false)}
-      onEnded={() => {
-        setEnded(true);
-        setMoving(false);
-      }}
-      onError={() => setFailed(true)}
-      className="absolute inset-0 h-full w-full object-cover"
-    />
+    <>
+      <video
+        ref={ref}
+        src={src}
+        // A clip that plays once opens on its intro, so a poster of the settled hero would flash
+        // before it: the poster is only for when it can't play (motion off, refused, or failed).
+        poster={once && !reduce && !refused && !failed ? undefined : poster}
+        muted
+        loop={!once}
+        playsInline
+        preload={eager || blobSrc || warm ? 'auto' : 'none'}
+        aria-hidden="true"
+        tabIndex={-1}
+        disablePictureInPicture
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onPlaying={() => setMoving(true)}
+        onWaiting={() => setMoving(false)}
+        onEnded={() => {
+          setEnded(true);
+          setMoving(false);
+        }}
+        onError={() => setFailed(true)}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      {broken && <img src={still} alt="" aria-hidden="true" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
+    </>
   );
 
   return (
@@ -263,7 +292,7 @@ export function LoopVideo({
       >
         <span className={cn('size-8 rounded-full border-2 border-white/20 border-t-white', loading && 'motion-safe:animate-spin')} />
       </div>
-      {controls && (
+      {controls && !broken && (
         <button
           type="button"
           onClick={onControl}

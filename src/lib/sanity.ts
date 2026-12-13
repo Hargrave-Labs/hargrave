@@ -45,7 +45,8 @@ export interface SanityPortfolioProject {
   }[];
 }
 
-export async function getPortfolioProjects(): Promise<SanityPortfolioProject[]> {
+/** The portfolio documents. `signal` lets the caller give up on a request that hangs. */
+export async function getPortfolioProjects(signal?: AbortSignal): Promise<SanityPortfolioProject[]> {
   return sanityClient.fetch(
     `*[_type == "portfolioProject"] | order(order asc) {
       _id,
@@ -74,6 +75,8 @@ export async function getPortfolioProjects(): Promise<SanityPortfolioProject[]> 
         poster,
         posterPortrait
       }
-    }`
+    }`,
+    {},
+    { signal }
   );
 }
