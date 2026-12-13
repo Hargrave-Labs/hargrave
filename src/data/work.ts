@@ -12,9 +12,9 @@ import type { WorkProject, WorkVideo } from '../lib/work';
 const sanityFile = (hash: string) => `https://cdn.sanity.io/files/ub47w8yp/production/${hash}.mp4`;
 
 // The card clips (cardVideo) are each site's intro settling on its hero at iPad size, 820 by
-// 1180, played once; their posters are the last frame. Mirari was recorded from its repo's
-// feature/square-booking-link branch, MT Entertainment from main at 9bca0db (the Viewfinder
-// hero), both on 2026-12-13.
+// 1180, played once; their posters are the last frame. Mirari's clips were recorded from its
+// repo's feature/square-booking-link branch. MT Entertainment's, card and case study alike, were
+// recorded from its main at 02dd593 (the Viewfinder hero, finished), both on 2026-12-13.
 
 /**
  * A clip and its poster: the laptop cut, plus the phone cut when there is one. Posters are
@@ -90,9 +90,9 @@ export const seedProjects: WorkProject[] = [
     title: 'MT Entertainment',
     description:
       'A cinematic portfolio for a photo and film studio: the studio lights come on, then the work takes over.',
-    video: clip(MT, 'card', 'f213afbc50473af7e702723ffe2ffef415236189', '698173a9f9abc114728b80ab251478b2cb0e0cc6'),
+    video: clip(MT, 'card', '8621c4b7aac0389836d796ea31cd1dca2f42814b', '2e0fbfac6ada3d677ad480deb487bf56d3f8bb2b'),
     cardVideo: {
-      src: sanityFile('feb02769db85e85054fdb259586e7edcfd06eb6d'),
+      src: sanityFile('ee6e65646ef75addbe61006b1a363ec7e98f7b94'),
       poster: `/work/${MT}/card-tablet.jpg`,
     },
     liveUrl: 'https://mt-entertainment.com/',
@@ -121,22 +121,22 @@ export const seedProjects: WorkProject[] = [
       {
         title: 'The reel',
         body: 'On a laptop the reel pins in place and the shoots slide past as you scroll, each film playing as it reaches the middle. On a phone it becomes a run of tall cards, one after another.',
-        video: clip(MT, 'reel', 'c1032ccff2dbe2cb09e2046ef8866c633ae8a5cb', '03eaf8188b8bd8265ab7e9816ad8cfdd457ca1e9'),
+        video: clip(MT, 'reel', '43bd867bdcc3c405e4215d02fdade81cf6a0d705', 'd0101c5addf7e24d70ba039b7e2fd6b72f36c852'),
       },
       {
         title: 'Services, then the studio',
         body: 'Each service tile plays its own footage behind the title. Below them the studio’s story comes into focus word by word, and the page lifts away to reveal one line underneath: Let’s Create.',
-        video: clip(MT, 'studio', '5a74ee8fa39c95e84c3e249a54fdc37ef6043264', '0fada7ab11b98f3b2ba512d4d958293d17639c49'),
+        video: clip(MT, 'studio', '96f4757afa4e14d8faa90ef284f201d03fc1d331', '0a735856dee887db6228f9271332d0569dfdef9c'),
       },
       {
         title: 'Films that open up',
         body: 'Each film starts as a small card over its title art and grows to fill the screen as you scroll, playing only while it’s in view.',
-        video: clip(MT, 'cinematography', '550208826847ea9a5c32f4d54a9af4883721d514'),
+        video: clip(MT, 'cinematography', 'cb3d68967a0828e35c724038f8588f4af536b367'),
       },
       {
         title: 'Photography with a proper lightbox',
         body: 'Stills sit in a masonry grid on a laptop and a Photos-style grid on a phone. Opening one loads it at full resolution, and the arrows, the keys or a swipe move through the set.',
-        video: clip(MT, 'photography', 'f5508782a408d56d1e5abc4636c52f6e6c48f08c', '8df2a0c1bbab7ab0c360118762d7a61b672051f2'),
+        video: clip(MT, 'photography', '0a2e16c79af3ebdcd909b04e618c28ed041a67c5', '052a9b826d3a57432d580e704ab36bf5791b15be'),
       },
     ],
   },
