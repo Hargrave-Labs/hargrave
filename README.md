@@ -7,7 +7,7 @@ The marketing site at [hargravelabs.com](https://hargravelabs.com), the Christma
 - React 19, TypeScript, Vite 8, Tailwind CSS 4
 - GSAP (ScrollTrigger) and Framer Motion for motion; everything respects reduced motion
 - React Router 7
-- Deployed as a Cloudflare Worker with static assets (`wrangler.jsonc`, single-page mode)
+- Deployed as a Cloudflare Worker with static assets (`wrangler.jsonc`, single-page mode). A small Worker script (`worker/index.ts`) runs first for `/work/*` only, to answer byte-range requests for the case-study clips: static assets can't, and Safari won't play video without them
 - Sanity for portfolio content (`studio/`), Supabase for the client portal (`supabase/`)
 - Forms post to the `hargrave-forms` Worker (code in the `hargrave-twenty` repo), which checks Turnstile and writes into Twenty CRM
 
@@ -33,6 +33,7 @@ src/
   data/         work.ts: the case studies as bundled copy, the fallback when Sanity has nothing
   lib/          form logic and helpers; work.ts loads the portfolio (Sanity first, bundled copy second)
   portal/       the client portal (Supabase auth, change requests)
+worker/         index.ts: byte ranges for the case-study clips (the only server code)
 public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images), work/<slug>/ (the bundled case-study clips)
 ```
 
