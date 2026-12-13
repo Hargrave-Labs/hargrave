@@ -6,6 +6,10 @@ export const sanityClient = createClient({
   dataset: 'production',
   useCdn: true,
   apiVersion: '2024-01-01',
+  // No retries: the portfolio has its bundled copy to fall back on, so a request that fails (a
+  // network block, an ad blocker, an origin outside the CORS list) should fail at once rather than
+  // retry five times while the visitor waits.
+  maxRetries: 0,
 });
 
 const builder = imageUrlBuilder(sanityClient);
