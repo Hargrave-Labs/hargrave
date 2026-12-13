@@ -10,6 +10,7 @@ The marketing site at [hargravelabs.com](https://hargravelabs.com), the Christma
 - Deployed as a Cloudflare Worker with static assets only (`wrangler.jsonc`, single-page mode). There is no Worker script, so the site uses none of the account's free-plan Worker requests (100,000 a day): static asset requests are free and unlimited
 - Sanity for portfolio content (`studio/`), Supabase for the client portal (`supabase/`)
 - Forms post to the `hargrave-forms` Worker (code in the `hargrave-twenty` repo), which checks Turnstile and writes into Twenty CRM
+- Cloudflare Web Analytics, the free cookieless beacon, for visits and page speed (`src/config/analytics.ts`); it costs no Worker requests
 
 ## Commands
 
@@ -60,6 +61,8 @@ The site renders in the browser, and link scrapers don't run JavaScript, so each
 ## Configuration
 
 Copy `.env.example` to `.env.local`. Production values for the forms (endpoints, Turnstile site key) are set in `src/config/`; local builds point them at mocks through the `VITE_*` variables described in `.env.example`.
+
+Cloudflare Web Analytics uses hargravelabs.com's token, set in `src/config/analytics.ts` (it's public, since every tracked page prints it; `VITE_CF_WEB_ANALYTICS_TOKEN` overrides it). The beacon loads on hargravelabs.com and www only, never on localhost, the workers.dev previews or the client portal. In the Cloudflare dashboard the site must stay on "Enable with JS Snippet installation": the automatic setup would add a second beacon and, on the free plan, would also run on the portal. The privacy policy's analytics wording follows the token; with none, it says the site runs no analytics.
 
 ## Design
 
