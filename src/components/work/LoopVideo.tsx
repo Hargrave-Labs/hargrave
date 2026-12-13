@@ -40,6 +40,12 @@ export interface LoopVideoProps {
    * the visitor reaches it. Skipped when the browser asks to save data or is on a 2G link.
    */
   preloadInBackground?: boolean;
+  /**
+   * Download the clip only once it comes within a screen of view, so nothing is fetched for a
+   * visitor who never scrolls that far, yet it's ready by the time it's on screen. For pages where
+   * the clips are far down and most visitors are on phones (the giveaway). Same data-saving rule.
+   */
+  preloadWhenNear?: boolean;
   /** Makes the picture a link (the portfolio card). The control stays outside it. */
   link?: { href: string; onClick?: MouseEventHandler<HTMLAnchorElement> };
   /** Classes for the wrapper; it fills its parent by default. */
@@ -107,6 +113,7 @@ export function LoopVideo({
   once = false,
   controls = true,
   preloadInBackground = false,
+  preloadWhenNear = false,
   link,
   className,
   controlClassName,
@@ -187,6 +194,29 @@ export function LoopVideo({
       cancel();
     };
   }, [preloadInBackground, remoteSrc]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!preloadWhenNear || !el || savingData()) return;
+    let cancelled = false;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        download(remoteSrc).then((url) => {
+          if (cancelled || started.current) return;
+          if (url) setBlobSrc(url);
+          else setWarm(true);
+        });
+      },
+      { rootMargin: '100% 0px' }
+    );
+    io.observe(el);
+    return () => {
+      cancelled = true;
+      io.disconnect();
+    };
+  }, [preloadWhenNear, remoteSrc]);
 
   // Give up on a clip that's wanted on screen but hasn't started within STALL_MS.
   useEffect(() => {

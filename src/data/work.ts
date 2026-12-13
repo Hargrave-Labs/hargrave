@@ -11,10 +11,13 @@ import type { WorkProject, WorkVideo } from '../lib/work';
 /** A Sanity file asset's address, from the hash in its id (file-<hash>-mp4). */
 const sanityFile = (hash: string) => `https://cdn.sanity.io/files/ub47w8yp/production/${hash}.mp4`;
 
-// The card clips (cardVideo) are each site's intro settling on its hero at iPad size, 820 by
-// 1180, played once; their posters are the last frame. Mirari's clips were recorded from its
-// repo's feature/square-booking-link branch. MT Entertainment's, card and case study alike, were
-// recorded from its main at 02dd593 (the Viewfinder hero, finished), both on 2026-12-13.
+// The card clips are each site's intro settling on its hero at iPad size, played once; their
+// posters are the last frame. cardVideo is the iPad held upright (820 by 1180), for phones and
+// tablets; cardVideoLandscape the same intro on the iPad held sideways (1180 by 820), from lg.
+// Mirari's clips were recorded from its repo's feature/square-booking-link branch. MT
+// Entertainment's, card and case study alike, were recorded from its main at 02dd593 (the
+// Viewfinder hero, finished). Upright cards and case studies on 2026-12-13, sideways cards on
+// 2026-12-14.
 
 /**
  * A clip and its poster: the laptop cut, plus the phone cut when there is one. Posters are
@@ -42,6 +45,10 @@ export const seedProjects: WorkProject[] = [
     cardVideo: {
       src: sanityFile('62de213513d4eb30e6d6444a7e65c6235df063f9'),
       poster: `/work/${MIRARI}/card-tablet.jpg`,
+    },
+    cardVideoLandscape: {
+      src: sanityFile('6208684b346d00509f49f6664c9674ad22a4bca4'),
+      poster: `/work/${MIRARI}/card-tablet-landscape.jpg`,
     },
     brief: [
       'Mirari details cars at the customer’s home: the interior, the exterior or both. They wanted a site that felt as premium as the finish they leave, and that turned a visit into a booking without a phone call.',
@@ -94,6 +101,10 @@ export const seedProjects: WorkProject[] = [
     cardVideo: {
       src: sanityFile('ee6e65646ef75addbe61006b1a363ec7e98f7b94'),
       poster: `/work/${MT}/card-tablet.jpg`,
+    },
+    cardVideoLandscape: {
+      src: sanityFile('03fb142498906edd8bffbf73373e9fdb085363ef'),
+      poster: `/work/${MT}/card-tablet-landscape.jpg`,
     },
     liveUrl: 'https://mt-entertainment.com/',
     brief: [

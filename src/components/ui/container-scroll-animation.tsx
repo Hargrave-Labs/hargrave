@@ -3,9 +3,9 @@ import { useScroll, useTransform, motion, MotionValue } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 /**
- * The frame the clip sits in. 'laptop' (default): a wide 16:10-ish screen under the title.
- * 'tablet': an iPad held upright (820 by 1180), shaped to the clip so nothing is cropped; beside
- * the title from lg, under it below that.
+ * The frame the clip sits in, always under the title. 'laptop' (default): a wide 16:10-ish
+ * screen. 'tablet': an iPad held upright (820 by 1180), shaped to the clip so nothing is cropped;
+ * with `landscape`, from lg it lies on its side (1180 by 820) for a clip recorded that way.
  */
 export type ContainerScrollDevice = 'laptop' | 'tablet';
 
@@ -13,10 +13,13 @@ export const ContainerScroll = ({
   titleComponent,
   children,
   device = 'laptop',
+  landscape = false,
 }: {
   titleComponent: string | React.ReactNode;
   children: React.ReactNode;
   device?: ContainerScrollDevice;
+  /** A tablet only: from lg the iPad lies on its side, for a clip recorded at 1180 by 820. */
+  landscape?: boolean;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -45,18 +48,19 @@ export const ContainerScroll = ({
 
   const rotate = useTransform(scrollYProgress, [0, 1], [20, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], scaleDimensions());
-  // The title drifts up as a laptop settles under it; beside or above a tablet it holds still.
+  // The title drifts up as a laptop settles under it; above a tablet it holds still.
   const translate = useTransform(scrollYProgress, [0, 1], [0, device === 'tablet' ? 0 : -100]);
 
+  // The tablet stacks under the title at every width. The column is as wide as the device from
+  // lg, so the title's left edge stays on the device's; the title itself (w-0 min-w-full) never
+  // widens it. From lg the padding is heavier on top, so when the device lies flat (the block's
+  // middle at the screen's) the title sits clear of the floating nav.
   if (device === 'tablet') {
     return (
-      <div className="relative flex items-center justify-center px-2 py-16 md:px-16 md:py-24 lg:min-h-[60rem]" ref={containerRef}>
-        <div
-          className="mx-auto grid w-full max-w-5xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16"
-          style={{ perspective: '1000px' }}
-        >
-          <Header translate={translate} titleComponent={titleComponent} className="mx-0 max-w-none" />
-          <Card rotate={rotate} translate={translate} scale={scale} device="tablet">
+      <div className="relative flex items-center justify-center px-2 py-16 md:px-16 md:py-24 lg:pt-32 lg:pb-8" ref={containerRef}>
+        <div className="mx-auto grid w-full max-w-5xl gap-8 lg:w-fit" style={{ perspective: '1000px' }}>
+          <Header translate={translate} titleComponent={titleComponent} className="mx-0 max-w-none lg:w-0 lg:min-w-full" />
+          <Card rotate={rotate} translate={translate} scale={scale} device="tablet" landscape={landscape}>
             {children}
           </Card>
         </div>
@@ -116,19 +120,22 @@ export const Header = ({
  * it reads as a screen, not a hole, while that content loads.
  *
  * The tablet's screen is exactly the clip's shape, so the clip shows whole. It sits on the
- * title's left edge when stacked, and on lg its height leaves room for the nav on short screens.
+ * title's left edge, and on lg it is sized so the title and the device fit one screen under the
+ * nav: upright, or on its side with `landscape`.
  */
 export const Card = ({
   rotate,
   scale,
   children,
   device = 'laptop',
+  landscape = false,
 }: {
   rotate: MotionValue<number>;
   scale: MotionValue<number>;
   translate: MotionValue<number>;
   children: React.ReactNode;
   device?: ContainerScrollDevice;
+  landscape?: boolean;
 }) => {
   const tablet = device === 'tablet';
   return (
@@ -140,14 +147,19 @@ export const Card = ({
       className={cn(
         'rounded-3xl border border-white/10 bg-zinc-900 p-2 md:rounded-[2rem]',
         tablet
-          ? 'mx-4 w-[min(100%-2rem,26rem)] md:mx-0 md:w-[30rem] md:p-3 lg:w-[min(28rem,calc((100svh-11rem)*0.6949))]'
+          ? cn(
+              'mx-4 w-[min(100%-2rem,26rem)] md:mx-0 md:w-[30rem] md:p-3',
+              landscape
+                ? 'lg:w-[min(64rem,max(40rem,calc((100svh-22rem)*1.439)))]'
+                : 'lg:w-[max(18rem,min(28rem,calc((100svh-20rem)*0.6949)))]'
+            )
           : 'max-w-5xl -mt-12 mx-auto h-[30rem] md:h-[40rem] w-full md:p-4'
       )}
     >
       <div
         className={cn(
           'relative w-full overflow-hidden rounded-2xl bg-zinc-800 [&>*]:absolute [&>*]:inset-0 [&>*]:h-full [&>*]:w-full',
-          tablet ? 'aspect-[820/1180] md:rounded-[1.25rem]' : 'h-full'
+          tablet ? cn('aspect-[820/1180] md:rounded-[1.25rem]', landscape && 'lg:aspect-[1180/820]') : 'h-full'
         )}
       >
         {children}

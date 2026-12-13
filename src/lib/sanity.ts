@@ -33,6 +33,8 @@ export interface SanityPortfolioProject {
   posterPortrait?: SanityImageSource;
   cardVideo?: string;
   cardPoster?: SanityImageSource;
+  cardVideoLandscape?: string;
+  cardPosterLandscape?: SanityImageSource;
   brief?: string;
   theme?: string;
   themeNotes?: { label?: string; text?: string }[];
@@ -65,6 +67,8 @@ export async function getPortfolioProjects(signal?: AbortSignal): Promise<Sanity
       posterPortrait,
       "cardVideo": cardVideo.asset->url,
       cardPoster,
+      "cardVideoLandscape": cardVideoLandscape.asset->url,
+      cardPosterLandscape,
       brief,
       theme,
       themeNotes[]{ label, text },
