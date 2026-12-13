@@ -1,12 +1,13 @@
 import { useEffect, type ReactNode } from 'react';
 import { siteConfig } from '../config/site';
+import { webAnalyticsOn } from '../config/analytics';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { Container } from '../components/ui/Container';
 import { TextLink } from '../components/ui/TextLink';
 import { Lead, PageHeading, Subheading } from '../components/ui/Typography';
 
-const LAST_UPDATED = '12 December 2026';
+const LAST_UPDATED = '13 December 2026';
 
 interface PolicySection {
   title: string;
@@ -63,8 +64,22 @@ const sections: PolicySection[] = [
           Supabase in Sydney. A Cloudflare Turnstile spam check runs on the entry form.
         </li>
         <li>
-          <strong>Visiting this site.</strong> We don't use analytics or advertising trackers on hargravelabs.com,
-          and the site itself sets no cookies. The site loads fonts from Google Fonts, so your browser connects to
+          <strong>Visiting this site.</strong>{' '}
+          {webAnalyticsOn ? (
+            <>
+              We use Cloudflare Web Analytics to count visits and see how quickly our pages load. It records the
+              pages you view, the site that sent you, your browser, device type and country, and how long each page
+              took to load. It doesn't use cookies or store anything in your browser, it doesn't track you across
+              other sites, and Cloudflare discards your IP address rather than storing it. We don't use advertising
+              trackers, and the site itself sets no cookies.
+            </>
+          ) : (
+            <>
+              We don't use analytics or advertising trackers on hargravelabs.com, and the site itself sets no
+              cookies.
+            </>
+          )}{' '}
+          The site loads fonts from Google Fonts, so your browser connects to
           Google's servers, and our host, Cloudflare, processes basic request details such as your IP address to
           deliver and protect the site. On the giveaway page and the contact form, Cloudflare Turnstile checks that
           you're a person and may store a little data in your browser to do it, and the site keeps the ad tags from
@@ -136,8 +151,8 @@ const sections: PolicySection[] = [
     body: (
       <p>
         The service providers that run these things for us: Web3Forms (emailing us contact form enquiries),
-        Supabase (client portal, and our CRM's encrypted backups), Cloudflare (hosting, and the spam check on our
-        forms), Google (Gmail and Google Fonts), Twilio (texts and calls for our clients) and Anthropic (AI
+        Supabase (client portal, and our CRM's encrypted backups), Cloudflare (hosting,{' '}
+        {webAnalyticsOn ? 'visitor analytics ' : ''}and the spam check on our forms), Google (Gmail and Google Fonts), Twilio (texts and calls for our clients) and Anthropic (AI
         processing of outreach replies). We also share giveaway entrants' email address, mobile number and name
         with Meta, in hashed (scrambled) form, to measure our ads. Some of them store data outside Australia,
         including in the United States.
