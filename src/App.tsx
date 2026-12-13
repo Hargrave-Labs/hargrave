@@ -9,6 +9,8 @@ const PortalApp = lazy(() => import('./portal/PortalApp'));
 // The giveaway is reached from ads, so its pages load on their own rather than with the home page.
 const Giveaway = lazy(() => import('./pages/Giveaway'));
 const GiveawayTerms = lazy(() => import('./pages/GiveawayTerms'));
+// A case study per portfolio project, reached from its card.
+const CaseStudy = lazy(() => import('./pages/CaseStudy'));
 
 const portalFallback = (
   <div style={{
@@ -51,6 +53,7 @@ function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/giveaway" element={<Suspense fallback={pageFallback}><Giveaway /></Suspense>} />
         <Route path="/giveaway/terms" element={<Suspense fallback={pageFallback}><GiveawayTerms /></Suspense>} />
+        <Route path="/work/:slug" element={<Suspense fallback={pageFallback}><CaseStudy /></Suspense>} />
         <Route path="/portal/*" element={<Suspense fallback={portalFallback}><PortalApp /></Suspense>} />
         <Route path="*" element={<NotFound />} />
       </Routes>

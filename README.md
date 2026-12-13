@@ -26,14 +26,24 @@ npm run deploy    # build and deploy to Cloudflare (production)
 
 ```
 src/
-  pages/        Home, Giveaway, GiveawayTerms, Privacy, NotFound
+  pages/        Home, Giveaway, GiveawayTerms, CaseStudy (/work/:slug), Privacy, NotFound
   sections/     The home page's sections: Hero, About, ServicesCardPeel, Portfolio, Contact
-  components/   layout (Navbar, Footer), ui (the design system), forms, contact, giveaway
+  components/   layout (Navbar, Footer), ui (the design system), forms, contact, giveaway, work (looping clips, device frames)
   config/       site.ts (name, phone, email, nav), contact.ts, giveaway.ts (dates, endpoints, keys)
-  lib/          form logic and helpers
+  data/         work.ts: the case studies as bundled copy, the fallback when Sanity has nothing
+  lib/          form logic and helpers; work.ts loads the portfolio (Sanity first, bundled copy second)
   portal/       the client portal (Supabase auth, change requests)
-public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images)
+public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images), work/<slug>/ (the bundled case-study clips)
 ```
+
+## Portfolio and case studies
+
+Each project on the home page is a muted, looping clip of the site loading into its hero, and links to a case study at `/work/<slug>`: the hero clip full-bleed, the brief, why it looks the way it does, and a walkthrough of the site in laptop and phone clips.
+
+- In Sanity Studio (`studio/`), a portfolio project needs a title, slug, description, the card's video (MP4 or WebM, about 1600x1000) and its poster. A portrait cut for phones (720x1558) and the live site's address are optional. The case-study fields (brief, built, stack, year, theme, theme notes, walkthrough chapters) are on the second tab.
+- The site reads Sanity first. A project whose video hasn't been uploaded yet, or any project when Sanity can't be reached, uses its entry in `src/data/work.ts` with the clips in `public/work/<slug>/` (a project with neither is left off until it has a video). Empty case-study fields in Sanity are filled from that entry when the slug matches.
+- Clips should be short (about 9 seconds for the card, up to 20 for a walkthrough chapter), silent, H.264 MP4 with the moov atom at the front (`-movflags +faststart`), with a poster taken from the settled hero frame. The poster is what visitors who prefer reduced motion see until they press play.
+- A new case study wants a line in `public/sitemap.xml` and an entry in `ROUTE_HEADS` (below) for its link preview.
 
 ## SEO and link previews
 

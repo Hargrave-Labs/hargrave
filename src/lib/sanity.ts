@@ -14,26 +14,62 @@ export function urlFor(source: SanityImageSource) {
   return builder.image(source);
 }
 
-export interface PortfolioProject {
+/** A portfolio project as the query below returns it: file fields arrive as their CDN URL. */
+export interface SanityPortfolioProject {
   _id: string;
   title: string;
+  slug?: string;
   description: string;
-  landscapeImage: SanityImageSource;
-  portraitImage: SanityImageSource;
-  websiteUrl: string;
-  order: number;
+  /** The live site's address (stored as websiteUrl since the field predates the video card). Optional now. */
+  websiteUrl?: string;
+  order?: number;
+  video?: string;
+  videoPortrait?: string;
+  poster?: SanityImageSource;
+  posterPortrait?: SanityImageSource;
+  brief?: string;
+  theme?: string;
+  themeNotes?: { label?: string; text?: string }[];
+  built?: string;
+  stack?: string;
+  year?: number;
+  chapters?: {
+    title?: string;
+    body?: string;
+    video?: string;
+    videoPortrait?: string;
+    poster?: SanityImageSource;
+    posterPortrait?: SanityImageSource;
+  }[];
 }
 
-export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
+export async function getPortfolioProjects(): Promise<SanityPortfolioProject[]> {
   return sanityClient.fetch(
     `*[_type == "portfolioProject"] | order(order asc) {
       _id,
       title,
+      "slug": slug.current,
       description,
-      landscapeImage,
-      portraitImage,
       websiteUrl,
-      order
+      order,
+      "video": video.asset->url,
+      "videoPortrait": videoPortrait.asset->url,
+      poster,
+      posterPortrait,
+      brief,
+      theme,
+      themeNotes[]{ label, text },
+      built,
+      stack,
+      year,
+      chapters[]{
+        title,
+        body,
+        "video": video.asset->url,
+        "videoPortrait": videoPortrait.asset->url,
+        poster,
+        posterPortrait
+      }
     }`
   );
 }

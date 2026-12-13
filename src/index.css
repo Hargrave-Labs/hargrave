@@ -214,6 +214,16 @@
       font-size: clamp(2.5rem, min(5.4vw, calc((100svh - 35rem) / 2.2)), 5.75rem);
     }
   }
+  /* A case study's title sits on the floor of a full-screen clip: sized to the width and to the
+     height, so the title, its sentence and the links fit the first screen on every device. */
+  .work-title {
+    font-size: clamp(2.4rem, min(11vw, 9svh), 4rem);
+  }
+  @media (min-width: 640px) {
+    .work-title {
+      font-size: clamp(3rem, min(7.5vw, 12.5svh), 6.5rem);
+    }
+  }
   /* The picture's height is about 254px plus half its width, and the hero leaves it 77svh less
      2rem; so its width is twice what's left after the fixed part, with a little to spare. */
   .gw-mock {
@@ -232,7 +242,8 @@
       padding-bottom: 1rem;
     }
     .home-title,
-    .gw-title {
+    .gw-title,
+    .work-title {
       font-size: clamp(1.75rem, 11svh, 3rem);
     }
     .hero-squeeze {

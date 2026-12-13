@@ -1,0 +1,142 @@
+import { getPortfolioProjects, urlFor, type SanityPortfolioProject } from './sanity';
+import { seedProjects } from '../data/work';
+
+/** A looping, muted clip: a landscape cut for wide screens and, when there is one, a portrait cut for phones. */
+export interface WorkVideo {
+  src: string;
+  poster: string;
+  portraitSrc?: string;
+  portraitPoster?: string;
+}
+
+/** One stop on the case study's walk through the site: what it does, and the clip that shows it. */
+export interface WorkChapter {
+  title: string;
+  body: string;
+  video: WorkVideo;
+}
+
+/** A label and its sentence, for the facts under the brief and the notes on the design theme. */
+export interface WorkNote {
+  label: string;
+  text: string;
+}
+
+export interface WorkProject {
+  slug: string;
+  title: string;
+  /** One sentence for the portfolio card and the case study's hero. */
+  description: string;
+  /** The loader and hero, looping: the card's clip and the case study's hero. */
+  video: WorkVideo;
+  /** The live site, when it is still published. */
+  liveUrl?: string;
+  /** What the client needed, in paragraphs. */
+  brief: string[];
+  /** How and why the design theme was chosen, in paragraphs. */
+  theme: string[];
+  /** The theme's parts: colour, type, motion. */
+  themeNotes: WorkNote[];
+  /** What we built, what with, and when. */
+  facts: WorkNote[];
+  chapters: WorkChapter[];
+}
+
+/** "MT Entertainment" → "mt-entertainment": the slug an old document without one would have. */
+export function slugify(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Paragraphs from a Sanity text field: split on blank lines. */
+function paragraphs(text: string | undefined) {
+  return (text ?? '')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+function image(source: SanityPortfolioProject['poster'], width: number) {
+  return source ? urlFor(source).width(width).auto('format').quality(80).url() : undefined;
+}
+
+/** A project from Sanity, its case study filled in from the bundled copy where the document leaves it empty. */
+function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProject): WorkProject | null {
+  const poster = image(doc.poster, 1600) ?? seed?.video.poster;
+  if (!doc.video || !poster) return null;
+  const facts = [
+    doc.built && { label: 'What we built', text: doc.built },
+    doc.stack && { label: 'Built with', text: doc.stack },
+    doc.year && { label: 'Year', text: String(doc.year) },
+  ].filter(Boolean) as WorkNote[];
+  const chapters = (doc.chapters ?? [])
+    .map((c): WorkChapter | null => {
+      const chapterPoster = image(c.poster, 1600);
+      if (!c.title || !c.video || !chapterPoster) return null;
+      return {
+        title: c.title,
+        body: c.body ?? '',
+        video: {
+          src: c.video,
+          poster: chapterPoster,
+          portraitSrc: c.videoPortrait ?? undefined,
+          portraitPoster: image(c.posterPortrait, 800),
+        },
+      };
+    })
+    .filter((c): c is WorkChapter => c !== null);
+
+  return {
+    slug,
+    title: doc.title,
+    description: doc.description,
+    liveUrl: doc.websiteUrl || undefined,
+    video: {
+      src: doc.video,
+      poster,
+      portraitSrc: doc.videoPortrait ?? undefined,
+      portraitPoster: image(doc.posterPortrait, 800),
+    },
+    brief: doc.brief ? paragraphs(doc.brief) : seed?.brief ?? [],
+    theme: doc.theme ? paragraphs(doc.theme) : seed?.theme ?? [],
+    themeNotes: doc.themeNotes?.length
+      ? doc.themeNotes.filter((n) => n.label && n.text).map((n) => ({ label: n.label!, text: n.text! }))
+      : seed?.themeNotes ?? [],
+    facts: facts.length ? facts : seed?.facts ?? [],
+    chapters: chapters.length ? chapters : seed?.chapters ?? [],
+  };
+}
+
+/**
+ * The projects, in Sanity's order. A document with its video uploaded comes from Sanity; one
+ * that hasn't been moved over yet (no video) uses the bundled copy with the same slug, so the
+ * card and case study work before and after the content is moved. When Sanity can't be reached
+ * (an origin outside its CORS list, such as a preview deploy) every project comes from the
+ * bundled copy.
+ */
+async function loadWork(): Promise<WorkProject[]> {
+  let docs: SanityPortfolioProject[];
+  try {
+    docs = await getPortfolioProjects();
+  } catch {
+    return seedProjects;
+  }
+  if (!docs.length) return seedProjects;
+  const projects = docs.map((doc) => {
+    const slug = doc.slug || slugify(doc.title);
+    const seed = seedProjects.find((s) => s.slug === slug);
+    return (doc.video ? fromSanity(doc, slug, seed) : null) ?? seed ?? null;
+  });
+  return projects.filter((p): p is WorkProject => p !== null);
+}
+
+let pending: Promise<WorkProject[]> | null = null;
+
+/** The projects, fetched once per visit and shared by the portfolio and the case study pages. */
+export function getWork() {
+  pending ??= loadWork();
+  return pending;
+}
