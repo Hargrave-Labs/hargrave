@@ -290,3 +290,9 @@ export async function submitEntry(payload: ReturnType<typeof entryPayload>): Pro
   if ((res.status === 400 || res.status === 429) && message) return { kind: 'error', message };
   return { kind: 'error' };
 }
+
+/** A business name as a made-up address for the preview: "Smith & Sons Plumbing" → "smithsonsplumbing.com.au". */
+export function previewDomain(name: string) {
+  const slug = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '').slice(0, 28);
+  return `${slug || 'yourbusiness'}.com.au`;
+}

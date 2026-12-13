@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode, type Ref } from 'react';
 import { EnterHint, ReviewList, StepActions, StepHeader, StepPanel } from '../forms/Steps';
 import { questionClass, stepOf, useStepFlow } from '../forms/stepFlow';
 import { Action } from '../ui/Action';
@@ -78,6 +78,15 @@ interface EntryFormProps {
   onClosed: (takeFocus: boolean) => void;
   /** Called with the address after a successful entry, for the confirmation message. */
   onEntered: (email: string) => void;
+  /** The business name, when the page holds it (the hero asks for it first). */
+  businessName?: string;
+  onBusinessNameChange?: (name: string) => void;
+  ref?: Ref<EntryFormHandle>;
+}
+
+export interface EntryFormHandle {
+  /** Arriving from the hero: with a usable business name, open the next question; else ask for it. */
+  begin: () => void;
 }
 
 /**
@@ -86,10 +95,12 @@ interface EntryFormProps {
  * the terms and marketing boxes, the person check and the send button. It carries the ad tags
  * and the Turnstile token and posts JSON to /api/giveaway-entry on the hargrave-forms Worker.
  */
-export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
+export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameChange, ref }: EntryFormProps) {
   const flow = useStepFlow(STEPS.length);
   const step = STEPS[flow.index];
-  const [values, setValues] = useState<EntryValues>(emptyEntry);
+  const [ownValues, setValues] = useState<EntryValues>(emptyEntry);
+  // The page owns the business name when it passes one, so the hero and the form share it.
+  const values = businessName === undefined ? ownValues : { ...ownValues, business_name: businessName };
   const [errors, setErrors] = useState<EntryErrors>({});
   // After a step's first try, its fields re-check as they change so a fixed error clears at once.
   const [attempted, setAttempted] = useState(false);
@@ -136,6 +147,7 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
     const value = target instanceof HTMLInputElement && target.type === 'checkbox' ? target.checked : target.value;
     const next = { ...values, [field]: value };
     setValues(next);
+    if (field === 'business_name') onBusinessNameChange?.(String(value));
     if (attempted && field !== 'company_site') {
       setErrors((prev) => ({ ...prev, [field]: checkField(field, next) }));
     }
@@ -175,6 +187,14 @@ export function EntryForm({ onClosed, onEntered }: EntryFormProps) {
   };
 
   const genericError = `That didn't go through. Please try again, or email us at ${siteConfig.email}.`;
+
+  useImperativeHandle(ref, () => ({
+    begin: () => {
+      if (flow.index !== 0) return; // already under way: leave them where they are
+      if (checkField('business_name', values)) document.getElementById(fieldId('business_name'))?.focus({ preventScroll: true });
+      else flow.goTo(1);
+    },
+  }));
 
   /** Enter or the button on a question: check this step's answer, then move on. */
   const nextStep = () => {
