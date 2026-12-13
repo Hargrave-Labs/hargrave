@@ -103,7 +103,7 @@ export default function Portfolio() {
                   preloadInBackground
                   link={{ href, onClick: go(href) }}
                   className="absolute inset-0"
-                  controlClassName="md:right-4 md:bottom-4"
+                  controls={false}
                 />
               </ContainerScroll>
             </article>

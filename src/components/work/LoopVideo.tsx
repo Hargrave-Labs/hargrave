@@ -23,6 +23,13 @@ export interface LoopVideoProps {
    */
   once?: boolean;
   /**
+   * Show the play, pause and replay control (default). Without it (the portfolio cards) the clip
+   * starts on its own as it comes into view, plays again each time the visitor scrolls back to it,
+   * and shows its poster whenever it can't play: under reduced motion, when the browser won't start
+   * it, or when it fails to load.
+   */
+  controls?: boolean;
+  /**
    * Download the clip once the page has loaded and gone quiet, so it plays straight away when
    * the visitor reaches it. Skipped when the browser asks to save data or is on a 2G link.
    */
@@ -82,7 +89,8 @@ function afterPageLoad(run: () => void) {
  * it isn't playing; with `once` it plays through a single time and holds its last frame. A
  * spinner shows while the clip is wanted but not yet moving. Under reduced motion it stays on the
  * poster until the visitor presses play. The control pauses, resumes and replays it, and the
- * visitor's choice holds while it scrolls in and out of view.
+ * visitor's choice holds while it scrolls in and out of view. With `controls={false}` there is
+ * no control: see that prop.
  */
 export function LoopVideo({
   video,
@@ -90,6 +98,7 @@ export function LoopVideo({
   orientation = 'auto',
   eager = false,
   once = false,
+  controls = true,
   preloadInBackground = false,
   link,
   className,
@@ -106,9 +115,12 @@ export function LoopVideo({
   // Frames are actually moving: false until the first 'playing', and again while it buffers.
   const [moving, setMoving] = useState(false);
   const [ended, setEnded] = useState(false);
-  // The browser wouldn't start it on its own (iOS Low Power Mode, for one): it rests with the
-  // play control showing and no spinner.
+  // The browser wouldn't start it on its own (iOS Low Power Mode, for one): it rests on its
+  // poster, with the play control showing when there is one, and no spinner.
   const [refused, setRefused] = useState(false);
+  // The clip couldn't be loaded at all (a network error, or its host refusing it): it rests on
+  // its poster, which is a static file of the site's own.
+  const [failed, setFailed] = useState(false);
   // The background download, as a blob URL, and the browser's own preloading as the fallback.
   const [blobSrc, setBlobSrc] = useState<string | null>(null);
   const [warm, setWarm] = useState(false);
@@ -121,19 +133,31 @@ export function LoopVideo({
   const src = blobSrc ?? remoteSrc;
   const poster = portrait && video.portraitPoster ? video.portraitPoster : video.poster;
   const wantsPlay = userPaused === null ? !reduce : !userPaused;
-  const loading = wantsPlay && inView && !ended && !moving && !refused;
+  const loading = wantsPlay && inView && !ended && !moving && !refused && !failed;
+  // Without a control there's no replay button, so a clip that has ended plays again the next
+  // time the visitor scrolls back to it.
+  const replayOnReturn = once && !controls;
 
   // Play only while enough of it is on screen: a fifth for the loops, so a page of them doesn't
-  // play at once; half for a clip that plays once, so the visitor sees it from the start.
+  // play at once; half for a clip that plays once, so the visitor sees it from the start. The
+  // share is read from the ratio, since isIntersecting is true from the first pixel.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      threshold: once ? 0.5 : 0.2,
-    });
+    const share = once ? 0.5 : 0.2;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting && entry.intersectionRatio >= share - 0.01);
+        if (replayOnReturn && !entry.isIntersecting && el.ended) {
+          el.currentTime = 0;
+          setEnded(false);
+        }
+      },
+      { threshold: [0, share] }
+    );
     io.observe(el);
     return () => io.disconnect();
-  }, [once]);
+  }, [once, replayOnReturn]);
 
   useEffect(() => {
     if (!preloadInBackground || savingData()) return;
@@ -196,8 +220,8 @@ export function LoopVideo({
       ref={ref}
       src={src}
       // A clip that plays once opens on its intro, so a poster of the settled hero would flash
-      // before it: the poster is only for visitors who turn motion off.
-      poster={once && !reduce ? undefined : poster}
+      // before it: the poster is only for when it can't play (motion off, refused, or failed).
+      poster={once && !reduce && !refused && !failed ? undefined : poster}
       muted
       loop={!once}
       playsInline
@@ -213,6 +237,7 @@ export function LoopVideo({
         setEnded(true);
         setMoving(false);
       }}
+      onError={() => setFailed(true)}
       className="absolute inset-0 h-full w-full object-cover"
     />
   );
@@ -238,43 +263,45 @@ export function LoopVideo({
       >
         <span className={cn('size-8 rounded-full border-2 border-white/20 border-t-white', loading && 'motion-safe:animate-spin')} />
       </div>
-      <button
-        type="button"
-        onClick={onControl}
-        aria-label={`${action} ${label}`}
-        className={cn(
-          'absolute right-3 bottom-3 z-10 inline-flex size-11 items-center justify-center rounded-full border border-white/15 bg-night/80 text-white',
-          'transition-[background-color,scale] duration-150 ease-[var(--ease-out)] hover:bg-night active:scale-[0.94] active:transform-none',
-          focusRing,
-          controlClassName
-        )}
-      >
-        {action === 'Replay' ? (
-          <svg
-            viewBox="0 0 16 16"
-            className="size-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M2.75 8a5.25 5.25 0 1 0 1.54-3.71L2.75 5.8" />
-            <path d="M2.75 2.75V5.8H5.8" />
-          </svg>
-        ) : action === 'Pause' ? (
-          <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true" focusable="false">
-            <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
-            <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 16 16" className="size-4 translate-x-px" fill="currentColor" aria-hidden="true" focusable="false">
-            <path d="M4.5 2.9v10.2a.9.9 0 0 0 1.37.77l8.1-5.1a.9.9 0 0 0 0-1.54l-8.1-5.1A.9.9 0 0 0 4.5 2.9Z" />
-          </svg>
-        )}
-      </button>
+      {controls && (
+        <button
+          type="button"
+          onClick={onControl}
+          aria-label={`${action} ${label}`}
+          className={cn(
+            'absolute right-3 bottom-3 z-10 inline-flex size-11 items-center justify-center rounded-full border border-white/15 bg-night/80 text-white',
+            'transition-[background-color,scale] duration-150 ease-[var(--ease-out)] hover:bg-night active:scale-[0.94] active:transform-none',
+            focusRing,
+            controlClassName
+          )}
+        >
+          {action === 'Replay' ? (
+            <svg
+              viewBox="0 0 16 16"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M2.75 8a5.25 5.25 0 1 0 1.54-3.71L2.75 5.8" />
+              <path d="M2.75 2.75V5.8H5.8" />
+            </svg>
+          ) : action === 'Pause' ? (
+            <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true" focusable="false">
+              <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
+              <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 16 16" className="size-4 translate-x-px" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d="M4.5 2.9v10.2a.9.9 0 0 0 1.37.77l8.1-5.1a.9.9 0 0 0 0-1.54l-8.1-5.1A.9.9 0 0 0 4.5 2.9Z" />
+            </svg>
+          )}
+        </button>
+      )}
     </div>
   );
 }
