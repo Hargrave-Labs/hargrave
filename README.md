@@ -7,7 +7,7 @@ The marketing site at [hargravelabs.com](https://hargravelabs.com), the Christma
 - React 19, TypeScript, Vite 8, Tailwind CSS 4
 - GSAP (ScrollTrigger) and Framer Motion for motion; everything respects reduced motion
 - React Router 7
-- Deployed as a Cloudflare Worker with static assets (`wrangler.jsonc`, single-page mode)
+- Deployed as a Cloudflare Worker with static assets only (`wrangler.jsonc`, single-page mode). There is no Worker script, so the site uses none of the account's free-plan Worker requests (100,000 a day): static asset requests are free and unlimited
 - Sanity for portfolio content (`studio/`), Supabase for the client portal (`supabase/`)
 - Forms post to the `hargrave-forms` Worker (code in the `hargrave-twenty` repo), which checks Turnstile and writes into Twenty CRM
 
@@ -26,14 +26,28 @@ npm run deploy    # build and deploy to Cloudflare (production)
 
 ```
 src/
-  pages/        Home, Giveaway, GiveawayTerms, Privacy, NotFound
+  pages/        Home, Giveaway, GiveawayTerms, CaseStudy (/work/:slug), Privacy, NotFound
   sections/     The home page's sections: Hero, About, ServicesCardPeel, Portfolio, Contact
-  components/   layout (Navbar, Footer), ui (the design system), forms, contact, giveaway
+  components/   layout (Navbar, Footer), ui (the design system), forms, contact, giveaway, work (looping clips, device frames)
   config/       site.ts (name, phone, email, nav), contact.ts, giveaway.ts (dates, endpoints, keys)
-  lib/          form logic and helpers
+  data/         work.ts: the case studies as bundled copy, the fallback when Sanity has nothing
+  lib/          form logic and helpers; work.ts loads the portfolio (Sanity first, bundled copy second)
   portal/       the client portal (Supabase auth, change requests)
-public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images)
+public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images), work/<slug>/ (the case-study posters)
 ```
+
+## Portfolio and case studies
+
+Each project on the home page is a muted clip of the site's intro settling on its hero, recorded at iPad size and played once in an upright tablet frame shaped to the clip, so the site shows whole. It starts on its own once half the card is on screen, holds the hero, and plays again when the visitor scrolls away and back; the cards have no play or pause button. It links to a case study at `/work/<slug>`: the laptop-size intro full-bleed (also played once), the brief, why it looks the way it does, and a walkthrough of the site in looping laptop and phone clips.
+
+- In Sanity Studio (`studio/`), a portfolio project needs a title, slug, description, the hero video (MP4 or WebM, about 1600x1000) and its poster. The card video (iPad, 820x1180) and its poster, a portrait hero cut for phones (720x1558) and the live site's address are optional; without a card video the card plays the hero video in a laptop frame. The case-study fields (brief, built, stack, year, theme, theme notes, walkthrough chapters) are on the second tab.
+- The site reads Sanity first. A project whose video hasn't been uploaded yet, or any project when Sanity can't be reached (an error, or no answer within 4 seconds), uses its entry in `src/data/work.ts` (a project with neither is left off until it has a video). Empty case-study fields in Sanity are filled from that entry when the slug matches.
+- Every clip is a Sanity file asset, served by Sanity's CDN, the bundled entries included: they point at files already uploaded to the `production` dataset, and keep their posters in `public/work/<slug>/`. Sanity's CDN answers byte-range requests, which Safari needs before it will play a video; Cloudflare's static assets don't, so clips never go in `public/`. Don't delete those uploads from the Studio's media library while `src/data/work.ts` points at them.
+- Capacity: Sanity's free plan includes 100 GB of bandwidth a month, and its quotas are hard caps: past one, Sanity restricts what it covers until the 1st of the next month (UTC). Bandwidth covers the clips and the portfolio content alike. Every home page visit downloads both card clips in the background, about 1.2 MB, whether or not the visitor scrolls to them; a full case study adds about 13 MB (Mirari) to 18 MB (MT Entertainment). So 100 GB is roughly 80,000 home page visits a month, or about 5,000 to 7,000 that each go on to a full case study. Usage is under Sanity's project settings.
+- Clips should be short (about 6 seconds for the card, 8 for the hero, up to 20 for a walkthrough chapter), silent, H.264 MP4 with the moov atom at the front (`-movflags +faststart`). The card and hero clips are the intro and the settled hero only, no scrolling, since they play once and stop on their last frame; their poster is that last frame, which is what visitors who prefer reduced motion see (on a card, instead of the clip). While a clip is wanted but not yet playing, a spinner shows on its screen.
+- If a clip fails to load, or hasn't started 6 seconds after it came into view, a still covers it and its button and spinner go. The still is a static file in `public/work/<slug>/` served by Cloudflare, never a Sanity image, so it still shows when Sanity is over its cap: a project from Sanity takes its stills from the bundled entry with the same slug. A new project wants its posters in `public/work/<slug>/` and a bundled entry for the same reason. When Sanity is over its cap the content falls back to the bundled copy too, so the portfolio and case studies still read whole, with stills in place of every clip.
+- The card clips download in the background once the home page has loaded and gone idle, so they play straight away when the visitor reaches them (skipped when the browser asks to save data or is on 2G). That download needs the page's origin in Sanity's CORS list; elsewhere, such as a preview deploy, the clips load when they come into view instead.
+- A new case study wants a line in `public/sitemap.xml` and an entry in `ROUTE_HEADS` (below) for its link preview.
 
 ## SEO and link previews
 

@@ -2,45 +2,26 @@ import { useRef, useState, useEffect, useId } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '../hooks/useGSAP';
+import { useRouteLink } from '../hooks/useRouteLink';
 import { Container } from '../components/ui/Container';
 import { NightBand } from '../components/ui/NightBand';
+import { TextLink } from '../components/ui/TextLink';
 import { ContainerScroll } from '../components/ui/container-scroll-animation';
 import { Lead, SectionHeading, Subheading } from '../components/ui/Typography';
-import { getPortfolioProjects, type PortfolioProject } from '../lib/sanity';
-import { cn, focusRing } from '../lib/utils';
+import { LoopVideo } from '../components/work/LoopVideo';
+import { getWork, type WorkProject } from '../lib/work';
 
 gsap.registerPlugin(ScrollTrigger);
-
-/**
- * A project's live site in the device frame. It fades in over the frame's zinc screen once
- * it has loaded, so the frame never shows a blank white box while the site boots.
- */
-function ProjectPreview({ project }: { project: PortfolioProject }) {
-  const [loaded, setLoaded] = useState(false);
-  return (
-    <iframe
-      src={project.websiteUrl}
-      title={project.title}
-      onLoad={() => setLoaded(true)}
-      className={cn(
-        'h-full w-full pointer-events-none bg-white transition-opacity duration-500 ease-[var(--ease-out)]',
-        loaded ? 'opacity-100' : 'opacity-0'
-      )}
-      loading="lazy"
-      tabIndex={-1}
-      sandbox="allow-scripts allow-same-origin"
-    />
-  );
-}
 
 export default function Portfolio() {
   const headerRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
-  const [projects, setProjects] = useState<PortfolioProject[]>([]);
+  const [projects, setProjects] = useState<WorkProject[]>([]);
   const [loading, setLoading] = useState(true);
+  const go = useRouteLink();
 
   useEffect(() => {
-    getPortfolioProjects()
+    getWork()
       .then(setProjects)
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -91,28 +72,43 @@ export default function Portfolio() {
             <Lead tone="night">New work coming soon.</Lead>
           </Container>
         )}
-        {projects.map((project) => (
-          <a
-            key={project._id}
-            href={project.websiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn('block rounded-[2.5rem] active:transform-none', focusRing, 'focus-visible:-outline-offset-8')}
-          >
-            <ContainerScroll
-              titleComponent={
-                <>
-                  <Subheading tone="night">{project.title}</Subheading>
-                  <Lead tone="night" className="mt-3">
-                    {project.description}
-                  </Lead>
-                </>
-              }
-            >
-              <ProjectPreview project={project} />
-            </ContainerScroll>
-          </a>
-        ))}
+        {/* Each project: its site's intro settling on the hero, played once in the device frame
+            (an iPad when the project has a card clip at that size), with the way into its case
+            study under the title. The clips download in the background once the page has
+            loaded, so they're ready by the time the visitor gets here. */}
+        {projects.map((project) => {
+          const href = `/work/${project.slug}`;
+          const card = project.cardVideo;
+          return (
+            <article key={project.slug}>
+              <ContainerScroll
+                device={card ? 'tablet' : 'laptop'}
+                titleComponent={
+                  <>
+                    <Subheading tone="night">{project.title}</Subheading>
+                    <Lead tone="night" className="mt-3">
+                      {project.description}
+                    </Lead>
+                    <TextLink href={href} tone="night" arrow onClick={go(href)} className="mt-3">
+                      See the case study
+                    </TextLink>
+                  </>
+                }
+              >
+                <LoopVideo
+                  video={card ?? project.video}
+                  orientation={card ? 'landscape' : 'auto'}
+                  label={`the ${project.title} site`}
+                  once
+                  preloadInBackground
+                  link={{ href, onClick: go(href) }}
+                  className="absolute inset-0"
+                  controls={false}
+                />
+              </ContainerScroll>
+            </article>
+          );
+        })}
       </NightBand>
     </section>
   );
