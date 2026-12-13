@@ -42,6 +42,26 @@ const ROUTE_HEADS: RouteHead[] = [
     image: GIVEAWAY_IMAGE,
     imageAlt: GIVEAWAY_IMAGE_ALT,
   },
+  // The case studies in the bundled copy (src/data/work.ts): keep the wording in step with it.
+  // A project added only in Sanity still opens; its link preview falls back to the home page's.
+  {
+    file: 'work/mirari-auto-detailing.html',
+    path: '/work/mirari-auto-detailing',
+    title: 'Mirari Auto Detailing case study | Hargrave Labs',
+    description:
+      'A night-dark site for a premium mobile detailer, with three clear packages and booking in under a minute.',
+    image: '/og/work-mirari-auto-detailing.jpg',
+    imageAlt: 'The Mirari Auto Detailing website.',
+  },
+  {
+    file: 'work/mt-entertainment.html',
+    path: '/work/mt-entertainment',
+    title: 'MT Entertainment case study | Hargrave Labs',
+    description:
+      'A cinematic portfolio for a photo and film studio: the studio lights come on, then the work takes over.',
+    image: '/og/work-mt-entertainment.jpg',
+    imageAlt: 'The MT Entertainment website.',
+  },
 ];
 
 /** The home page's head tags in index.html, markers included. */

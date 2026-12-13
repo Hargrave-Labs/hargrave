@@ -4,7 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { Countdown } from '../components/giveaway/Countdown';
-import { EntryForm } from '../components/giveaway/EntryForm';
+import { EntryForm, type EntryFormHandle } from '../components/giveaway/EntryForm';
+import { HeroNameField } from '../components/giveaway/HeroNameField';
+import { PrizeBuild } from '../components/giveaway/PrizeBuild';
 import { LiquidType } from '../components/giveaway/LiquidType';
 import { SiteBuildMockup } from '../components/giveaway/SiteBuildMockup';
 import { Action } from '../components/ui/Action';
@@ -16,23 +18,16 @@ import { IconTile } from '../components/ui/IconTile';
 import { NightBand } from '../components/ui/NightBand';
 import { TextLink } from '../components/ui/TextLink';
 import { Body, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
-import { mutedTones, panelTones, ruleTones } from '../components/ui/system';
+import { mutedTones, ruleTones } from '../components/ui/system';
 import { GIVEAWAY_CLOSES_AT, GIVEAWAY_WINNER_DATE, giveawayClosed } from '../config/giveaway';
 import { useGSAP } from '../hooks/useGSAP';
 import { captureTracking } from '../lib/giveaway';
-import { cn, isPlainClick, prefersReducedMotion, scrollToSection } from '../lib/utils';
+import { cn, isPlainClick, scrollToSection } from '../lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const ICONS = {
   check: 'M5 13l4 4L19 7',
-};
-
-/** The prize, as the three things the winner gets. The words are the terms' own. */
-const PRIZE = {
-  site: 'A custom website of up to 5 pages, designed and built by Hargrave Labs, with the $500 setup fee covered.',
-  months: 'The first 3 months of the $99/month plan free, with hosting and everything else in the plan included.',
-  phone: 'Built for phones first, fast to load, and set up so customers can call, quote or book.',
 };
 
 const STEPS = [
@@ -126,32 +121,12 @@ function onSectionClick(hash: string) {
   };
 }
 
-/** The magnetic pull of the hero's pill, as on the home page: up to 6px toward a fine pointer. */
-function useMagnetic(ref: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
-    const move = (e: globalThis.MouseEvent) => {
-      const r = el.getBoundingClientRect();
-      xTo(gsap.utils.clamp(-6, 6, (e.clientX - (r.left + r.width / 2)) * 0.4));
-      yTo(gsap.utils.clamp(-6, 6, (e.clientY - (r.top + r.height / 2)) * 0.4));
-    };
-    const leave = () => gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
-    el.addEventListener('mousemove', move);
-    el.addEventListener('mouseleave', leave);
-    return () => {
-      el.removeEventListener('mousemove', move);
-      el.removeEventListener('mouseleave', leave);
-    };
-  }, [ref]);
-}
-
 export default function Giveaway() {
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
-  const cta = useRef<HTMLAnchorElement>(null);
+  const form = useRef<EntryFormHandle>(null);
+  // The business name, asked in the hero: the prize picture and the entry form both use it.
+  const [businessName, setBusinessName] = useState('');
   const formRegion = useRef<HTMLDivElement>(null);
   const { closed, focusNotice, markClosed } = useClosed(formRegion);
   const [enteredEmail, setEnteredEmail] = useState<string | null>(null);
@@ -162,7 +137,6 @@ export default function Giveaway() {
   const questionsId = useId();
 
   usePageHead(closed);
-  useMagnetic(cta);
 
   // The ad tags in the link they arrived on, kept for the visit.
   useEffect(() => {
@@ -200,40 +174,6 @@ export default function Giveaway() {
           scrollTrigger: { trigger: group, start: 'top bottom', once: true },
         });
       });
-
-      const pages = root.current?.querySelector('.pv-pages');
-      if (pages) {
-        gsap.from(pages.querySelectorAll('.pv-page'), {
-          x: 0,
-          rotation: 0,
-          duration: 1,
-          stagger: 0.06,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: pages, start: 'top 90%', once: true },
-        });
-      }
-
-      const months = root.current?.querySelector('.pv-months');
-      if (months) {
-        gsap.fromTo(
-          months.querySelectorAll('.pv-fill'),
-          { scaleX: 0 },
-          { scaleX: 1, duration: 0.6, stagger: 0.28, ease: 'power2.inOut', scrollTrigger: { trigger: months, start: 'top 90%', once: true } }
-        );
-      }
-
-      const actions = root.current?.querySelector('.pv-actions');
-      if (actions) {
-        gsap.from(actions.querySelectorAll('.pv-action'), {
-          y: 12,
-          scale: 0.9,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.12,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: actions, start: 'top 90%', once: true },
-        });
-      }
 
       const steps = root.current?.querySelector('.gw-steps');
       if (steps) {
@@ -304,7 +244,7 @@ export default function Giveaway() {
 
                 <Lead tone="night" className="gw-sub hero-squeeze mt-[clamp(1rem,3svh,1.75rem)] md:text-xl">
                   This Christmas we're giving one Australian business a new website, with the setup and first 3
-                  months on us. Tell us about yours.
+                  months on us.
                 </Lead>
 
                 {!closed && (
@@ -323,21 +263,21 @@ export default function Giveaway() {
                 )}
 
                 {open && (
-                  <div className="gw-cta mt-[clamp(1.25rem,4.5svh,2.5rem)] flex flex-wrap items-center gap-x-8 gap-y-4">
-                    <Action ref={cta} href="#enter" tone="night" onClick={onSectionClick('#enter')}>
-                      Enter the giveaway
-                    </Action>
-                    <TextLink href="#prize" tone="night" arrow onClick={onSectionClick('#prize')} className="max-sm:hidden">
-                      See the prize
-                    </TextLink>
-                  </div>
+                  <HeroNameField
+                    value={businessName}
+                    onChange={setBusinessName}
+                    onStart={() => {
+                      scrollToSection('#enter');
+                      form.current?.begin();
+                    }}
+                  />
                 )}
               </div>
 
               {/* The picture of the prize, where it fits beside the text. */}
               <div className="hidden lg:col-span-6 lg:block">
                 <div className="gw-mock mx-auto w-full">
-                  <SiteBuildMockup />
+                  <SiteBuildMockup name={businessName} />
                 </div>
               </div>
             </div>
@@ -347,56 +287,7 @@ export default function Giveaway() {
         {/* Paper: the prize in full. */}
         <section id="prize" aria-labelledby={prizeId} className="mx-4 scroll-mt-28 py-20 lg:py-28">
           <Container>
-            <div className="grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-12">
-              <div data-reveal-group className="self-start lg:sticky lg:top-32 lg:col-span-4">
-                <SectionHeading id={prizeId} data-reveal>
-                  What the winner gets
-                </SectionHeading>
-                <Lead data-reveal className="mt-5">
-                  Everything a business needs to be found, trusted and booked online.
-                </Lead>
-              </div>
-
-              <div className="lg:col-span-8">
-                <div data-reveal-group className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <article data-reveal className={cn(panelTones.paper, 'grid gap-8 p-6 sm:col-span-2 sm:grid-cols-2 sm:items-center lg:p-8')}>
-                    <div>
-                      <p className="flex items-baseline gap-3">
-                        <span className="text-[5rem] leading-none font-semibold tracking-[-0.06em] text-ink tabular-nums sm:text-[6rem]">5</span>
-                        <span className="text-base font-medium text-zinc-600">pages, custom built</span>
-                      </p>
-                      <Body className="mt-5 max-w-[46ch] text-zinc-700">{PRIZE.site}</Body>
-                    </div>
-                    <PagesPicture />
-                  </article>
-
-                  <article data-reveal className={cn(panelTones.paper, 'flex flex-col p-6 lg:p-8')}>
-                    <p className="flex items-baseline gap-3">
-                      <span className="text-[5rem] leading-none font-semibold tracking-[-0.06em] text-ink tabular-nums sm:text-[6rem]">3</span>
-                      <span className="text-base font-medium text-zinc-600">months free</span>
-                    </p>
-                    <MonthsPicture />
-                    <Body className="mt-6 text-zinc-700">{PRIZE.months}</Body>
-                  </article>
-
-                  <article data-reveal className={cn(panelTones.paper, 'flex flex-col p-6 lg:p-8')}>
-                    <PhonePicture />
-                    <Subheading size="sm" className="mt-6">
-                      Built for phones first
-                    </Subheading>
-                    <Body className="mt-2 text-zinc-700">{PRIZE.phone}</Body>
-                  </article>
-                </div>
-
-                <p
-                  className={cn('mt-8 max-w-[62ch] border-t pt-6 text-sm leading-relaxed font-light text-zinc-600', ruleTones.paper)}
-                >
-                  <span className="font-medium text-ink">Not included: </span>
-                  Your domain name isn't part of the prize. After 3 months you can stay on the $99/month plan or
-                  cancel, with no lock-in.
-                </p>
-              </div>
-            </div>
+            <PrizeBuild name={businessName} headingId={prizeId} />
           </Container>
         </section>
 
@@ -472,10 +363,13 @@ export default function Giveaway() {
           <Container>
             <div data-reveal-group className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-24">
               {entered ? (
-                <Outcome id={formId} icon={ICONS.check} heading="You're in." takeFocus>
-                  Your entry is in under <span className="font-medium text-bone">{enteredEmail}</span>.
-                  We'll announce the winner on {GIVEAWAY_WINNER_DATE}.
-                </Outcome>
+                <>
+                  <Outcome id={formId} icon={ICONS.check} heading={businessName.trim() ? `${businessName.trim()} is in.` : "You're in."} takeFocus>
+                    Your entry is in under <span className="font-medium text-bone">{enteredEmail}</span>.
+                    We'll announce the winner on {GIVEAWAY_WINNER_DATE}.
+                  </Outcome>
+                  <ShareGiveaway />
+                </>
               ) : closed ? (
                 <div data-reveal>
                   <Outcome id={formId} heading="Entries are closed." takeFocus={focusNotice}>
@@ -501,7 +395,7 @@ export default function Giveaway() {
                     </ul>
                   </div>
                   <div ref={formRegion} data-reveal>
-                    <EntryForm onClosed={markClosed} onEntered={setEnteredEmail} />
+                    <EntryForm ref={form} onClosed={markClosed} onEntered={setEnteredEmail} businessName={businessName} onBusinessNameChange={setBusinessName} />
                   </div>
                 </>
               )}
@@ -545,87 +439,42 @@ export default function Giveaway() {
   );
 }
 
-/** Five pages fanned like cards: the site's five pages, a single stack that fans out as it comes into view. */
-function PagesPicture() {
-  return (
-    <div aria-hidden="true" className="pv-pages relative mx-auto h-44 w-full max-w-[17rem] sm:h-48">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <div
-          key={i}
-          className="absolute top-1/2 left-1/2 h-36 w-28 -translate-x-1/2 -translate-y-1/2 sm:h-40 sm:w-[7.5rem]"
-          style={{ zIndex: 5 - Math.abs(i - 2) }}
-        >
-          <div
-            className="pv-page size-full rounded-xl border border-zinc-200 bg-white p-2.5"
-            style={{ transform: `translateX(${(i - 2) * 30}px) rotate(${(i - 2) * 5}deg)` }}
-          >
-            <span className="flex gap-1">
-              {[0, 1, 2].map((d) => (
-                <span key={d} className="size-1.5 rounded-full bg-zinc-300" />
-              ))}
-            </span>
-            <span className="mt-3 block h-2 w-[80%] rounded-full bg-zinc-800" />
-            <span className="mt-1.5 block h-2 w-[55%] rounded-full bg-zinc-800" />
-            <span className="mt-3 block aspect-[4/3] rounded-md bg-zinc-100" />
-            <span className="mt-2 block h-1.5 w-[70%] rounded-full bg-zinc-200" />
-            {i === 2 && <span className="mt-2 block h-4 w-12 rounded-full bg-emerald-500" />}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+// Tagged so entries that came from a share show up as such in the CRM.
+const SHARE_URL = 'https://hargravelabs.com/giveaway?utm_source=entrant&utm_medium=share';
 
-/** Three months that fill in emerald, then the plan that follows. */
-function MonthsPicture() {
+/** After entering: pass the giveaway on, through the phone's share sheet or a copied link. */
+function ShareGiveaway() {
+  const [note, setNote] = useState('');
+  const share = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: PAGE_TITLE, text: 'Hargrave Labs is giving an Australian business a new website for Christmas.', url: SHARE_URL });
+      } catch {
+        // They closed the share sheet.
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(SHARE_URL);
+      setNote('Link copied. Paste it anywhere.');
+    } catch {
+      setNote(`Copy this link: ${SHARE_URL}`);
+    }
+  };
   return (
-    <div aria-hidden="true" className="pv-months mt-7">
-      <div className="flex gap-1.5">
-        {[1, 2, 3].map((m) => (
-          <span key={m} className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-zinc-100">
-            <span className="pv-fill absolute inset-0 origin-left rounded-full bg-emerald-500" />
-          </span>
-        ))}
-        <span className="h-2.5 flex-1 rounded-full border border-dashed border-zinc-300" />
+    <div className="flex flex-col items-start justify-center animate-[fadeIn_500ms_var(--ease-out)_both]">
+      <Subheading tone="night">Know a business that needs one?</Subheading>
+      <Body tone="night" className="mt-3 max-w-[44ch]">
+        Send them the link. It won't change your chances, but it might make their Christmas.
+      </Body>
+      <div className="mt-6">
+        <Action tone="night" onClick={share}>
+          Share the giveaway
+        </Action>
       </div>
-      <div className="mt-2.5 flex gap-1.5 text-xs text-zinc-500">
-        {['Month 1', 'Month 2', 'Month 3'].map((label) => (
-          <span key={label} className="flex-1">
-            {label}
-          </span>
-        ))}
-        <span className="flex-1">$99/month</span>
-      </div>
-    </div>
-  );
-}
-
-/** A phone with the three things a customer does: call, quote, book. */
-function PhonePicture() {
-  return (
-    <div aria-hidden="true" className="pv-actions flex items-end gap-4">
-      <div className="w-24 shrink-0 rounded-[1.25rem] border border-zinc-200 bg-white p-1.5">
-        <div className="space-y-1.5 rounded-[0.9rem] bg-zinc-50 p-2">
-          <span className="mx-auto block h-0.5 w-6 rounded-full bg-zinc-300" />
-          <span className="block h-1.5 w-[80%] rounded-full bg-zinc-800" />
-          <span className="block h-1.5 w-[55%] rounded-full bg-zinc-800" />
-          <span className="block aspect-[5/4] rounded-md bg-zinc-200" />
-          <span className="block h-3 rounded-full bg-emerald-500" />
-        </div>
-      </div>
-      <div className="flex flex-col gap-2 pb-1">
-        {['Call', 'Quote', 'Book'].map((label, i) => (
-          <span
-            key={label}
-            className={cn(
-              'pv-action inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm font-medium',
-              i === 2 ? 'bg-ink text-white' : 'border border-zinc-200 text-ink'
-            )}
-          >
-            {label}
-          </span>
-        ))}
-      </div>
+      <p role="status" className={cn('mt-3 min-h-5 text-sm font-light [overflow-wrap:anywhere]', mutedTones.night)}>
+        {note}
+      </p>
     </div>
   );
 }
