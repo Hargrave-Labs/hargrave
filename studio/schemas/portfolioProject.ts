@@ -98,6 +98,26 @@ export default defineType({
         ),
     }),
     defineField({
+      name: 'cardVideoLandscape',
+      title: 'Card video (iPad, sideways)',
+      description:
+        'Optional. The same intro on the iPad held sideways (1180 by 820 MP4, no sound, about 6 seconds, no scrolling). Desktop screens show the iPad on its side playing this one; phones and tablets play the upright card video. Needs the upright card video too.',
+      type: 'file',
+      group: 'card',
+      options: { accept: VIDEO_ACCEPT },
+    }),
+    defineField({
+      name: 'cardPosterLandscape',
+      title: 'Card poster image (sideways)',
+      description: 'The sideways card video’s last frame: the settled hero.',
+      type: 'image',
+      group: 'card',
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          context.document?.cardVideoLandscape && !value ? 'Add the sideways card video’s last frame, or desktop screens will show the upright iPad.' : true
+        ),
+    }),
+    defineField({
       // Stored as websiteUrl, the field's name from before the video card, so existing links carry over.
       name: 'websiteUrl',
       title: 'Live site',
