@@ -5,13 +5,8 @@
   "observability": {
     "enabled": true
   },
-  // Only /work/* reaches the Worker first: it answers byte-range requests for the case-study
-  // clips, which static assets can't (worker/index.ts). Everything else is served as assets.
-  "main": "./worker/index.ts",
   "assets": {
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/work/*"]
+    "not_found_handling": "single-page-application"
   },
   "compatibility_flags": [
     "nodejs_compat"

@@ -2,15 +2,25 @@ import type { WorkProject, WorkVideo } from '../lib/work';
 
 // The case studies as bundled copy. The portfolio reads Sanity first; a project whose video
 // hasn't been uploaded there yet uses its entry here (src/lib/work.ts), and so does every
-// project when Sanity can't be reached. The clips and posters live in public/work/<slug>/.
+// project when Sanity can't be reached.
+//
+// The clips are Sanity file assets all the same: Sanity's CDN serves them, byte ranges
+// included, which Safari needs before it will play a video. The posters are static files in
+// public/work/<slug>/, which Cloudflare serves free and without a cap.
 
-/** A clip recorded at both sizes: <name>-desktop.mp4 / .jpg and, with `phone`, <name>-phone.mp4 / .jpg. */
-function clip(slug: string, name: string, phone = true): WorkVideo {
-  const base = `/work/${slug}/${name}`;
+/** A Sanity file asset's address, from the hash in its id (file-<hash>-mp4). */
+const sanityFile = (hash: string) => `https://cdn.sanity.io/files/ub47w8yp/production/${hash}.mp4`;
+
+/**
+ * A clip and its poster: the laptop cut, plus the phone cut when there is one. Posters are
+ * public/work/<slug>/<name>-desktop.jpg and <name>-phone.jpg.
+ */
+function clip(slug: string, name: string, desktop: string, phone?: string): WorkVideo {
+  const poster = `/work/${slug}/${name}`;
   return {
-    src: `${base}-desktop.mp4`,
-    poster: `${base}-desktop.jpg`,
-    ...(phone ? { portraitSrc: `${base}-phone.mp4`, portraitPoster: `${base}-phone.jpg` } : {}),
+    src: sanityFile(desktop),
+    poster: `${poster}-desktop.jpg`,
+    ...(phone ? { portraitSrc: sanityFile(phone), portraitPoster: `${poster}-phone.jpg` } : {}),
   };
 }
 
@@ -23,7 +33,7 @@ export const seedProjects: WorkProject[] = [
     title: 'Mirari Auto Detailing',
     description:
       'A night-dark site for a premium mobile detailer, with three clear packages and booking in under a minute.',
-    video: clip(MIRARI, 'card'),
+    video: clip(MIRARI, 'card', 'fc6a3cd6682141826314f93ef8725ac5253df960', 'e089fe4c9449036e45fd96ecd3e27a58c1346384'),
     brief: [
       'Mirari details cars at the customer’s home: the interior, the exterior or both. They wanted a site that felt as premium as the finish they leave, and that turned a visit into a booking without a phone call.',
       'It had to explain three packages plainly, show real cars they had worked on rather than stock photos, and let the owner change packages, photos, reviews and booking links without us.',
@@ -52,17 +62,17 @@ export const seedProjects: WorkProject[] = [
       {
         title: 'Three packages, explained plainly',
         body: 'Essentia for the interior, Claritas for the exterior and Ultima for both. Each card opens to list exactly what’s included, the full package is marked as the one most people choose, and every Book button goes straight to that package’s booking page.',
-        video: clip(MIRARI, 'services'),
+        video: clip(MIRARI, 'services', 'ccdb4579a1cb41c6deb3dadc54758f24ab10f4a3', '0be8b889f8d8ef3140d452d19a5461bd9f925394'),
       },
       {
         title: 'Real cars, not stock photos',
         body: 'Recent Work is a grid of Mirari’s own jobs, managed in Sanity. Hovering a car shows the package it had; clicking opens that job’s full gallery, which you can step through with the arrow keys.',
-        video: clip(MIRARI, 'portfolio'),
+        video: clip(MIRARI, 'portfolio', 'f94ba4d61208aff379909b04e6c6037137cd5e29', '41f374d3ffafe03a402f0099a619eb32a6ddcff2'),
       },
       {
         title: 'Booked in under a minute',
         body: 'Booking runs on Square Appointments: choose a package, pick a time and it’s confirmed on the spot. Anything that doesn’t fit a package goes through an enquiry form that opens in place, so nobody has to leave the page to ask.',
-        video: clip(MIRARI, 'booking'),
+        video: clip(MIRARI, 'booking', 'f58333413923d421923b6aef9c646f7a1bcbf016', 'e9753ac486013e677359c978087e8f167d079c7b'),
       },
     ],
   },
@@ -71,7 +81,7 @@ export const seedProjects: WorkProject[] = [
     title: 'MT Entertainment',
     description:
       'A cinematic portfolio for a photo and film studio: the studio lights come on, then the work takes over.',
-    video: clip(MT, 'card'),
+    video: clip(MT, 'card', 'f213afbc50473af7e702723ffe2ffef415236189', '698173a9f9abc114728b80ab251478b2cb0e0cc6'),
     liveUrl: 'https://mt-entertainment.com/',
     brief: [
       'MT Entertainment shoots photography, videography, cinematography and event media. They asked for a minimal, professional portfolio site: the work first, the studio second.',
@@ -98,22 +108,22 @@ export const seedProjects: WorkProject[] = [
       {
         title: 'The reel',
         body: 'On a laptop the reel pins in place and the shoots slide past as you scroll, each film playing as it reaches the middle. On a phone it becomes a run of tall cards, one after another.',
-        video: clip(MT, 'reel'),
+        video: clip(MT, 'reel', 'c1032ccff2dbe2cb09e2046ef8866c633ae8a5cb', '03eaf8188b8bd8265ab7e9816ad8cfdd457ca1e9'),
       },
       {
         title: 'Services, then the studio',
         body: 'Each service tile plays its own footage behind the title. Below them the studio’s story comes into focus word by word, and the page lifts away to reveal one line underneath: Let’s Create.',
-        video: clip(MT, 'studio'),
+        video: clip(MT, 'studio', '5a74ee8fa39c95e84c3e249a54fdc37ef6043264', '0fada7ab11b98f3b2ba512d4d958293d17639c49'),
       },
       {
         title: 'Films that open up',
         body: 'Each film starts as a small card over its title art and grows to fill the screen as you scroll, playing only while it’s in view.',
-        video: clip(MT, 'cinematography', false),
+        video: clip(MT, 'cinematography', '550208826847ea9a5c32f4d54a9af4883721d514'),
       },
       {
         title: 'Photography with a proper lightbox',
         body: 'Stills sit in a masonry grid on a laptop and a Photos-style grid on a phone. Opening one loads it at full resolution, and the arrows, the keys or a swipe move through the set.',
-        video: clip(MT, 'photography'),
+        video: clip(MT, 'photography', 'f5508782a408d56d1e5abc4636c52f6e6c48f08c', '8df2a0c1bbab7ab0c360118762d7a61b672051f2'),
       },
     ],
   },

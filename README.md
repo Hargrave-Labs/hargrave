@@ -7,7 +7,7 @@ The marketing site at [hargravelabs.com](https://hargravelabs.com), the Christma
 - React 19, TypeScript, Vite 8, Tailwind CSS 4
 - GSAP (ScrollTrigger) and Framer Motion for motion; everything respects reduced motion
 - React Router 7
-- Deployed as a Cloudflare Worker with static assets (`wrangler.jsonc`, single-page mode). A small Worker script (`worker/index.ts`) runs first for `/work/*` only, to answer byte-range requests for the case-study clips: static assets can't, and Safari won't play video without them
+- Deployed as a Cloudflare Worker with static assets only (`wrangler.jsonc`, single-page mode). There is no Worker script, so the site uses none of the account's free-plan Worker requests (100,000 a day): static asset requests are free and unlimited
 - Sanity for portfolio content (`studio/`), Supabase for the client portal (`supabase/`)
 - Forms post to the `hargrave-forms` Worker (code in the `hargrave-twenty` repo), which checks Turnstile and writes into Twenty CRM
 
@@ -33,8 +33,7 @@ src/
   data/         work.ts: the case studies as bundled copy, the fallback when Sanity has nothing
   lib/          form logic and helpers; work.ts loads the portfolio (Sanity first, bundled copy second)
   portal/       the client portal (Supabase auth, change requests)
-worker/         index.ts: byte ranges for the case-study clips (the only server code)
-public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images), work/<slug>/ (the bundled case-study clips)
+public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images), work/<slug>/ (the case-study posters)
 ```
 
 ## Portfolio and case studies
@@ -42,7 +41,9 @@ public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images), wor
 Each project on the home page is a muted, looping clip of the site loading into its hero, and links to a case study at `/work/<slug>`: the hero clip full-bleed, the brief, why it looks the way it does, and a walkthrough of the site in laptop and phone clips.
 
 - In Sanity Studio (`studio/`), a portfolio project needs a title, slug, description, the card's video (MP4 or WebM, about 1600x1000) and its poster. A portrait cut for phones (720x1558) and the live site's address are optional. The case-study fields (brief, built, stack, year, theme, theme notes, walkthrough chapters) are on the second tab.
-- The site reads Sanity first. A project whose video hasn't been uploaded yet, or any project when Sanity can't be reached, uses its entry in `src/data/work.ts` with the clips in `public/work/<slug>/` (a project with neither is left off until it has a video). Empty case-study fields in Sanity are filled from that entry when the slug matches.
+- The site reads Sanity first. A project whose video hasn't been uploaded yet, or any project when Sanity can't be reached, uses its entry in `src/data/work.ts` (a project with neither is left off until it has a video). Empty case-study fields in Sanity are filled from that entry when the slug matches.
+- Every clip is a Sanity file asset, served by Sanity's CDN, the bundled entries included: they point at files already uploaded to the `production` dataset, and keep their posters in `public/work/<slug>/`. Sanity's CDN answers byte-range requests, which Safari needs before it will play a video; Cloudflare's static assets don't, so clips never go in `public/`. Don't delete those uploads from the Studio's media library while `src/data/work.ts` points at them.
+- Capacity: Sanity's free plan includes 100 GB of bandwidth a month, and its quotas are hard caps: past one, Sanity restricts what it covers until the 1st of the next month (UTC). Bandwidth covers the clips and the portfolio content alike. A full case study downloads about 13 MB (Mirari) to 17 MB (MT Entertainment) of video, and the home page's two card clips about 1 MB, so 100 GB is roughly 6,000 full case-study visits a month, or far more visits that stop at the home page. Usage is under Sanity's project settings.
 - Clips should be short (about 9 seconds for the card, up to 20 for a walkthrough chapter), silent, H.264 MP4 with the moov atom at the front (`-movflags +faststart`), with a poster taken from the settled hero frame. The poster is what visitors who prefer reduced motion see until they press play.
 - A new case study wants a line in `public/sitemap.xml` and an entry in `ROUTE_HEADS` (below) for its link preview.
 
