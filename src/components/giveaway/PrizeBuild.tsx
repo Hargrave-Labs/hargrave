@@ -25,23 +25,42 @@ const STAGES = [
 const PAGES = ['Home', 'Services', 'About', 'Gallery', 'Contact'];
 
 const bar = 'block rounded-full';
+const DESKTOP = '(min-width: 1024px)';
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+const isDesktop = () => window.matchMedia(DESKTOP).matches;
+const isReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
 // One easing for every change of state in the picture: it settles, it doesn't bounce.
 const move = 'transition-[transform,opacity,clip-path] duration-[900ms] ease-[var(--ease-smooth)]';
 
 /**
- * "What the winner gets", told as the site being built: the picture stays on screen (beside the
- * copy on desktop, pinned above it on phones) and changes as each part of the prize scrolls past.
- * First the website, then its phone version, then the three free months. It carries the name the
+ * "What the winner gets", told as the site being built: first the website, then its phone version,
+ * then the three free months. On desktop the picture holds beside the copy and changes as each part
+ * of the prize scrolls past. On phones and tablets it scrolls with the page like any picture (pinned,
+ * it covered the copy) and builds itself once when it comes into view. It carries the name the
  * visitor typed in the hero, or "Your Business" until they do. The changes are CSS transitions
  * (transform, opacity and clip-path only), so under reduced motion the states simply swap.
  */
 export function PrizeBuild({ name, headingId }: { name: string; headingId: string }) {
   const root = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState(0);
+  const picture = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(isDesktop);
+  // Under reduced motion, phones see the finished picture from the start.
+  const [stage, setStage] = useState(() => (!isDesktop() && isReducedMotion() ? 2 : 0));
   const shown = name.trim() || 'Your Business';
 
-  // The part of the prize crossing a line just below the middle of the screen is the one shown.
   useEffect(() => {
+    const query = window.matchMedia(DESKTOP);
+    const update = () => {
+      setWide(query.matches);
+      if (!query.matches && isReducedMotion()) setStage(2);
+    };
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  // Desktop: the part of the prize crossing a line just below the middle of the screen is the one shown.
+  useEffect(() => {
+    if (!wide) return;
     const parts = root.current?.querySelectorAll<HTMLElement>('[data-stage]');
     if (!parts?.length) return;
     const observer = new IntersectionObserver(
@@ -54,7 +73,31 @@ export function PrizeBuild({ name, headingId }: { name: string; headingId: strin
     );
     parts.forEach((part) => observer.observe(part));
     return () => observer.disconnect();
-  }, []);
+  }, [wide]);
+
+  // Phones and tablets: once most of the picture is on screen, it builds itself in turn, the phone
+  // version and then the three months, about 4 s in all, once per visit.
+  useEffect(() => {
+    const el = picture.current;
+    if (wide || !el || isReducedMotion()) return;
+    const timers: number[] = [];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        timers.push(
+          window.setTimeout(() => setStage(1), 600),
+          window.setTimeout(() => setStage(2), 2200)
+        );
+      },
+      { threshold: 0.6 }
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [wide]);
 
   return (
     <div ref={root} className="grid grid-cols-1 gap-x-8 lg:grid-cols-12">
@@ -63,18 +106,21 @@ export function PrizeBuild({ name, headingId }: { name: string; headingId: strin
         <Lead className="mt-5">Everything a business needs to be found, trusted and booked online.</Lead>
       </div>
 
-      {/* The picture: pinned under the nav on phones (on paper, so the copy passes beneath it),
-          and held in the middle of the screen beside the copy on desktop. */}
+      {/* The picture: in the flow under the intro on phones and tablets, and held in the middle of
+          the screen beside the copy on desktop. */}
       <div
+        ref={picture}
         aria-hidden="true"
-        className="sticky top-[5.5rem] z-10 -mx-4 mt-10 self-start bg-surface px-4 pt-2 pb-6 before:absolute before:inset-x-0 before:bottom-full before:h-[5.5rem] before:bg-surface lg:before:hidden lg:top-[max(7rem,calc(50svh-17rem))] lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:mt-0 lg:bg-transparent lg:p-0"
+        className="pointer-events-none mt-10 lg:sticky lg:top-[max(7rem,calc(50svh-17rem))] lg:z-10 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start"
       >
-        <div className="relative mx-auto aspect-[10/8] w-full max-w-[38rem]">
+        {/* Below desktop the website sets the picture's height: its type and spacing don't shrink
+            with the width, so a fixed shape would let it spill onto the copy below. */}
+        <div className="relative mx-auto w-full max-w-[38rem] lg:aspect-[10/8]">
           {/* The website. It steps back once the phone version arrives. */}
           <div
             className={cn(
               move,
-              'absolute top-0 left-0 w-[90%] origin-top-left overflow-hidden rounded-3xl bg-night',
+              'relative w-[90%] origin-top-left overflow-hidden rounded-3xl bg-night lg:absolute lg:top-0 lg:left-0',
               stage > 0 && '-translate-x-[2%] scale-[0.88] opacity-80'
             )}
           >
@@ -198,14 +244,14 @@ export function PrizeBuild({ name, headingId }: { name: string; headingId: strin
         </div>
       </div>
 
-      {/* The copy: one part of the prize a screen, so the picture has time to change. */}
+      {/* The copy: on desktop one part of the prize a screen, so the picture has time to change. */}
       <div className="lg:col-span-5 lg:row-start-2">
         {STAGES.map((part, i) => (
           <article
             key={part.text}
             data-stage={i}
             className={cn(
-              'flex min-h-[52svh] flex-col justify-center py-10 transition-opacity duration-500 lg:min-h-[72svh]',
+              'flex flex-col justify-center py-8 transition-opacity duration-500 lg:min-h-[72svh] lg:py-10',
               stage === i ? 'opacity-100' : 'opacity-100 lg:opacity-40'
             )}
           >
