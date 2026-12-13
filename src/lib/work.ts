@@ -38,6 +38,8 @@ export interface WorkProject {
   video: WorkVideo;
   /** The card's clip: the same intro recorded at iPad size held upright (820 by 1180), and its last frame. */
   cardVideo?: WorkVideo;
+  /** The card's clip from lg: the same intro on the iPad held sideways (1180 by 820), and its last frame. Only with `cardVideo`. */
+  cardVideoLandscape?: WorkVideo;
   /** The live site, when it is still published. */
   liveUrl?: string;
   /** What the client needed, in paragraphs. */
@@ -82,6 +84,7 @@ function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProjec
   const poster = image(doc.poster, 1600) ?? seed?.video.poster;
   if (!doc.video || !poster) return null;
   const cardPoster = image(doc.cardPoster, 1000);
+  const cardPosterLandscape = image(doc.cardPosterLandscape, 1600);
   const facts = [
     doc.built && { label: 'What we built', text: doc.built },
     doc.stack && { label: 'Built with', text: doc.stack },
@@ -120,6 +123,14 @@ function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProjec
     cardVideo:
       doc.cardVideo && cardPoster
         ? { src: doc.cardVideo, poster: cardPoster, ...stills(seed?.cardVideo ?? seed?.video) }
+        : undefined,
+    cardVideoLandscape:
+      doc.cardVideo && cardPoster && doc.cardVideoLandscape && cardPosterLandscape
+        ? {
+            src: doc.cardVideoLandscape,
+            poster: cardPosterLandscape,
+            ...stills(seed?.cardVideoLandscape ?? seed?.video),
+          }
         : undefined,
     brief: doc.brief ? paragraphs(doc.brief) : seed?.brief ?? [],
     theme: doc.theme ? paragraphs(doc.theme) : seed?.theme ?? [],

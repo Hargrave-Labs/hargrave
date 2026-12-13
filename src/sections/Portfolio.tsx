@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useId } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '../hooks/useGSAP';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useRouteLink } from '../hooks/useRouteLink';
 import { Container } from '../components/ui/Container';
 import { NightBand } from '../components/ui/NightBand';
@@ -13,12 +14,16 @@ import { getWork, type WorkProject } from '../lib/work';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Tailwind's lg: from here the iPad lies on its side under the title. */
+const WIDE = '(min-width: 1024px)';
+
 export default function Portfolio() {
   const headerRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
   const [projects, setProjects] = useState<WorkProject[]>([]);
   const [loading, setLoading] = useState(true);
   const go = useRouteLink();
+  const wide = useMediaQuery(WIDE);
 
   useEffect(() => {
     getWork()
@@ -72,16 +77,22 @@ export default function Portfolio() {
             <Lead tone="night">New work coming soon.</Lead>
           </Container>
         )}
-        {/* Each project: the title and the way into its case study above, and below it the
-            device frame tilting flat as it scrolls in, with the site's intro settling on its hero
-            played once inside (the laptop cut, or the phone cut on phones). The clips download in
-            the background once the page has loaded, so they're ready by the time the visitor
-            gets here. */}
+        {/* Each project: the title and the way into its case study, and under them the site's
+            intro settling on its hero, played once in an iPad tilting flat as it scrolls in.
+            Phones and tablets show the iPad upright with the upright clip; from lg it lies on its
+            side with the sideways clip, when the project has one. Without card clips it's the
+            laptop frame and the hero video. The clips download in the background once the page
+            has loaded, so they're ready by the time the visitor gets here. */}
         {projects.map((project) => {
           const href = `/work/${project.slug}`;
+          const card = project.cardVideo;
+          const sideways = card ? project.cardVideoLandscape : undefined;
+          const clip = card ? (wide && sideways ? sideways : card) : project.video;
           return (
             <article key={project.slug}>
               <ContainerScroll
+                device={card ? 'tablet' : 'laptop'}
+                landscape={Boolean(sideways)}
                 titleComponent={
                   <>
                     <Subheading tone="night">{project.title}</Subheading>
@@ -95,7 +106,9 @@ export default function Portfolio() {
                 }
               >
                 <LoopVideo
-                  video={project.video}
+                  key={clip.src}
+                  video={clip}
+                  orientation={card ? 'landscape' : 'auto'}
                   label={`the ${project.title} site`}
                   once
                   preloadInBackground
