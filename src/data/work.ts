@@ -109,7 +109,7 @@ export const seedProjects: WorkProject[] = [
       { label: 'Year', text: '2026' },
     ],
     theme: [
-      'A studio before a shoot. The site opens in darkness: two studio lights flicker on, a sweep of light floods the page white, and the headline is already standing there, lit.',
+      'A studio before a shoot. The site opens in darkness: two studio lights flicker on over a strip of the studio’s photographs, a sweep of light floods the page white, and the strip rolls on through a camera’s viewfinder.',
       'After that it stays out of the way. Dark sections let the footage glow, a fine grain sits over them like film, and Playfair Display italics against light Inter make the headings read like titles in a film’s credits. A warm, muted gold is the only accent, a nod to tungsten light.',
     ],
     themeNotes: [
