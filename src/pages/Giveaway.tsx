@@ -7,7 +7,7 @@ import { Countdown } from '../components/giveaway/Countdown';
 import { EntryForm, type EntryFormHandle } from '../components/giveaway/EntryForm';
 import { HeroNameField } from '../components/giveaway/HeroNameField';
 import { PrizeBuild } from '../components/giveaway/PrizeBuild';
-import { LiquidType } from '../components/giveaway/LiquidType';
+import { LiquidType } from '../components/ui/LiquidType';
 import { SiteBuildMockup } from '../components/giveaway/SiteBuildMockup';
 import { Action } from '../components/ui/Action';
 import Portfolio from '../sections/Portfolio';

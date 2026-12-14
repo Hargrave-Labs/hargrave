@@ -87,18 +87,37 @@ export default function Portfolio() {
         {/* Each project: the title and the way into its case study, and under them the site's
             intro settling on its hero, played once in an iPad tilting flat as it scrolls in.
             Phones and tablets show the iPad upright with the upright clip; from lg it lies on its
-            side with the sideways clip, when the project has one. Without card clips it’s the
-            laptop frame and the hero video. */}
+            side with the sideways clip, when the project has one, and the phone cut plays beside it.
+            Without card clips it’s the laptop frame and the hero video. */}
         {projects.map((project) => {
           const href = `/work/${project.slug}`;
           const card = project.cardVideo;
           const sideways = card ? project.cardVideoLandscape : undefined;
           const clip = card ? (wide && sideways ? sideways : card) : project.video;
+          // On a wide screen the sideways iPad has the same site on a phone beside it: the phone cut
+          // of the project's intro, the one its case study opens on.
+          const phone = wide && sideways && project.video.portraitSrc ? project.video : undefined;
           return (
             <article key={project.slug}>
+              {/* Keyed on the layout: the scroll tracks the pair or the whole block, set up once per mount */}
               <ContainerScroll
+                key={phone ? 'pair' : 'single'}
                 device={card ? 'tablet' : 'laptop'}
                 landscape={Boolean(sideways)}
+                companion={
+                  phone && (
+                    <LoopVideo
+                      key={phone.portraitSrc}
+                      video={phone}
+                      orientation="portrait"
+                      label={`the ${project.title} site on a phone`}
+                      once
+                      preloadWhenNear
+                      link={{ href, onClick: go(href) }}
+                      className="absolute inset-0"
+                    />
+                  )
+                }
                 titleComponent={
                   <>
                     <Subheading tone="night">{project.title}</Subheading>

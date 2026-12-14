@@ -5,6 +5,7 @@ import { useGSAP } from '../../hooks/useGSAP';
 import { cn } from '../../lib/utils';
 import { portalEntryHref } from '../../portal/routes';
 import { Action } from '../ui/Action';
+import { LiquidType } from '../ui/LiquidType';
 import { Container } from '../ui/Container';
 import { TextLink } from '../ui/TextLink';
 import { Lead } from '../ui/Typography';
@@ -21,8 +22,9 @@ interface CTABannerProps {
 
 /**
  * The closing call to action, on paper between the night portfolio band and the night contact band:
- * left-aligned at statement scale (display type, as the giveaway's statement), one action and one
- * quiet link. Still the section's h2, so the outline reads the same.
+ * left-aligned at statement scale (display type, as the giveaway's statement, and rippling under a
+ * fine pointer as it does), one action and one quiet link. Still the section's h2, so the outline
+ * reads the same.
  */
 export function CTABanner({
   title = "Let’s build something exceptional",
@@ -47,12 +49,13 @@ export function CTABanner({
   return (
     <section ref={ref} aria-labelledby={headingId} className={cn('mx-4 py-24 lg:py-32', className)}>
       <Container>
-        <h2
+        {/* Set large, as the giveaway's statement, and like it the type ripples under a fine pointer. */}
+        <LiquidType
           id={headingId}
           className="cta-anim display-heading max-w-[10.5em] text-[clamp(2.5rem,0.9rem+6.2vw,7.5rem)] leading-[0.98] tracking-[-0.035em] text-ink"
         >
           {title}
-        </h2>
+        </LiquidType>
         <Lead className="cta-anim mt-8">
           {description}
         </Lead>
