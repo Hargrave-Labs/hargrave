@@ -14,12 +14,19 @@ export const ContainerScroll = ({
   children,
   device = 'laptop',
   landscape = false,
+  companion,
 }: {
   titleComponent: string | React.ReactNode;
   children: React.ReactNode;
   device?: ContainerScrollDevice;
   /** A tablet only: from lg the iPad lies on its side, for a clip recorded at 1180 by 820. */
   landscape?: boolean;
+  /**
+   * A sideways tablet only: the same site on a phone (a 720 by 1558 clip), stood beside the iPad
+   * at its height so the pair fills a wide screen. Pass it only from lg; below, the iPad alone
+   * already fills the width.
+   */
+  companion?: React.ReactNode;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -63,11 +70,17 @@ export const ContainerScroll = ({
   if (device === 'tablet') {
     return (
       <div className="relative flex items-center justify-center px-2 py-16 md:px-16 md:py-24 lg:pt-32 lg:pb-8" ref={containerRef}>
-        <div className="mx-auto grid w-full max-w-5xl gap-8 lg:w-fit" style={{ perspective: '1000px' }}>
+        <div className="mx-auto grid w-full max-w-5xl gap-8 lg:w-fit lg:max-w-none" style={{ perspective: '1000px' }}>
           <Header translate={translate} titleComponent={titleComponent} className="mx-0 max-w-none lg:w-0 lg:min-w-full" />
-          <Card rotate={rotate} translate={translate} scale={scale} device="tablet" landscape={landscape}>
-            {children}
-          </Card>
+          {companion && landscape ? (
+            <DevicePair rotate={rotate} scale={scale} phone={companion}>
+              {children}
+            </DevicePair>
+          ) : (
+            <Card rotate={rotate} translate={translate} scale={scale} device="tablet" landscape={landscape}>
+              {children}
+            </Card>
+          )}
         </div>
       </div>
     );
@@ -172,3 +185,43 @@ export const Card = ({
     </motion.div>
   );
 };
+
+// The pair's sizes, from lg. The iPad's width (frame included) is the one the lone sideways iPad
+// takes, so the title and the devices still fit one screen under the nav; capped as well so the
+// pair fits the screen's width inside the band's 4rem padding, with half a rem to spare. Each
+// frame has 26px around its screen (a 1px edge and 12px of padding on each side). The phone's
+// screen is as tall as the iPad's, (W - 26px) * 820/1180, and 720/1558 of that wide, so the
+// phone frame is (W - 26px) * 0.32114 + 26px wide and the two frames match in height. The pair is
+// then W * 1.32114 + 2rem (the gap) + 17.65px wide, which gives the width cap.
+const PAIR_SIZE = {
+  '--tablet-w': 'min(64rem, max(40rem, calc((100svh - 22rem) * 1.439)), calc((100vw - 11rem - 18px) / 1.32114))',
+} as React.CSSProperties;
+
+const FRAME = 'rounded-[2rem] border border-white/10 bg-zinc-900 p-3';
+const SCREEN =
+  'relative w-full overflow-hidden rounded-[1.25rem] bg-zinc-800 [&>*]:absolute [&>*]:inset-0 [&>*]:h-full [&>*]:w-full';
+
+/**
+ * The sideways iPad with the same site on a phone beside it, in the portfolio's zinc frames, tilting
+ * flat together as they scroll in. Both screens are exactly their clips' shapes, so neither crops.
+ */
+const DevicePair = ({
+  rotate,
+  scale,
+  phone,
+  children,
+}: {
+  rotate: MotionValue<number>;
+  scale: MotionValue<number>;
+  phone: React.ReactNode;
+  children: React.ReactNode;
+}) => (
+  <motion.div style={{ rotateX: rotate, scale, ...PAIR_SIZE }} className="flex items-start gap-8">
+    <div className={cn(FRAME, 'w-[var(--tablet-w)]')}>
+      <div className={cn(SCREEN, 'aspect-[1180/820]')}>{children}</div>
+    </div>
+    <div className={cn(FRAME, 'w-[calc((var(--tablet-w)-26px)*0.32114+26px)]')}>
+      <div className={cn(SCREEN, 'aspect-[720/1558]')}>{phone}</div>
+    </div>
+  </motion.div>
+);
