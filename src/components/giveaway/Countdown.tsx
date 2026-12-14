@@ -62,12 +62,12 @@ export function Countdown({ to, className }: { to: Date; className?: string }) {
           key={unit.label}
           className="min-w-[4.25rem] rounded-xl border border-white/10 bg-white/[0.04] px-3 pt-3 pb-2 sm:min-w-[4.75rem]"
         >
-          <span className="flex text-[1.75rem] leading-none font-semibold tracking-[-0.02em] text-bone tabular-nums sm:text-[2rem]">
+          <span className="flex text-[1.75rem] leading-none font-semibold font-stretch-semi-expanded tracking-[-0.02em] text-bone tabular-nums sm:text-[2rem]">
             {unit.value.split('').map((char, i) => (
               <Digit key={i} char={char} />
             ))}
           </span>
-          <span className="mt-2 block text-[11px] text-white/55">{unit.label}</span>
+          <span className="mt-2 block text-xs text-white/55">{unit.label}</span>
         </div>
       ))}
     </div>

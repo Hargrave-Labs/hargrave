@@ -45,14 +45,14 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
     a: 'Hargrave judges every entry on how much a new website would help the business. The 25-word answer is optional and can lift your score.',
   },
   {
-    q: "What if I don't win?",
-    a: "Sign up to the $99/month plan by Sunday 28 February 2027 and we'll waive the $500 setup fee. That offer has a 9-month minimum term.",
+    q: "What if I don’t win?",
+    a: "Sign up to the $99/month plan by Sunday 28 February 2027 and we’ll waive the $500 setup fee. That offer has a 9-month minimum term.",
   },
   {
     q: 'What happens to my details?',
     a: (
       <>
-        We use them to run the giveaway. We'll only send you marketing emails if you tick the box. See our{' '}
+        We use them to run the giveaway. We’ll only send you marketing emails if you tick the box. See our{' '}
         <TextLink inline href="/privacy">
           privacy policy
         </TextLink>
@@ -213,8 +213,8 @@ export default function Giveaway() {
           <Container className="hero-fit relative z-10 flex w-full flex-1 items-center px-8 sm:px-6 lg:px-8">
             <div className="grid w-full grid-cols-1 items-center gap-x-10 lg:grid-cols-12">
               {/* The whole hero fits the first screen: the headline and the gaps scale with the
-                  screen's height, and the written close date is for screen readers only (the countdown
-                  shows it, and it's written out again further down). */}
+                  screen’s height, and the written close date is for screen readers only (the countdown
+                  shows it, and it’s written out again further down). */}
               <div className="lg:col-span-6">
                 <h1
                   id="giveaway-heading"
@@ -244,7 +244,7 @@ export default function Giveaway() {
                 </h1>
 
                 <Lead tone="night" className="gw-sub hero-squeeze mt-[clamp(1rem,3svh,1.75rem)] md:text-xl">
-                  This Christmas we're giving one Australian business a new website, with the setup and first 3
+                  This Christmas we’re giving one Australian business a new website, with the setup and first 3
                   months on us.
                 </Lead>
 
@@ -256,7 +256,7 @@ export default function Giveaway() {
                 {/* The countdown says when entries close, and the dates follow further down, so the written
                     close date is for screen readers only (the countdown is hidden from them). */}
                 {closed ? (
-                  <p className={cn('gw-sub mt-[clamp(0.75rem,2svh,1.25rem)] text-base font-light', mutedTones.night)}>
+                  <p className={cn('gw-sub mt-[clamp(0.75rem,2svh,1.25rem)] text-base', mutedTones.night)}>
                     Entries are closed. We announce the winner on Christmas Day.
                   </p>
                 ) : (
@@ -320,7 +320,7 @@ export default function Giveaway() {
                       <span className="gw-node-lit absolute -inset-px rounded-full bg-emerald-400" />
                     </span>
                     <div>
-                      <h3 className="text-lg font-semibold tracking-[-0.02em] text-bone sm:text-xl">{step.when}</h3>
+                      <h3 className="text-lg font-semibold tracking-[-0.01em] text-bone sm:text-xl">{step.when}</h3>
                       <Body tone="night" className="mt-2">
                         {step.text}
                       </Body>
@@ -342,7 +342,7 @@ export default function Giveaway() {
           <Container>
             <LiquidType
               id={statementId}
-              className="max-w-[13ch] text-[clamp(3rem,9vw,9.5rem)] leading-[0.95] font-semibold tracking-[-0.05em] text-balance text-ink"
+              className="display-heading max-w-[9.6em] text-[clamp(2.5rem,0.75rem+7.6vw,8.25rem)] leading-[0.98] tracking-[-0.035em] text-ink"
             >
               Winner announced on Christmas Day<span className="text-emerald-600">.</span>
             </LiquidType>
@@ -370,16 +370,16 @@ export default function Giveaway() {
             <div data-reveal-group className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-24">
               {entered ? (
                 <>
-                  <Outcome id={formId} icon={ICONS.check} heading={businessName.trim() ? `${businessName.trim()} is in.` : "You're in."} takeFocus>
+                  <Outcome id={formId} icon={ICONS.check} heading={businessName.trim() ? `${businessName.trim()} is in.` : "You’re in."} takeFocus>
                     Your entry is in under <span className="font-medium text-bone">{enteredEmail}</span>.
-                    We'll announce the winner on {GIVEAWAY_WINNER_DATE}.
+                    We’ll announce the winner on {GIVEAWAY_WINNER_DATE}.
                   </Outcome>
                   <ShareGiveaway />
                 </>
               ) : closed ? (
                 <div data-reveal>
                   <Outcome id={formId} heading="Entries are closed." takeFocus={focusNotice}>
-                    We'll announce the winner on {GIVEAWAY_WINNER_DATE}.
+                    We’ll announce the winner on {GIVEAWAY_WINNER_DATE}.
                   </Outcome>
                 </div>
               ) : (
@@ -393,7 +393,7 @@ export default function Giveaway() {
                     </Lead>
                     <ul data-reveal className="mt-10 hidden space-y-4 lg:block">
                       {['Six short questions, one at a time', 'Check your answers before you send', 'Free to enter'].map((line) => (
-                        <li key={line} className="flex items-center gap-3 text-base font-light text-white/65">
+                        <li key={line} className="flex items-center gap-3 text-base text-white/65">
                           <IconTile path={ICONS.check} tone="night" className="size-8 rounded-lg text-emerald-300 [&_svg]:size-4" />
                           {line}
                         </li>
@@ -425,7 +425,7 @@ export default function Giveaway() {
                           {item.q}
                         </Subheading>
                       </dt>
-                      <dd className="mt-2 max-w-[62ch] text-base leading-relaxed font-light text-zinc-600">{item.a}</dd>
+                      <dd className="mt-2 max-w-[62ch] text-base leading-relaxed text-zinc-600">{item.a}</dd>
                     </div>
                   ))}
                 </dl>
@@ -471,14 +471,14 @@ function ShareGiveaway() {
     <div className="flex flex-col items-start justify-center animate-[fadeIn_500ms_var(--ease-out)_both]">
       <Subheading tone="night">Know a business that needs one?</Subheading>
       <Body tone="night" className="mt-3 max-w-[44ch]">
-        Send them the link. It won't change your chances, but it might make their Christmas.
+        Send them the link. It won’t change your chances, but it might make their Christmas.
       </Body>
       <div className="mt-6">
         <Action tone="night" onClick={share}>
           Share the giveaway
         </Action>
       </div>
-      <p role="status" className={cn('mt-3 min-h-5 text-sm font-light [overflow-wrap:anywhere]', mutedTones.night)}>
+      <p role="status" className={cn('mt-3 min-h-5 text-sm [overflow-wrap:anywhere]', mutedTones.night)}>
         {note}
       </p>
     </div>

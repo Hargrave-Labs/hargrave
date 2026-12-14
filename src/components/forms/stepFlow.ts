@@ -78,4 +78,4 @@ export function modifierKeyLabel() {
  * legend of its group), so a screen reader reads the question as focus arrives.
  */
 export const questionClass =
-  'mb-5 block text-xl font-semibold tracking-[-0.03em] leading-[1.2] text-balance text-bone sm:text-2xl';
+  'mb-5 block text-xl font-semibold tracking-[-0.012em] leading-[1.2] text-balance text-bone sm:text-2xl';

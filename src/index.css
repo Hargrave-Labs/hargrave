@@ -1,5 +1,55 @@
 @import "tailwindcss";
 
+/* Archivo (SIL OFL 1.1, public/fonts/OFL.txt), self-hosted: one variable file carries every
+   weight (100 to 900) and width (62% to 125%) the site uses. index.html starts the Latin file
+   before the app's script runs; Latin Extended loads only when a page shows one of its
+   characters (an entrant's name with a macron, say). */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('/fonts/archivo-v25-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('/fonts/archivo-v25-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Arial resized to Archivo's measure (body text sets 2.4% narrower) and given its vertical
+   metrics, so the page doesn't reflow when the webfont swaps in. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 97.6%;
+  ascent-override: 90%;
+  descent-override: 21.5%;
+  line-gap-override: 0%;
+}
+
+/* Display type is semi-expanded, which Arial can't do: Arial Bold scaled up 9.5% sets headings
+   about as wide as Archivo at 112.5%, so they wrap on the same lines either side of the swap.
+   Only the glyphs grow; the line boxes come from the headings' own line-height. */
+@font-face {
+  font-family: 'Archivo Display Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 500 900;
+  size-adjust: 109.5%;
+  ascent-override: 80.2%;
+  descent-override: 19.2%;
+  line-gap-override: 0%;
+}
+
 @theme {
   --color-brand-50: #F4F4F5;
   --color-brand-100: #e4e4e7;
@@ -26,10 +76,12 @@
   --color-night: #0a0b0a;
   --color-bone: #f4f5f2;
 
-  --font-heading: 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  /* Instrument Serif: each page's h1 (.display-heading) and the intro wordmark, nothing else. */
-  --font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  /* One family. Headings and body differ by width, weight and colour, not by typeface:
+     display type is set semi-expanded (112.5%), everything else at the normal width. */
+  --font-sans: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-display: 'Archivo', 'Archivo Display Fallback', system-ui, sans-serif;
 
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -83,10 +135,20 @@
 
   body {
     font-family: var(--font-body);
-    font-weight: 300;
+    font-weight: 400;
     line-height: 1.6;
     overflow-x: hidden;
     margin: 0;
+    /* Safari hangs an opening quote outside the text edge; others ignore it. */
+    hanging-punctuation: first;
+  }
+
+  /* Running text: no single word stranded on a paragraph's last line. */
+  p,
+  li,
+  dd,
+  blockquote {
+    text-wrap: pretty;
   }
 
   /* Pale emerald under dark emerald text: readable on paper and on night alike. */
@@ -95,23 +157,38 @@
     color: #022c22;
   }
 
+  /* Headings default to the normal width at 600 with a slight negative tracking; the display
+     and section styles below (and in components/ui/system.ts) widen them. */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.05em;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
     color: #18181B;
+    text-wrap: balance;
   }
 }
 
 @layer components {
-  /* The page h1: Instrument Serif, set tight and balanced. Size and colour come from
-     utilities (PageHeading in components/ui/Typography.tsx sets both). */
+  /* Display type: each page's h1, the hero headlines and the intro wordmark. Archivo
+     semi-expanded at 560, tracked in a little; size and colour come from utilities
+     (PageHeading in components/ui/Typography.tsx sets both). */
   .display-heading {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.018em;
-    line-height: 1.03;
+    font-stretch: 112.5%;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  /* Section headings (h2): the display width at 600, one step tighter in leading. */
+  .section-heading {
+    font-family: var(--font-display);
+    font-stretch: 112.5%;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.08;
     text-wrap: balance;
   }
 
@@ -138,9 +215,9 @@
   }
 
   .label-style {
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 0.2em;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-accent-500);
   }
@@ -186,38 +263,48 @@
     padding-top: clamp(6rem, 17svh, 10rem);
     padding-bottom: clamp(1.5rem, 6svh, 5rem);
   }
-  /* Phones: the home headline runs over four lines, capped by the width (the longest line is
-     about 5.6em) and by the height its hero leaves, like the giveaway's. */
+  /* The home headline is set semi-expanded (.display-heading), so each layout is sized to its
+     longest line, measured in Archivo at 112.5%: on phones five lines, the longest ("your
+     business") about 6.8em, capped by the height its hero leaves; on tablets three lines, the
+     longest about 10.5em; on desktop two lines, the first about 18.4em. The h1's width is the
+     screen less 5rem below 1024px (the band's inset and the container's padding) and 6rem from
+     1024px, to the container's 96rem. */
   .home-title {
-    font-size: clamp(2rem, min(calc((100vw - 5rem) / 5.75), calc(15.2svh - 3rem)), 4.75rem);
+    font-size: clamp(1.9rem, min(calc((100vw - 5rem) / 6.95), calc(12.3svh - 2.4rem)), 3.6rem);
   }
   @media (min-width: 640px) {
     .home-title {
-      font-size: clamp(2.4rem, 8svh, 3.4rem);
+      font-size: clamp(2.4rem, min(calc((100vw - 5rem) / 10.7), 10.2svh), 5.5rem);
     }
   }
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .home-title {
-      font-size: clamp(2.8rem, min(7.2vw, 16svh), 7.3rem);
+      font-size: clamp(2.8rem, min(calc((min(100vw, 102rem) - 6rem) / 18.65), 16svh), 5.25rem);
     }
   }
+  /* The giveaway headline, measured the same way: on phones three lines, the longest ("your
+     business.") about 7.05em; from 640px two lines, the first ("Win a new website") about 9.1em.
+     From 1024px it sits in half the grid, (the container less 40px) / 2 wide. Each is also capped
+     by the height the rest of its hero leaves. */
   .gw-title {
-    font-size: clamp(2.25rem, min(16.5vw, calc((100svh - 34rem) / 3.3)), 4.75rem);
+    font-size: clamp(1.9rem, min(calc((100vw - 5rem) / 7.2), calc((100svh - 34rem) / 3.3)), 4.75rem);
   }
   @media (min-width: 640px) {
     .gw-title {
-      font-size: clamp(2.5rem, calc((100svh - 32rem) / 2.2), 3.6rem);
+      font-size: clamp(2.4rem, min(calc((100vw - 5rem) / 9.2), calc((100svh - 32rem) / 2.2)), 3.6rem);
     }
   }
   @media (min-width: 1024px) {
     .gw-title {
-      font-size: clamp(2.5rem, min(5.4vw, calc((100svh - 37rem) / 2.2)), 5.75rem);
+      font-size: clamp(2.5rem, min(calc((min(100vw, 102rem) - 8.5rem) / 18.4), calc((100svh - 37rem) / 2.2)), 5.75rem);
     }
   }
   /* A case study's title sits on the floor of a full-screen clip: sized to the width and to the
-     height, so the title, its sentence and the links fit the first screen on every device. */
+     height, so the title, its sentence and the links fit the first screen on every device. On
+     phones its longest word ("Entertainment", about 7em) must fit the column beside the clip's
+     controls, the screen less 8.5rem. */
   .work-title {
-    font-size: clamp(2.4rem, min(11vw, 9svh), 4rem);
+    font-size: clamp(1.75rem, min(calc((100vw - 8.5rem) / 7.15), 9svh), 4rem);
   }
   @media (min-width: 640px) {
     .work-title {

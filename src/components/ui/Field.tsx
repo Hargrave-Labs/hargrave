@@ -255,7 +255,7 @@ export function CheckboxField({ label, hint, error, className, tone = 'paper', i
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
         </span>
-        <span className={cn('text-sm leading-relaxed font-light', fieldLabelTones[tone])}>{label}</span>
+        <span className={cn('text-sm leading-relaxed', fieldLabelTones[tone])}>{label}</span>
       </label>
       {hint && (
         <p id={`${id}-hint`} className={cn('mt-1 pl-8 text-sm', mutedTones[tone])}>

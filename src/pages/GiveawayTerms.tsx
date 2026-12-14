@@ -24,33 +24,33 @@ const TERMS: { title: string; body: ReactNode }[] = [
   },
   {
     title: 'Eligibility',
-    body: "Open to businesses based anywhere in Australia. No ABN is needed. The entrant must be an Australian resident aged 18 or over and authorised to enter for the business. Employees of the promoter and their immediate families can't enter.",
+    body: "Open to businesses based anywhere in Australia. No ABN is needed. The entrant must be an Australian resident aged 18 or over and authorised to enter for the business. Employees of the promoter and their immediate families can’t enter.",
   },
   {
     title: 'Entry period',
-    body: "Opens Monday 14 December 2026, or the day the entry page goes live if that's later, and closes 11:59pm AEDT on Wednesday 23 December 2026. Entries after close won't be accepted.",
+    body: "Opens Monday 14 December 2026, or the day the entry page goes live if that’s later, and closes 11:59pm AEDT on Wednesday 23 December 2026. Entries after close won’t be accepted.",
   },
   {
     title: 'How to enter',
     body: (
       <>
         Complete the form at <TextLink inline href="/giveaway">hargravelabs.com/giveaway</TextLink>. Answering the
-        optional question in 25 words or fewer may improve an entry's score. Entry is free and no purchase is
+        optional question in 25 words or fewer may improve an entry’s score. Entry is free and no purchase is
         needed. One entry per business.
       </>
     ),
   },
   {
     title: 'Winner chosen by judging, not chance',
-    body: "There is no draw. The promoter personally reviews every entry and scores it on how much a new website would help the business, based on the details given, and on the optional answer if one is given. The judge's decision is final, and no correspondence will be entered into.",
+    body: "There is no draw. The promoter personally reviews every entry and scores it on how much a new website would help the business, based on the details given, and on the optional answer if one is given. The judge’s decision is final, and no correspondence will be entered into.",
   },
   {
     title: 'Prize',
-    body: "One Basic website setup plus the first 3 months of the $99/month plan, a total value of $797. The plan includes hosting and everything else in it. After 3 months, the winner may continue at $99/month or cancel, with no lock-in. The prize excludes the domain name, copywriting, photography, branding and any work beyond the Basic tier. It can't be transferred or exchanged for cash.",
+    body: "One Basic website setup plus the first 3 months of the $99/month plan, a total value of $797. The plan includes hosting and everything else in it. After 3 months, the winner may continue at $99/month or cancel, with no lock-in. The prize excludes the domain name, copywriting, photography, branding and any work beyond the Basic tier. It can’t be transferred or exchanged for cash.",
   },
   {
     title: 'Winner',
-    body: "Notified by email and phone on Friday 25 December 2026 and announced on the promoter's website and social media. If the winner doesn't respond within 14 days, the promoter may choose the next-best entry.",
+    body: "Notified by email and phone on Friday 25 December 2026 and announced on the promoter’s website and social media. If the winner doesn’t respond within 14 days, the promoter may choose the next-best entry.",
   },
   {
     title: 'Delivery',
@@ -58,7 +58,7 @@ const TERMS: { title: string; body: ReactNode }[] = [
   },
   {
     title: 'Non-winner offer',
-    body: "Every eligible entrant who doesn't win can have the $500 setup fee waived on the Basic plan if they sign up by Sunday 28 February 2027. The $99/month plan applies as normal, with a minimum term of 9 months. If the business cancels before the 9 months end, it pays $99 for each month left in the term. The $500 setup fee stays waived. One waiver per business, and it can't be exchanged for cash.",
+    body: "Every eligible entrant who doesn’t win can have the $500 setup fee waived on the Basic plan if they sign up by Sunday 28 February 2027. The $99/month plan applies as normal, with a minimum term of 9 months. If the business cancels before the 9 months end, it pays $99 for each month left in the term. The $500 setup fee stays waived. One waiver per business, and it can’t be exchanged for cash.",
   },
   {
     title: 'Ineligible entries',
@@ -66,7 +66,7 @@ const TERMS: { title: string; body: ReactNode }[] = [
   },
   {
     title: 'Changes',
-    body: "If something beyond the promoter's control affects the giveaway, the promoter may change or cancel it, subject to any law that applies.",
+    body: "If something beyond the promoter’s control affects the giveaway, the promoter may change or cancel it, subject to any law that applies.",
   },
   {
     title: 'Liability',
@@ -113,7 +113,7 @@ export default function GiveawayTerms() {
               </Lead>
             </header>
 
-            <ol className="mt-16 max-w-[70ch] list-decimal space-y-5 border-t border-zinc-200 pt-10 pl-5 text-base leading-relaxed font-light text-pretty text-zinc-600 marker:text-zinc-500 lg:mt-20 lg:pt-14">
+            <ol className="mt-16 max-w-[70ch] list-decimal space-y-5 border-t border-zinc-200 pt-10 pl-5 text-base leading-relaxed text-pretty text-zinc-600 marker:text-zinc-500 lg:mt-20 lg:pt-14">
               {TERMS.map((term) => (
                 <li key={term.title} className="pl-2">
                   <strong className="font-medium text-ink">{term.title}.</strong> {term.body}

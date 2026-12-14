@@ -7,33 +7,32 @@ export type Tone = 'paper' | 'night';
 
 /* ─── Type ─────────────────────────────────────────────────────────── */
 
-/** Each page's h1: Instrument Serif via .display-heading (index.css), fluid size. */
-export const pageHeadingClass = 'display-heading text-[clamp(2.75rem,6vw,5rem)]';
+/** Each page's h1: display type via .display-heading (index.css), Archivo semi-expanded at 560, fluid size. */
+export const pageHeadingClass = 'display-heading text-[clamp(2.5rem,1.6rem+3.6vw,4.5rem)]';
 
-/** Every section h2: Inter 600, tight, balanced, left-aligned. */
-export const sectionHeadingClass =
-  'text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.06] text-balance';
+/** Every section h2: .section-heading (semi-expanded, 600, tracking -0.022em, leading 1.08), balanced, left-aligned. */
+export const sectionHeadingClass = 'section-heading text-3xl sm:text-4xl lg:text-[2.75rem]';
 
-/** h3: one step down from the section h2, same family. 'sm' is the compact card or list-item title. */
+/** h3: normal width at 600, one step down from the section h2. 'sm' is the compact card or list-item title. */
 export const subheadingClasses = {
-  md: 'text-xl sm:text-2xl font-semibold tracking-[-0.03em] leading-[1.15] text-balance',
-  sm: 'text-base font-semibold tracking-[-0.015em] leading-snug',
+  md: 'text-xl sm:text-2xl font-semibold tracking-[-0.012em] leading-[1.2] text-balance',
+  sm: 'text-base font-semibold tracking-[-0.005em] leading-snug',
 } as const;
 
 /** Heading ink: ink on paper, bone on night. */
 export const headingTones: Record<Tone, string> = { paper: 'text-ink', night: 'text-bone' };
 
-/** The one label style: 11px, uppercase via CSS, wide tracking, emerald. Never a pill. */
-export const eyebrowClass = 'text-[11px] font-medium uppercase tracking-[0.2em] leading-[1.5]';
-export const eyebrowTones: Record<Tone, string> = { paper: 'text-emerald-700', night: 'text-emerald-300' };
+/** The one label: a group title in the footer's columns. 14px semibold in sentence case, in the heading ink. Never a pill. */
+export const labelClass = 'text-sm font-semibold leading-snug';
+export const labelTones: Record<Tone, string> = headingTones;
 
-/** The lead paragraph under a heading: 18px, light, 40 to 60ch. */
-export const leadClass = 'text-lg leading-relaxed font-light text-pretty max-w-[56ch]';
+/** The lead paragraph under a heading: 18px at 400, about 56 characters a line. */
+export const leadClass = 'text-lg leading-[1.55] text-pretty max-w-[56ch]';
 
 /** Body copy, at the two sizes of the scale. */
 export const bodyClasses = {
-  base: 'text-base leading-relaxed font-light',
-  sm: 'text-sm leading-relaxed font-light',
+  base: 'text-base leading-relaxed',
+  sm: 'text-sm leading-relaxed',
 } as const;
 
 /** Secondary text (leads, body): zinc-600 on paper, white/65 on night. */

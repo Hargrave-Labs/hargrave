@@ -157,7 +157,7 @@ export default function NewRequestForm() {
         <Textarea
           label="Done when… (optional)"
           rows={3}
-          placeholder="How we'll know this request is complete"
+          placeholder="How we’ll know this request is complete"
           value={acceptance}
           onChange={(e) => setAcceptance(e.target.value)}
         />

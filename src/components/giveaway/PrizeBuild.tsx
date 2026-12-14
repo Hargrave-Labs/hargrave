@@ -246,7 +246,7 @@ export function PrizeBuild({ name, headingId }: { name: string; headingId: strin
 
       {/* The copy, one part of the prize at a time so the picture has time to change: a screen each on
           desktop, and on phones the height of the space below the pinned picture (the screen less the
-          picture's 36svh and its 124px of nav, padding and fade). */}
+          picture’s 36svh and its 124px of nav, padding and fade). */}
       <div className="lg:col-span-5 lg:row-start-2">
         {STAGES.map((part, i) => (
           <article
@@ -259,20 +259,20 @@ export function PrizeBuild({ name, headingId }: { name: string; headingId: strin
           >
             {'figure' in part ? (
               <p className="flex items-baseline gap-3">
-                <span className="text-[5rem] leading-none font-semibold tracking-[-0.06em] text-ink tabular-nums sm:text-[6.5rem]">
+                <span className="text-[5rem] leading-none font-semibold font-stretch-semi-expanded tracking-[-0.04em] text-ink tabular-nums sm:text-[6.5rem]">
                   {part.figure}
                 </span>
                 <span className="text-base font-medium text-zinc-600">{part.unit}</span>
               </p>
             ) : (
-              <Subheading className="text-[1.75rem] sm:text-[2.25rem]">{part.title}</Subheading>
+              <Subheading className="font-stretch-semi-expanded text-[1.75rem] tracking-[-0.02em] sm:text-[2.25rem]">{part.title}</Subheading>
             )}
             <Body className="mt-5 max-w-[44ch] text-zinc-700">{part.text}</Body>
           </article>
         ))}
-        <p className={cn('max-w-[62ch] border-t pt-6 text-sm leading-relaxed font-light text-zinc-600', ruleTones.paper)}>
+        <p className={cn('max-w-[62ch] border-t pt-6 text-sm leading-relaxed text-zinc-600', ruleTones.paper)}>
           <span className="font-medium text-ink">Not included: </span>
-          Your domain name isn't part of the prize. After 3 months you can stay on the $99/month plan or cancel, with
+          Your domain name isn’t part of the prize. After 3 months you can stay on the $99/month plan or cancel, with
           no lock-in.
         </p>
       </div>

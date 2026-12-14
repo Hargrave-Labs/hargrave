@@ -5,10 +5,10 @@ import { cn, focusRing, isPlainClick, scrollInPlace, sectionHref } from '../../l
 import { portalEntryHref } from '../../portal/routes';
 import { Container } from '../ui/Container';
 import { HLMark } from '../ui/HLMark';
-import { Eyebrow } from '../ui/Typography';
+import { Label } from '../ui/Typography';
 
 const link = cn(
-  'inline-flex min-h-11 items-center rounded-sm font-light',
+  'inline-flex min-h-11 items-center rounded-sm',
   'transition-[color,translate] duration-200 ease-[var(--ease-out)] hover:translate-x-0.5',
   focusRing
 );
@@ -38,20 +38,20 @@ export function Footer({ className }: { className?: string }) {
               href="/"
               onClick={onWordmarkClick}
               className={cn(
-                'inline-flex min-h-11 items-center gap-2 rounded-sm text-lg font-semibold tracking-[-0.03em] text-ink',
+                'inline-flex min-h-11 items-center gap-2 rounded-sm text-lg font-semibold font-stretch-semi-expanded tracking-[-0.02em] text-ink',
                 focusRing
               )}
             >
               <HLMark className="h-[0.95em]" />
               {siteConfig.name}
             </a>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed font-light text-zinc-600">{siteConfig.description}</p>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-zinc-600">{siteConfig.description}</p>
           </div>
 
           <nav aria-labelledby="footer-nav-heading">
-            <Eyebrow as="h2" id="footer-nav-heading" className="mb-2 flex min-h-11 items-center">
+            <Label as="h2" id="footer-nav-heading" className="mb-2 flex min-h-11 items-center">
               Navigation
-            </Eyebrow>
+            </Label>
             <ul className="grid grid-cols-2 gap-x-6 text-sm">
               {navLinks.map((item) => {
                 const href = sectionHref(item.href, pathname);
@@ -76,9 +76,9 @@ export function Footer({ className }: { className?: string }) {
           </nav>
 
           <div>
-            <Eyebrow as="h2" className="mb-2 flex min-h-11 items-center">
+            <Label as="h2" className="mb-2 flex min-h-11 items-center">
               Contact
-            </Eyebrow>
+            </Label>
             <address className="not-italic">
               <ul className="text-sm">
                 <li>

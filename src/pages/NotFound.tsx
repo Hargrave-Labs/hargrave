@@ -33,9 +33,9 @@ export default function NotFound() {
         <div className="mx-4 pt-36 pb-24 lg:pt-44 lg:pb-32">
           <Container>
             <div className="max-w-[60ch]">
-              <PageHeading>We couldn't find that page.</PageHeading>
+              <PageHeading>We couldn’t find that page.</PageHeading>
               <Lead className="mt-6">
-                The link may be old, or the address may have a typo. Everything we do is on the home page, and we're
+                The link may be old, or the address may have a typo. Everything we do is on the home page, and we’re
                 one call away on{' '}
                 <TextLink inline href={`tel:${siteConfig.phoneHref}`} className="whitespace-nowrap">
                   {siteConfig.phone}

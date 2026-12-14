@@ -100,27 +100,27 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
 
       <Container className="hero-fit relative z-10 flex w-full flex-1 flex-col justify-center px-8 sm:px-6 lg:px-8">
         <div>
-          {/* Editorial serif headline: full width, masked line reveal, controlled breaks per breakpoint */}
+          {/* Display headline: full width, masked line reveal, controlled breaks per breakpoint */}
           <h1
             className="hero-title home-title display-heading text-bone"
             aria-label={HEADLINE_SENTENCE}
           >
-            {/* Desktop (md+): two lines, second line indented */}
-            <span className="hidden md:block" aria-hidden="true">
+            {/* Desktop (lg+): two lines, second line indented */}
+            <span className="hidden lg:block" aria-hidden="true">
               <span className="block overflow-hidden">
                 <span className="hero-line inline-block whitespace-nowrap">
                   We build the software and automation
                 </span>
               </span>
-              <span className="block overflow-hidden md:ml-[1em]">
+              <span className="block overflow-hidden lg:ml-[1em]">
                 <span className="hero-line inline-block whitespace-nowrap">
                   your business runs on<span className="text-emerald-300/90">.</span>
                 </span>
               </span>
             </span>
 
-            {/* Small tablets (sm to md): three lines, flush left */}
-            <span className="hidden sm:block md:hidden" aria-hidden="true">
+            {/* Tablets (sm to lg): three lines, flush left */}
+            <span className="hidden sm:block lg:hidden" aria-hidden="true">
               {['We build the software', 'and automation your', 'business runs on'].map((line, i) => (
                 <span key={line} className="block overflow-hidden pb-[0.06em]">
                   <span className="hero-line inline-block whitespace-nowrap">
@@ -131,13 +131,13 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
               ))}
             </span>
 
-            {/* Phones: four short lines, so the headline can be set as large as the giveaway's */}
+            {/* Phones: five short lines, so the semi-expanded headline can still be set large */}
             <span className="sm:hidden" aria-hidden="true">
-              {['We build the', 'software and', 'automation your', 'business runs on'].map((line, i) => (
+              {['We build the', 'software and', 'automation', 'your business', 'runs on'].map((line, i) => (
                 <span key={line} className="block overflow-hidden pb-[0.06em]">
                   <span className="hero-line inline-block whitespace-nowrap">
                     {line}
-                    {i === 3 && <span className="text-emerald-300/90">.</span>}
+                    {i === 4 && <span className="text-emerald-300/90">.</span>}
                   </span>
                 </span>
               ))}

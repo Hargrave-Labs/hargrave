@@ -155,7 +155,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
     sendNotice(sent, null);
   };
 
-  const genericError = `That didn't go through. Please try again in a minute, or email us at ${siteConfig.email}.`;
+  const genericError = `That didn’t go through. Please try again in a minute, or email us at ${siteConfig.email}.`;
 
   /** Enter or the button on a question: check this step's answers, then move on. */
   const nextStep = () => {
@@ -204,7 +204,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
       const token = await readyTurnstileToken();
       if (!token) {
         showFormError(
-          `We couldn't confirm you're a person yet. Complete the check above the button and try again, or email us at ${siteConfig.email}.`
+          `We couldn’t confirm you’re a person yet. Complete the check above the button and try again, or email us at ${siteConfig.email}.`
         );
         return;
       }
@@ -271,7 +271,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
     case 'name':
       question = (
         <fieldset>
-          <legend className={questionClass}>What's your name?</legend>
+          <legend className={questionClass}>What’s your name?</legend>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field
               tone="night"
@@ -306,7 +306,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
       question = (
         <Field
           tone="night"
-          label={name ? `Thanks, ${name}. What's your work email?` : "What's your work email?"}
+          label={name ? `Thanks, ${name}. What’s your work email?` : "What’s your work email?"}
           labelClassName={questionClass}
           id={fieldId('email')}
           name="email"
@@ -349,7 +349,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
           labelClassName={questionClass}
           id={fieldId('message')}
           name="message"
-          placeholder="What you're building, what's in the way, when you'd like to start..."
+          placeholder="What you’re building, what’s in the way, when you’d like to start…"
           rows={5}
           maxLength={MESSAGE_LIMIT}
           hint="Optional. A few lines is plenty."
@@ -422,7 +422,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
                     className="h-4 w-4 animate-spin rounded-full border-2 border-night/25 border-t-night"
                     aria-hidden="true"
                   />
-                  Sending...
+                  Sending…
                 </>
               ) : (
                 'Send Message'

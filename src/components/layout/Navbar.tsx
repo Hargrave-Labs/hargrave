@@ -339,7 +339,7 @@ export function Navbar({ revealed = true }: NavbarProps) {
               href={onHome ? '#home' : '/'}
               onClick={onWordmarkClick}
               className={cn(
-                'inline-flex min-h-11 items-center gap-2 rounded-full text-lg font-semibold tracking-[-0.03em]',
+                'inline-flex min-h-11 items-center gap-2 rounded-full text-lg font-semibold font-stretch-semi-expanded tracking-[-0.02em]',
                 focusRing,
                 tones.mark
               )}
@@ -443,7 +443,7 @@ export function Navbar({ revealed = true }: NavbarProps) {
                         onClick={(e) => onSectionClick(e, link.href)}
                         aria-current={current ? 'true' : undefined}
                         className={cn(
-                          'flex min-h-16 items-center justify-between rounded-sm text-3xl font-medium tracking-[-0.03em]',
+                          'flex min-h-16 items-center justify-between rounded-sm text-3xl font-medium font-stretch-semi-expanded tracking-[-0.02em]',
                           focusRing,
                           current ? 'text-zinc-900' : 'text-zinc-600'
                         )}
