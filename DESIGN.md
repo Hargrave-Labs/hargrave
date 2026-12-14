@@ -20,55 +20,55 @@ colors:
   night-field: "rgba(255, 255, 255, 0.04)"
 typography:
   display:
-    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo, Archivo Display Fallback, system-ui, sans-serif"
     fontSize: "clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem)"
     fontWeight: 560
     fontStretch: "112.5%"
     lineHeight: 1.02
     letterSpacing: "-0.03em"
   display-hero:
-    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
-    fontSize: "clamp(2.8rem, (100vw - 6rem) / 18.3, 5.25rem)"
+    fontFamily: "Archivo, Archivo Display Fallback, system-ui, sans-serif"
+    fontSize: "clamp(2.8rem, (100vw - 6rem) / 18.65, 5.25rem)"
     fontWeight: 560
     fontStretch: "112.5%"
     lineHeight: 1.02
     letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo, Archivo Display Fallback, system-ui, sans-serif"
     fontSize: "2.75rem"
     fontWeight: 600
     fontStretch: "112.5%"
     lineHeight: 1.08
     letterSpacing: "-0.022em"
   title:
-    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "-0.012em"
   title-sm:
-    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.375
     letterSpacing: "-0.005em"
   lead:
-    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 400
     lineHeight: 1.55
   body:
-    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
   body-sm:
-    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.625
   label:
-    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.375
@@ -157,7 +157,7 @@ components:
 
 **Creative North Star: "The Aurora Studio"**
 
-The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in Mona Sans with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.
+The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in Archivo with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.
 
 The mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: browser wireframes, pipeline dashboards with live status, numbered four-step processes, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.
 
@@ -168,7 +168,7 @@ The components hold back so the moments land. One pill per moment, secondary act
 - The aurora appears only on night: the hero shader and the glow inside each band.
 - One accent hue (emerald); every other colour is zinc.
 - Flat surfaces: hairline borders, no shadows, no gradient fills.
-- One typeface, Mona Sans: display type set semi-expanded, everything else at its normal width.
+- One typeface, Archivo: display type set semi-expanded, everything else at its normal width.
 - No eyebrows above headings, and no status callouts, badges or chips.
 - Heroes that fit the first screen on every device, and nothing that scrolls sideways on its own.
 - Motion that settles: reveals rise 16 to 24px over 0.8s and stop; nothing loops except the aurora.
@@ -203,7 +203,7 @@ A monochrome zinc system with a single emerald voice, split across a light paper
 
 ## Typography
 
-**Typeface:** Mona Sans (SIL Open Font License), self-hosted from `/fonts/`: one variable file with weights 200 to 900 and widths 75% to 125%. Fallbacks: Arial resized to Mona Sans's measure for text (`Mona Sans Fallback`) and Arial Bold scaled to the semi-expanded width for display type (`Mona Sans Display Fallback`), then system-ui; with both, the page doesn't move when the webfont swaps in.
+**Typeface:** Archivo (SIL Open Font License), self-hosted from `/fonts/`: one variable face with weights 100 to 900 and widths 62% to 125%, split into a Latin file and a Latin Extended file by unicode-range so most pages load only the first (about 90 KB). Fallbacks: Arial resized to Archivo's measure for text (`Archivo Fallback`) and Arial Bold scaled to the semi-expanded width for display type (`Archivo Display Fallback`), then system-ui; with both, the page doesn't move when the webfont swaps in.
 
 **Character:** One family, worked through its width axis. Display type (each page's h1, the hero headlines, section h2s, big figures) is set semi-expanded, which gives every page a broad, engineered voice; everything a visitor reads or operates is set at the normal width at 400. Hierarchy comes from width, weight and ink as much as from size, so the scale stays short.
 
@@ -218,7 +218,7 @@ A monochrome zinc system with a single emerald voice, split across a light paper
 - **UI** (500): buttons, nav pills and field labels.
 
 ### Named Rules
-**The One Family Rule.** Mona Sans sets everything. Display and section headings are semi-expanded (112.5%); text, titles under 1.75rem and UI stay at the normal width. No second typeface, no third-party font service.
+**The One Family Rule.** Archivo sets everything. Display and section headings are semi-expanded (112.5%); text, titles under 1.75rem and UI stay at the normal width. No second typeface, no third-party font service.
 
 **The Reading Weight Rule.** Running text is 400, never 300: light weights wash out on low-density screens and on the night grounds. Weight steps are 400 (text), 500 (UI), 560 (display) and 600 (headings and labels).
 

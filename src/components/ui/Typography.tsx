@@ -22,7 +22,7 @@ type HeadingProps = ComponentPropsWithRef<'h2'> & {
   as?: HeadingTag;
 };
 
-/** The page h1: display type (Mona Sans semi-expanded, 560), balanced, fluid size. One per page. */
+/** The page h1: display type (Archivo semi-expanded, 560), balanced, fluid size. One per page. */
 export function PageHeading({ tone = 'paper', as = 'h1', className, ...rest }: HeadingProps) {
   // Every allowed tag takes h2's props; typing it as one keeps the ref an HTMLElement.
   const Tag = as as 'h2';

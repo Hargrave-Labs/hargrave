@@ -7,7 +7,7 @@ export type Tone = 'paper' | 'night';
 
 /* ─── Type ─────────────────────────────────────────────────────────── */
 
-/** Each page's h1: display type via .display-heading (index.css), Mona Sans semi-expanded at 560, fluid size. */
+/** Each page's h1: display type via .display-heading (index.css), Archivo semi-expanded at 560, fluid size. */
 export const pageHeadingClass = 'display-heading text-[clamp(2.5rem,1.6rem+3.6vw,4.5rem)]';
 
 /** Every section h2: .section-heading (semi-expanded, 600, tracking -0.022em, leading 1.08), balanced, left-aligned. */
