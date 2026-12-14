@@ -16,8 +16,11 @@ const sanityFile = (hash: string) => `https://cdn.sanity.io/files/ub47w8yp/produ
 // tablets; cardVideoLandscape the same intro on the iPad held sideways (1180 by 820), from lg.
 // Mirari's clips were recorded from its repo's feature/square-booking-link branch. MT
 // Entertainment's, card and case study alike, were recorded from its main at 02dd593 (the
-// Viewfinder hero, finished). Upright cards and case studies on 2026-12-13, sideways cards on
-// 2026-12-14.
+// Viewfinder hero, finished): the case-study chapters on 2026-12-13, and the hero at all four
+// sizes (laptop, iPad upright and sideways, phone) on 2026-12-14 as one take repeated: the
+// lights come on, the strip glides once, and the clip ends with that photo settled in the focus
+// brackets. The strip lands a card or two further back on the narrower screens, so those takes
+// move it on in the dark first; every size shows the same photos and ends on the same one.
 
 /**
  * A clip and its poster: the laptop cut, plus the phone cut when there is one. Posters are
@@ -120,17 +123,17 @@ export const seedProjects: WorkProject[] = [
     description:
       'A cinematic portfolio for a photo and film studio: the studio lights come on, then the work takes over.',
     video: {
-      ...clip(MT, 'card', '8621c4b7aac0389836d796ea31cd1dca2f42814b', '2e0fbfac6ada3d677ad480deb487bf56d3f8bb2b'),
+      ...clip(MT, 'card', '1d8bc63176596c578b5e9c5bd77354bf55ce705c', 'ca68718622debcf3cc3becaea817db7f80840344'),
       intro: intro(MT, 'card-desktop', MT_LIGHTS_ON),
       portraitIntro: intro(MT, 'card-phone', MT_LIGHTS_ON),
     },
     cardVideo: {
-      src: sanityFile('ee6e65646ef75addbe61006b1a363ec7e98f7b94'),
+      src: sanityFile('d17f5e75bf827efca1a44e4d1cf26e8e9207fdc8'),
       poster: `/work/${MT}/card-tablet.jpg`,
       intro: intro(MT, 'card-tablet', MT_LIGHTS_ON),
     },
     cardVideoLandscape: {
-      src: sanityFile('03fb142498906edd8bffbf73373e9fdb085363ef'),
+      src: sanityFile('bcfb6d38f592a6d1254b03652e92bd1f471cd2c0'),
       poster: `/work/${MT}/card-tablet-landscape.jpg`,
       intro: intro(MT, 'card-tablet-landscape', MT_LIGHTS_ON),
     },

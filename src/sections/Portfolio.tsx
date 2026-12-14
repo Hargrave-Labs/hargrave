@@ -99,7 +99,9 @@ export default function Portfolio() {
           const phone = wide && sideways && project.video.portraitSrc ? project.video : undefined;
           return (
             <article key={project.slug}>
+              {/* Keyed on the layout: the scroll tracks the pair or the whole block, set up once per mount */}
               <ContainerScroll
+                key={phone ? 'pair' : 'single'}
                 device={card ? 'tablet' : 'laptop'}
                 landscape={Boolean(sideways)}
                 companion={
