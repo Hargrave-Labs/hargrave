@@ -342,7 +342,7 @@ export default function Giveaway() {
           <Container>
             <LiquidType
               id={statementId}
-              className="display-heading max-w-[13ch] text-[clamp(2.75rem,0.75rem+7.6vw,8.25rem)] leading-[0.98] tracking-[-0.035em] text-ink"
+              className="display-heading max-w-[9.6em] text-[clamp(2.5rem,0.75rem+7.6vw,8.25rem)] leading-[0.98] tracking-[-0.035em] text-ink"
             >
               Winner announced on Christmas Day<span className="text-emerald-600">.</span>
             </LiquidType>
