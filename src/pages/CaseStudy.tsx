@@ -14,6 +14,7 @@ import { subheadingClasses } from '../components/ui/system';
 import { DesktopFrame, PhoneFrame } from '../components/work/DeviceFrame';
 import { LoopVideo } from '../components/work/LoopVideo';
 import { useGSAP } from '../hooks/useGSAP';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useRouteLink } from '../hooks/useRouteLink';
 import { cn, isPlainClick, scrollToSection } from '../lib/utils';
 import { getWork, type WorkProject } from '../lib/work';
@@ -22,6 +23,16 @@ import NotFound from './NotFound';
 gsap.registerPlugin(ScrollTrigger);
 
 const SITE = 'https://hargravelabs.com';
+/** Below Tailwind's md: the walk through shows each part on a phone only. */
+const PHONE = '(max-width: 767px)';
+
+// The night floor under the hero's title, fading in over the 12rem above it. The usual floor
+// leaves a trace of the clip showing through; 'solid' (WorkProject.heroFloor) is full night, for
+// a clip whose own headline and buttons would ghost through behind the title.
+const TITLE_FLOOR = {
+  usual: 'bg-[linear-gradient(to_bottom,rgba(4,6,5,0)_0,rgba(4,6,5,0.78)_7rem,rgba(4,6,5,0.96)_11rem,rgba(4,6,5,0.97)_100%)]',
+  solid: 'bg-[linear-gradient(to_bottom,rgba(4,6,5,0)_0,rgba(4,6,5,0.8)_7rem,rgba(4,6,5,1)_11rem,rgba(4,6,5,1)_100%)]',
+};
 
 // The hero's legibility scrim over the clip: a dark floor under the title (bottom-left) that
 // clears towards the top right, so the site in the clip stays visible above the text.
@@ -102,6 +113,9 @@ export default function CaseStudy() {
   const [projects, setProjects] = useState<WorkProject[] | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const go = useRouteLink();
+  // On a phone each part of the walk through is shown on a phone only: the laptop recording
+  // isn't mounted at all, so neither it nor its poster is downloaded. From md, both side by side.
+  const phone = useMediaQuery(PHONE);
   const briefId = useId();
   const themeId = useId();
   const walkId = useId();
@@ -193,7 +207,10 @@ export default function CaseStudy() {
                   clips it to its rounded edge. */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-[100vw] -top-48 -bottom-[100svh] -z-10 bg-[linear-gradient(to_bottom,rgba(4,6,5,0)_0,rgba(4,6,5,0.78)_7rem,rgba(4,6,5,0.96)_11rem,rgba(4,6,5,0.97)_100%)]"
+                className={cn(
+                  'pointer-events-none absolute -inset-x-[100vw] -top-48 -bottom-[100svh] -z-10',
+                  TITLE_FLOOR[project.heroFloor ?? 'usual']
+                )}
               />
               <h1 id="case-study-heading" className="work-title display-heading text-bone">
                 <span className="block overflow-hidden pb-[0.06em]">
@@ -260,7 +277,8 @@ export default function CaseStudy() {
         )}
 
         {/* The walk through: each part of the site, recorded at laptop and phone sizes, side by
-            side at the same height. */}
+            side at the same height; on a phone, the phone recording alone (or the laptop one
+            for a part recorded only at laptop size). */}
         {project.chapters.length > 0 && (
           <section id="walkthrough" aria-labelledby={walkId} className="mx-4 scroll-mt-28 py-24 lg:py-32">
             <Container>
@@ -291,9 +309,11 @@ export default function CaseStudy() {
                   {/* The phone frame's width keeps both screens the same height: a 16:10 screen
                       beside a 720 by 1558 one, less the frames' 26px of padding and border. */}
                   <div data-reveal className="@container mt-8 flex flex-col items-start gap-4 md:flex-row md:gap-6 lg:mt-10">
-                    <DesktopFrame className="w-full md:max-w-[calc((100cqw-1.5rem-52px)/1.2888+26px)] md:min-w-0 md:flex-1">
-                      <LoopVideo video={chapter.video} orientation="landscape" label={`${chapter.title}, on a laptop`} />
-                    </DesktopFrame>
+                    {!(phone && chapter.video.portraitSrc) && (
+                      <DesktopFrame className="w-full md:max-w-[calc((100cqw-1.5rem-52px)/1.2888+26px)] md:min-w-0 md:flex-1">
+                        <LoopVideo video={chapter.video} orientation="landscape" label={`${chapter.title}, on a laptop`} />
+                      </DesktopFrame>
+                    )}
                     {chapter.video.portraitSrc && (
                       <PhoneFrame className="w-[min(100%,15rem)] shrink-0 md:w-[calc((100cqw-1.5rem-52px)*0.2241+26px)]">
                         <LoopVideo video={chapter.video} orientation="portrait" label={`${chapter.title}, on a phone`} />
@@ -318,7 +338,7 @@ export default function CaseStudy() {
               </Lead>
               <div data-reveal className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
                 <Action href="/#contact" tone="night" onClick={go('/#contact')}>
-                  Book a consult
+                  Get in touch
                 </Action>
                 {next && next.slug !== project.slug && (
                   <TextLink href={`/work/${next.slug}`} tone="night" arrow onClick={go(`/work/${next.slug}`)}>

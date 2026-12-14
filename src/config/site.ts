@@ -1,4 +1,4 @@
-interface NavLink {
+export interface NavLink {
   label: string;
   href: string;
 }
@@ -19,4 +19,12 @@ export const navLinks: NavLink[] = [
   { label: 'Services', href: '#services' },
   { label: 'Portfolio', href: '#portfolio' },
   { label: 'Contact', href: '#contact' },
+];
+
+/** The giveaway's own nav: its sections, in page order. The agency's links stay in its footer. */
+export const giveawayNavLinks: NavLink[] = [
+  { label: 'Prize', href: '#prize' },
+  { label: 'How it works', href: '#how' },
+  { label: 'Work', href: '#portfolio' },
+  { label: 'Questions', href: '#questions' },
 ];

@@ -30,6 +30,25 @@ export const emptyEnquiry: EnquiryValues = {
 /** Every field in form order, so the first error is the first one a visitor meets. */
 export const ENQUIRY_FIELDS: EnquiryField[] = ['first_name', 'last_name', 'email', 'company_size', 'message'];
 
+/* ─── Pre-filling the message ──────────────────────────────────────── */
+
+/**
+ * A window CustomEvent the contact form listens for, with detail { message: string }. It puts
+ * the message in the form's message field when that's still empty (never over what the
+ * visitor typed), and leaves the steps alone. Only a form on the page hears it: send it from
+ * the home page, where the form is (prefillEnquiry does). Ignored once the form has been sent.
+ */
+export const PREFILL_ENQUIRY_EVENT = 'hargrave:prefill-enquiry';
+
+export interface PrefillEnquiryDetail {
+  message: string;
+}
+
+/** Sends PREFILL_ENQUIRY_EVENT: "Book a 15-min intro" fills in the message it implies. */
+export function prefillEnquiry(message: string) {
+  window.dispatchEvent(new CustomEvent<PrefillEnquiryDetail>(PREFILL_ENQUIRY_EVENT, { detail: { message } }));
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The message for one field, or undefined when it's fine. Worded as the Worker words it. */
@@ -66,15 +85,29 @@ export function checkEnquiry(values: EnquiryValues): EnquiryErrors {
 /** The Worker drops a form sent less than 3 seconds after its token was issued as a bot. */
 export const MIN_FILL_MS = 3_000;
 
-/** GET the signed "form opened" timestamp. Null when the Worker can't be reached. */
-export async function fetchStartToken(signal?: AbortSignal): Promise<string | null> {
-  if (!CONTACT_ENDPOINT) return null;
+/** How long to wait before asking again for a start token that didn't come: twice, then give up. */
+const START_RETRY_MS = [600, 1800];
+
+async function requestStartToken(signal?: AbortSignal): Promise<string | null> {
   try {
     const res = await fetch(CONTACT_ENDPOINT, { method: 'GET', signal, headers: { Accept: 'application/json' } });
     const body = (await res.json()) as { ok?: boolean; token?: unknown };
     return body.ok && typeof body.token === 'string' ? body.token : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * GET the signed "form opened" timestamp, asking again (quietly, after a short wait) when it
+ * doesn't come. Null when the Worker still can't be reached.
+ */
+export async function fetchStartToken(signal?: AbortSignal): Promise<string | null> {
+  if (!CONTACT_ENDPOINT) return null;
+  for (let attempt = 0; ; attempt++) {
+    const token = await requestStartToken(signal);
+    if (token || signal?.aborted || attempt >= START_RETRY_MS.length) return token;
+    await new Promise((resolve) => setTimeout(resolve, START_RETRY_MS[attempt]));
   }
 }
 

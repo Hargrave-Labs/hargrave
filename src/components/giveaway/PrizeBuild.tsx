@@ -1,6 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Body, Lead, SectionHeading, Subheading } from '../ui/Typography';
 import { ruleTones } from '../ui/system';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useFitScale, useScrollStage } from '../../hooks/useScrollStage';
 import { previewDomain } from '../../lib/giveaway';
 import { cn } from '../../lib/utils';
 
@@ -26,12 +28,12 @@ const PAGES = ['Home', 'Services', 'About', 'Gallery', 'Contact'];
 
 const bar = 'block rounded-full';
 const DESKTOP = '(min-width: 1024px)';
-const isDesktop = () => window.matchMedia(DESKTOP).matches;
 // Below desktop the picture is drawn at one size and scaled to fit, so its type and spacing shrink
 // with it and nothing spills out of its frame. At 360 by 324 the website (321px tall) fits whole.
 const CANVAS_WIDTH = 360;
 // One easing for every change of state in the picture: it settles, it doesn't bounce.
-const move = 'transition-[transform,opacity,clip-path] duration-[900ms] ease-[var(--ease-smooth)]';
+// Tailwind 4 writes translate-* and scale-* to their own properties, so those are what the transition names.
+const move = 'transition-[translate,scale,opacity,clip-path] duration-[900ms] ease-[var(--ease-smooth)]';
 
 /**
  * "What the winner gets", told as the site being built: the picture stays on screen (beside the
@@ -48,45 +50,12 @@ const move = 'transition-[transform,opacity,clip-path] duration-[900ms] ease-[va
 export function PrizeBuild({ name, headingId }: { name: string; headingId: string }) {
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
-  const [wide, setWide] = useState(isDesktop);
-  const [fit, setFit] = useState(1);
-  const [stage, setStage] = useState(0);
-  const shown = name.trim() || 'Your Business';
-
-  useEffect(() => {
-    const query = window.matchMedia(DESKTOP);
-    const update = () => setWide(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-
-  // Below desktop: scale the picture to its frame, before the first paint and on every resize.
-  useLayoutEffect(() => {
-    const el = frame.current;
-    if (wide || !el) return;
-    const update = () => setFit(el.clientWidth / CANVAS_WIDTH);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [wide]);
-
+  const wide = useMediaQuery(DESKTOP);
+  const fit = useFitScale(frame, CANVAS_WIDTH, !wide);
   // The part of the prize crossing a line is the one shown: just below the middle of the screen on
   // desktop, and the middle of the space under the pinned picture on phones and tablets.
-  useEffect(() => {
-    const parts = root.current?.querySelectorAll<HTMLElement>('[data-stage]');
-    if (!parts?.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setStage(Number((entry.target as HTMLElement).dataset.stage));
-        }
-      },
-      { rootMargin: wide ? '-58% 0px -42% 0px' : '-78% 0px -22% 0px' }
-    );
-    parts.forEach((part) => observer.observe(part));
-    return () => observer.disconnect();
-  }, [wide]);
+  const stage = useScrollStage(root, wide ? '-58% 0px -42% 0px' : '-78% 0px -22% 0px');
+  const shown = name.trim() || 'Your Business';
 
   return (
     <div ref={root} className="grid grid-cols-1 gap-x-8 lg:grid-cols-12">
@@ -120,7 +89,7 @@ export function PrizeBuild({ name, headingId }: { name: string; headingId: strin
               className={cn(
                 move,
                 'absolute top-0 left-0 w-[90%] origin-top-left overflow-hidden rounded-3xl bg-night',
-                stage > 0 && '-translate-x-[2%] scale-[0.88] opacity-80'
+                stage > 0 && '-translate-x-[2%] scale-[0.88]'
               )}
             >
               <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
@@ -248,28 +217,45 @@ export function PrizeBuild({ name, headingId }: { name: string; headingId: strin
           desktop, and on phones the height of the space below the pinned picture (the screen less the
           picture’s 36svh and its 124px of nav, padding and fade). */}
       <div className="lg:col-span-5 lg:row-start-2">
-        {STAGES.map((part, i) => (
-          <article
-            key={part.text}
-            data-stage={i}
-            className={cn(
-              'flex min-h-[calc(64svh-7.75rem)] flex-col justify-center py-8 transition-opacity duration-500 lg:min-h-[72svh] lg:py-10',
-              stage === i ? 'opacity-100' : 'opacity-100 lg:opacity-40'
-            )}
-          >
-            {'figure' in part ? (
-              <p className="flex items-baseline gap-3">
-                <span className="text-[5rem] leading-none font-semibold font-stretch-semi-expanded tracking-[-0.04em] text-ink tabular-nums sm:text-[6.5rem]">
-                  {part.figure}
-                </span>
-                <span className="text-base font-medium text-zinc-600">{part.unit}</span>
-              </p>
-            ) : (
-              <Subheading className="font-stretch-semi-expanded text-[1.75rem] tracking-[-0.02em] sm:text-[2.25rem]">{part.title}</Subheading>
-            )}
-            <Body className="mt-5 max-w-[44ch] text-zinc-700">{part.text}</Body>
-          </article>
-        ))}
+        {STAGES.map((part, i) => {
+          // On desktop the parts not being read step back to Pewter, the lightest tone text takes on
+          // paper (4.7:1), so the one in focus leads without the others dropping below the floor.
+          const dim = wide && stage !== i;
+          const tone = 'transition-colors duration-500';
+          return (
+            <article
+              key={part.text}
+              data-stage={i}
+              className="flex min-h-[calc(64svh-7.75rem)] flex-col justify-center py-8 lg:min-h-[58svh] lg:py-10"
+            >
+              {'figure' in part ? (
+                <p className="flex items-baseline gap-3">
+                  <span
+                    className={cn(
+                      tone,
+                      'text-[5rem] leading-none font-semibold font-stretch-semi-expanded tracking-[-0.04em] tabular-nums sm:text-[6.5rem]',
+                      dim ? 'text-zinc-500' : 'text-ink'
+                    )}
+                  >
+                    {part.figure}
+                  </span>
+                  <span className={cn(tone, 'text-base font-medium', dim ? 'text-zinc-500' : 'text-zinc-600')}>{part.unit}</span>
+                </p>
+              ) : (
+                <Subheading
+                  className={cn(
+                    tone,
+                    'font-stretch-semi-expanded text-[1.75rem] tracking-[-0.02em] sm:text-[2.25rem]',
+                    dim && 'text-zinc-500'
+                  )}
+                >
+                  {part.title}
+                </Subheading>
+              )}
+              <Body className={cn(tone, 'mt-5 max-w-[44ch]', dim ? 'text-zinc-500' : 'text-zinc-700')}>{part.text}</Body>
+            </article>
+          );
+        })}
         <p className={cn('max-w-[62ch] border-t pt-6 text-sm leading-relaxed text-zinc-600', ruleTones.paper)}>
           <span className="font-medium text-ink">Not included: </span>
           Your domain name isn’t part of the prize. After 3 months you can stay on the $99/month plan or cancel, with

@@ -32,8 +32,22 @@ function clip(slug: string, name: string, desktop: string, phone?: string): Work
   };
 }
 
+/**
+ * The opening of a clip that plays once (WorkVideo.intro): public/work/<slug>/<name>-intro.jpg, a
+ * lit frame of the clip, and where playback starts. Mirari's intro draws its car out of a black
+ * screen, so its still is the car once drawn (2.7 s in) and it plays from the start, the drawing
+ * kept. MT Entertainment's opens on 0.45 s of black before the studio lights flicker on, so it
+ * starts on the first lit frame and that frame is its still.
+ */
+const intro = (slug: string, name: string, start?: number) => ({
+  poster: `/work/${slug}/${name}-intro.jpg`,
+  ...(start ? { start } : {}),
+});
+
 const MIRARI = 'mirari-auto-detailing';
 const MT = 'mt-entertainment';
+/** MT Entertainment's intro clips: the first lit frame, in every cut. */
+const MT_LIGHTS_ON = 0.45;
 
 export const seedProjects: WorkProject[] = [
   {
@@ -41,15 +55,23 @@ export const seedProjects: WorkProject[] = [
     title: 'Mirari Auto Detailing',
     description:
       'A night-dark site for a premium mobile detailer, with three clear packages and booking in under a minute.',
-    video: clip(MIRARI, 'card', 'fc6a3cd6682141826314f93ef8725ac5253df960', 'e089fe4c9449036e45fd96ecd3e27a58c1346384'),
+    video: {
+      ...clip(MIRARI, 'card', 'fc6a3cd6682141826314f93ef8725ac5253df960', 'e089fe4c9449036e45fd96ecd3e27a58c1346384'),
+      intro: intro(MIRARI, 'card-desktop'),
+      portraitIntro: intro(MIRARI, 'card-phone'),
+    },
     cardVideo: {
       src: sanityFile('62de213513d4eb30e6d6444a7e65c6235df063f9'),
       poster: `/work/${MIRARI}/card-tablet.jpg`,
+      intro: intro(MIRARI, 'card-tablet'),
     },
     cardVideoLandscape: {
       src: sanityFile('6208684b346d00509f49f6664c9674ad22a4bca4'),
       poster: `/work/${MIRARI}/card-tablet-landscape.jpg`,
+      intro: intro(MIRARI, 'card-tablet-landscape'),
     },
+    // The site's own wordmark, tagline and button sit centred in its hero, behind the title.
+    heroFloor: 'solid',
     brief: [
       'Mirari details cars at the customer’s home: the interior, the exterior or both. They wanted a site that felt as premium as the finish they leave, and that turned a visit into a booking without a phone call.',
       'It had to explain three packages plainly, show real cars they had worked on rather than stock photos, and let the owner change packages, photos, reviews and booking links without us.',
@@ -97,14 +119,20 @@ export const seedProjects: WorkProject[] = [
     title: 'MT Entertainment',
     description:
       'A cinematic portfolio for a photo and film studio: the studio lights come on, then the work takes over.',
-    video: clip(MT, 'card', '8621c4b7aac0389836d796ea31cd1dca2f42814b', '2e0fbfac6ada3d677ad480deb487bf56d3f8bb2b'),
+    video: {
+      ...clip(MT, 'card', '8621c4b7aac0389836d796ea31cd1dca2f42814b', '2e0fbfac6ada3d677ad480deb487bf56d3f8bb2b'),
+      intro: intro(MT, 'card-desktop', MT_LIGHTS_ON),
+      portraitIntro: intro(MT, 'card-phone', MT_LIGHTS_ON),
+    },
     cardVideo: {
       src: sanityFile('ee6e65646ef75addbe61006b1a363ec7e98f7b94'),
       poster: `/work/${MT}/card-tablet.jpg`,
+      intro: intro(MT, 'card-tablet', MT_LIGHTS_ON),
     },
     cardVideoLandscape: {
       src: sanityFile('03fb142498906edd8bffbf73373e9fdb085363ef'),
       poster: `/work/${MT}/card-tablet-landscape.jpg`,
+      intro: intro(MT, 'card-tablet-landscape', MT_LIGHTS_ON),
     },
     liveUrl: 'https://mt-entertainment.com/',
     brief: [

@@ -23,7 +23,7 @@ function onWordmarkClick(e: MouseEvent<HTMLAnchorElement>) {
 
 /**
  * The one footer, on every page: flat on paper, split by hairline rules. The wordmark and
- * description, the section links and Client Login, how to reach us, then the copyright
+ * description, the section links and Client login, how to reach us, then the copyright
  * line with Privacy. Section links go to "#about" on the home page and "/#about" elsewhere.
  */
 export function Footer({ className }: { className?: string }) {
@@ -69,7 +69,7 @@ export function Footer({ className }: { className?: string }) {
               })}
               <li>
                 <a href={portalEntryHref()} className={cn(link, 'font-normal text-emerald-700 hover:text-emerald-800')}>
-                  Client Login
+                  Client login
                 </a>
               </li>
             </ul>

@@ -1,7 +1,8 @@
 // The state behind a one-question-at-a-time form: which step shows, which way the last move
 // went (so the next step rises from below going forward and drops in from above going back),
-// and where keyboard focus lands when the new step appears.
-import { useRef, useState } from 'react';
+// where keyboard focus lands when the new step appears, and the draft kept for the tab.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { clearDraft, draftJson, readDraft, writeDraft, type DraftSpec } from '../../lib/draft';
 
 export type Direction = 1 | -1;
 
@@ -19,8 +20,12 @@ interface GoOptions {
   editing?: boolean;
 }
 
-export function useStepFlow(total: number) {
-  const [index, setIndex] = useState(0);
+/**
+ * The steps of a form whose last step is always "check and send": every other step is one
+ * question. initialIndex opens a restored draft where it left off.
+ */
+export function useStepFlow(total: number, initialIndex = 0) {
+  const [index, setIndex] = useState(() => Math.max(0, Math.min(total - 1, initialIndex)));
   const [direction, setDirection] = useState<Direction>(1);
   const [editing, setEditing] = useState(false);
   const focus = useRef<FocusRequest>({ pending: false });
@@ -44,6 +49,8 @@ export function useStepFlow(total: number) {
   return {
     index,
     total,
+    /** The questions before the last step, which checks the answers and sends. */
+    questions: total - 1,
     direction,
     editing,
     focus,
@@ -66,6 +73,44 @@ export type StepFlow = ReturnType<typeof useStepFlow>;
 export function stepOf<F extends string>(steps: readonly { fields: readonly F[] }[], field: F) {
   const i = steps.findIndex((step) => step.fields.includes(field));
   return i === -1 ? steps.length - 1 : i;
+}
+
+/**
+ * Where a restored draft picks up: the step it was on, or the first step with an answer that
+ * still fails its check if that comes sooner, so a draft never skips past a question.
+ */
+export function resumeStep<F extends string>(
+  steps: readonly { fields: readonly F[] }[],
+  saved: number,
+  failing: (field: F) => boolean
+) {
+  const last = steps.length - 1;
+  const open = steps.findIndex((step) => step.fields.some(failing));
+  return Math.max(0, Math.min(saved, open === -1 ? last : open, last));
+}
+
+/** The draft this tab kept for the form, read once as it mounts; null when there's none. */
+export function useSavedDraft<V extends object>(spec: DraftSpec<V>) {
+  const [draft] = useState(() => readDraft(spec.key, spec.fields, spec.empty));
+  return draft;
+}
+
+/**
+ * Mirrors the form's answers and step to this tab's sessionStorage as they change. Returns
+ * the function to call once the form is sent: it removes the draft, and nothing is written
+ * after it.
+ */
+export function useDraftMirror<V extends object>(spec: DraftSpec<V>, values: V, step: number) {
+  const { key, fields, empty } = spec;
+  const done = useRef(false);
+  const json = draftJson(fields, values, step, empty);
+  useEffect(() => {
+    if (!done.current) writeDraft(key, json);
+  }, [key, json]);
+  return useCallback(() => {
+    done.current = true;
+    clearDraft(key);
+  }, [key]);
 }
 
 /** "Cmd" on a Mac, "Ctrl" elsewhere: the key that sends a long answer on with Enter. */

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/utils';
 
 export interface AuroraGlowProps {
@@ -45,12 +46,31 @@ const FULL = [
  * world as the hero's WebGL shader at a fraction of the cost. Every NightBand carries it,
  * and AuroraShader falls back to it without WebGL. It fills its positioned parent and is
  * decorative. The drift is transform-only, and it holds still under reduced motion (index.css).
+ *
+ * Two things keep it cheap. Each blob is a drifting layer holding a blurred child rather than one
+ * element that both drifts and blurs: the blur is then drawn once into the layer's pixels, where
+ * on the drifting element itself the browser redraws the blur every frame (in Chrome, about
+ * three times the compositor's work). The picture is the same, since a blur is applied before
+ * the element's transform either way. And the drift runs only while the band is on screen.
  */
 export function AuroraGlow({ className, gated = true, intensity = 1 }: AuroraGlowProps) {
   const blobs = gated ? GATED : FULL;
   const opacity = Math.min(1, Math.max(0, intensity));
+  const ref = useRef<HTMLDivElement>(null);
+  // Off screen the drift pauses where it is (and gives up its layer), and picks up from there.
+  const [onScreen, setOnScreen] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       className={cn('pointer-events-none absolute inset-0 block overflow-hidden', className)}
       style={opacity < 1 ? { opacity } : undefined}
@@ -59,8 +79,14 @@ export function AuroraGlow({ className, gated = true, intensity = 1 }: AuroraGlo
         <div
           key={blob.drift}
           className={cn('absolute', blob.drift)}
-          style={{ inset: '-25%', background: blob.background, filter: `blur(${blob.blur}px)` }}
-        />
+          style={{
+            inset: '-25%',
+            animationPlayState: onScreen ? 'running' : 'paused',
+            willChange: onScreen ? undefined : 'auto',
+          }}
+        >
+          <div className="absolute inset-0" style={{ background: blob.background, filter: `blur(${blob.blur}px)` }} />
+        </div>
       ))}
     </div>
   );

@@ -1,10 +1,15 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
-import Home from './pages/Home';
-import Privacy from './pages/Privacy';
-import NotFound from './pages/NotFound';
 import { isPortalHost } from './portal/routes';
 
+// Every page loads on its own, so a page carries only its own code: the privacy policy and the
+// not-found page don't download the home page's sections, nor start GSAP's ScrollTrigger (which
+// keeps a requestAnimationFrame loop running once registered). The build starts each page's
+// chunk alongside the app's own script (vite.config.ts, routePreload), so this costs no extra
+// round trip.
+const Home = lazy(() => import('./pages/Home'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 const PortalApp = lazy(() => import('./portal/PortalApp'));
 // The giveaway is reached from ads, so its pages load on their own rather than with the home page.
 const Giveaway = lazy(() => import('./pages/Giveaway'));
@@ -19,7 +24,8 @@ const portalFallback = (
   }}>Loading…</div>
 );
 
-// The marketing pages that load on their own: paper, empty, while the chunk arrives.
+// The marketing pages while their chunk arrives: paper, empty, as the page is before the app
+// starts, so nothing shifts when the page replaces it.
 const pageFallback = <div className="min-h-screen bg-surface" />;
 
 // On the app subdomain the portal lives at the root, so an old /portal/* link should
@@ -49,13 +55,13 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/" element={<Suspense fallback={pageFallback}><Home /></Suspense>} />
+        <Route path="/privacy" element={<Suspense fallback={pageFallback}><Privacy /></Suspense>} />
         <Route path="/giveaway" element={<Suspense fallback={pageFallback}><Giveaway /></Suspense>} />
         <Route path="/giveaway/terms" element={<Suspense fallback={pageFallback}><GiveawayTerms /></Suspense>} />
         <Route path="/work/:slug" element={<Suspense fallback={pageFallback}><CaseStudy /></Suspense>} />
         <Route path="/portal/*" element={<Suspense fallback={portalFallback}><PortalApp /></Suspense>} />
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<Suspense fallback={pageFallback}><NotFound /></Suspense>} />
       </Routes>
     </BrowserRouter>
   );

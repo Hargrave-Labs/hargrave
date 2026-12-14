@@ -9,9 +9,23 @@ import {
   fieldInvalidTones,
   fieldLabelClass,
   fieldLabelTones,
+  headingTones,
   mutedTones,
   type Tone,
 } from './system';
+
+/**
+ * An invalid control's frame, on top of fieldInvalidTones: the border doubles to 2px in the
+ * heading ink (ink on paper, bone on night), and the padding gives back the extra pixel so the
+ * text doesn't move. It stays visible under the emerald focus ring, so a field with an error
+ * never looks like one that's only focused.
+ */
+const invalidFrameTones: Record<Tone, string> = {
+  paper: 'border-2 border-ink px-[15px]',
+  night: 'border-2 border-bone px-[15px]',
+};
+/** The checkbox's version: the same 2px border, no padding to give back. */
+const invalidBoxTones: Record<Tone, string> = { paper: 'border-2 border-ink', night: 'border-2 border-bone' };
 
 interface FieldOwnProps {
   /** The visible label, tied to the control. */
@@ -115,14 +129,15 @@ function ValidTick({ tone, shown }: { tone: Tone; shown: boolean }) {
 }
 
 /**
- * A field's error: a stroked alert icon and the message, in the label's ink. No red: the
- * site's one hue is emerald, so the message, the icon and a firmer border carry the state.
+ * A field's error: a stroked alert icon and the message at 16px in the heading ink (ink on
+ * paper, bone on night). No red: the site's one hue is emerald, so the message, the icon and
+ * the 2px border carry the state.
  */
-function FieldError({ id, tone, children }: { id: string; tone: Tone; children: ReactNode }) {
+export function FieldError({ id, tone, children }: { id: string; tone: Tone; children: ReactNode }) {
   return (
-    <p id={id} className={cn('mt-2 flex items-start gap-2 text-sm', fieldLabelTones[tone])}>
+    <p id={id} className={cn('mt-2 flex items-start gap-2 text-base leading-6', headingTones[tone])}>
       <svg
-        className="mt-0.5 h-4 w-4 shrink-0"
+        className="mt-0.5 size-5 shrink-0"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -139,7 +154,8 @@ function FieldError({ id, tone, children }: { id: string; tone: Tone; children: 
 
 /**
  * The one form field: a visible label above a 48px control with a 1px border, rounded-xl,
- * and the emerald ring on focus. tone picks the ground: white on paper (default), a faint
+ * and the emerald ring on focus. With an error the border doubles to 2px in the heading ink,
+ * under the ring when focused. tone picks the ground: white on paper (default), a faint
  * lift on night. `as` picks the control:
  * 'input' (default), 'select' (with its options as children) or 'textarea'. Every other
  * prop (name, type, required, placeholder, defaultValue, rows, ref...) goes to the control.
@@ -150,7 +166,13 @@ export function Field(props: FieldProps) {
   const id = props.id ?? generatedId;
   const tone = props.tone ?? 'paper';
   const described = describedBy(id, props.hint, props.error);
-  const controlClass = cn(fieldControlClass, fieldControlTones[tone], props.error && fieldInvalidTones[tone]);
+  const invalid = Boolean(props.error);
+  const controlClass = cn(
+    fieldControlClass,
+    fieldControlTones[tone],
+    invalid && fieldInvalidTones[tone],
+    invalid && invalidFrameTones[tone]
+  );
 
   let control: ReactNode;
   if (props.as === 'select') {
@@ -160,7 +182,7 @@ export function Field(props: FieldProps) {
           {...controlProps(props)}
           id={id}
           {...described}
-          className={cn(controlClass, 'cursor-pointer appearance-none pr-11', props.controlClassName)}
+          className={cn(controlClass, 'cursor-pointer appearance-none pr-11', invalid && 'pr-[43px]', props.controlClassName)}
         />
         <Chevron tone={tone} />
       </div>
@@ -171,7 +193,7 @@ export function Field(props: FieldProps) {
         {...controlProps(props)}
         id={id}
         {...described}
-        className={cn(controlClass, 'resize-y py-3 leading-relaxed', props.controlClassName)}
+        className={cn(controlClass, 'resize-y py-3 leading-relaxed', invalid && 'py-[11px]', props.controlClassName)}
       />
     );
   } else if (props.valid === undefined) {
@@ -190,7 +212,7 @@ export function Field(props: FieldProps) {
           {...controlProps(props)}
           id={id}
           {...described}
-          className={cn(controlClass, 'pr-12', props.controlClassName)}
+          className={cn(controlClass, 'pr-12', invalid && 'pr-[47px]', props.controlClassName)}
         />
         <ValidTick tone={tone} shown={props.valid} />
       </div>
@@ -238,7 +260,12 @@ export function CheckboxField({ label, hint, error, className, tone = 'paper', i
             type="checkbox"
             id={id}
             {...describedBy(id, hint, error)}
-            className={cn(checkboxControlClass, checkboxControlTones[tone], error && fieldInvalidTones[tone])}
+            className={cn(
+              checkboxControlClass,
+              checkboxControlTones[tone],
+              error && fieldInvalidTones[tone],
+              error && invalidBoxTones[tone]
+            )}
           />
           <svg
             className={cn(

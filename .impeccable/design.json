@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T02:37:41+00:00",
+  "generatedAt": "2026-12-14T05:00:00Z",
   "title": "Design System: Hargrave Labs",
   "extensions": {
     "colorMeta": {
@@ -240,17 +240,21 @@
         "displayName": "Display (hero)",
         "purpose": "The hero headline only; reveals line by line from behind a mask."
       },
+      "statement": {
+        "displayName": "Statement",
+        "purpose": "One section h2 set as the page’s loudest line: the home closing call to action and the giveaway’s winner date."
+      },
       "headline": {
         "displayName": "Headline",
         "purpose": "Every section h2, left-aligned."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Card and discipline titles, privacy section headings."
+        "purpose": "Build-along steps, form questions and card titles; at 1.75rem or more it takes the display width."
       },
       "title-sm": {
         "displayName": "Title Small",
-        "purpose": "Compact card titles and numbered step titles."
+        "purpose": "Compact card titles and FAQ questions."
       },
       "lead": {
         "displayName": "Lead",
@@ -279,16 +283,11 @@
       {
         "name": "ease-smooth",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Larger moves."
-      },
-      {
-        "name": "ease-in-out",
-        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
-        "purpose": "Symmetric transitions."
+        "purpose": "Larger moves, and every build-along state change."
       },
       {
         "name": "reveal",
-        "value": "y 16-24px + opacity, 0.8s power3.out, stagger 0.1-0.12s, once",
+        "value": "y 16-24px + opacity, 0.8s power3.out, stagger 0.1-0.12s, once ; finishes at once when keyboard focus lands inside",
         "purpose": "Every scroll reveal."
       },
       {
@@ -299,7 +298,7 @@
       {
         "name": "press",
         "value": "scale 0.97, 150ms ease-out",
-        "purpose": "Press feedback on pills and links."
+        "purpose": "Press feedback on buttons (the pill through scale); links do not press."
       },
       {
         "name": "aurora-drift",
@@ -310,6 +309,26 @@
         "name": "intro-morph",
         "value": "clip-path inset(0 round 0) -> the hero's rect and 40px radius",
         "purpose": "The intro shrinking into the hero."
+      },
+      {
+        "name": "build-along",
+        "value": "translate, scale, opacity, clip-path (colour for a styling step); leaving 200ms ease-out with no delay, arriving 80ms later over 800ms ease-smooth; parts inside a shown layer 700ms; staggers only as a group arrives",
+        "purpose": "The pinned picture changing state as each step crosses the line (58% desktop, 78% phones): giveaway prize, Services disciplines."
+      },
+      {
+        "name": "diagram-light",
+        "value": "tiles opacity 0.3 -> 1 (0.3s power2.out), lines drawn by stroke-dashoffset (0.4s power1.out), AI tile scale 0.92 -> 1 with its glow, ticks pop (back.out); about 2s, once; then flow-pulse 1.4s x3 and the orbit turning once, under 5s",
+        "purpose": "The About automation diagram lighting from its inputs through the AI tile to its tools, then pulses running along the lines three times before it rests."
+      },
+      {
+        "name": "intro-hurry",
+        "value": "timeScale 5 on the first key, click, wheel or touch",
+        "purpose": "Lets a visitor skip through the home intro."
+      },
+      {
+        "name": "countdown-roll",
+        "value": "each changed digit rolls, every second",
+        "purpose": "The giveaway countdown; the one loop besides the aurora, still under reduced motion."
       }
     ],
     "breakpoints": [
@@ -333,7 +352,7 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "The one pill per moment on paper: Ink, white text, arrow that slides on hover.",
-      "html": "<button class=\"ds-action\">Start a Conversation <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button>",
+      "html": "<button class=\"ds-action\">Get in touch <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button>",
       "css": ".ds-action { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; font-family: 'Archivo', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1); background: var(--color-ink, #18181b); color: #fff; } .ds-action:hover { background: #27272a; } .ds-action:hover svg { translate: 2px 0; } .ds-action:active { scale: 0.97; } .ds-action:focus-visible { outline: 2px solid #059669; outline-offset: 4px; } .ds-action svg { transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1); }"
     },
     {
@@ -341,7 +360,7 @@
       "kind": "button",
       "refersTo": "button-primary-night",
       "description": "The pill on the hero and in night bands: Bone with Night text.",
-      "html": "<div class=\"ds-night-wrap\"><button class=\"ds-action-night\">Book a consult <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button></div>",
+      "html": "<div class=\"ds-night-wrap\"><button class=\"ds-action-night\">Get in touch <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button></div>",
       "css": ".ds-night-wrap { background: var(--color-night, #0a0b0a); padding: 32px; border-radius: 24px; } .ds-action-night { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; font-family: 'Archivo', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1); background: var(--color-bone, #f4f5f2); color: var(--color-night, #0a0b0a); } .ds-action-night:hover { background: #fff; } .ds-action-night:hover svg { translate: 2px 0; } .ds-action-night:active { scale: 0.97; } .ds-action-night:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 4px; } .ds-action-night svg { transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1); }"
     },
     {
@@ -412,7 +431,7 @@
       "One typeface, Archivo: display type set semi-expanded, everything else at its normal width.",
       "No eyebrows above headings, and no status callouts, badges or chips.",
       "Heroes that fit the first screen on every device, and nothing that scrolls sideways on its own.",
-      "Motion that settles: reveals rise 16 to 24px over 0.8s and stop; nothing loops except the aurora."
+      "Motion that settles: reveals rise 16 to 24px over 0.8s and stop; build-along pictures change state as their steps scroll past; nothing loops except the aurora and the giveaway countdown’s seconds."
     ],
     "rules": [
       {

@@ -39,7 +39,7 @@ export default function RequestList() {
             <li key={r.id}>
               <Link
                 to={portalPath(`/requests/${r.id}`)}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/30 hover:bg-white/[0.05]"
+                className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 transition-[translate,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-emerald-500/30 hover:bg-white/[0.05]"
               >
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-brand-500">

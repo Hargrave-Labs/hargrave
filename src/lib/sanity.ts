@@ -1,5 +1,7 @@
+// Loaded on demand (src/lib/work.ts imports it dynamically), so the Sanity client and the image
+// URL builder stay out of the bundle every page loads.
 import { createClient } from '@sanity/client';
-import imageUrlBuilder, { type SanityImageSource } from '@sanity/image-url';
+import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url';
 
 export const sanityClient = createClient({
   projectId: 'ub47w8yp',
@@ -12,7 +14,7 @@ export const sanityClient = createClient({
   maxRetries: 0,
 });
 
-const builder = imageUrlBuilder(sanityClient);
+const builder = createImageUrlBuilder(sanityClient);
 
 export function urlFor(source: SanityImageSource) {
   return builder.image(source);

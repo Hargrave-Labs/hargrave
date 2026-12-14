@@ -1,5 +1,8 @@
-import { getPortfolioProjects, urlFor, type SanityPortfolioProject } from './sanity';
+import type { SanityPortfolioProject } from './sanity';
 import { seedProjects } from '../data/work';
+
+/** The Sanity client and image builder, loaded only when the projects are first asked for. */
+type SanityModule = typeof import('./sanity');
 
 /** A looping, muted clip: a landscape cut for wide screens and, when there is one, a portrait cut for phones. */
 export interface WorkVideo {
@@ -14,6 +17,22 @@ export interface WorkVideo {
    */
   still?: string;
   portraitStill?: string;
+  /** For a clip that plays once: its opening (see ClipIntro), for the landscape cut and the portrait cut. */
+  intro?: ClipIntro;
+  portraitIntro?: ClipIntro;
+}
+
+/**
+ * How a clip that plays once opens. A site's intro can start on a dark screen (Mirari's draws its
+ * car out of black), which reads as a broken player before it plays: `poster` is a lit frame of
+ * the clip's own, a static file of the site's, shown until the clip is moving. `start` (seconds)
+ * skips a dark lead-in that holds nothing, so playback opens on that frame; with it, `poster`
+ * should be the frame at `start`. The clip's poster (its last frame) stays the still for when it
+ * can't play.
+ */
+export interface ClipIntro {
+  poster: string;
+  start?: number;
 }
 
 /** One stop on the case study's walk through the site: what it does, and the clip that shows it. */
@@ -40,6 +59,12 @@ export interface WorkProject {
   cardVideo?: WorkVideo;
   /** The card's clip from lg: the same intro on the iPad held sideways (1180 by 820), and its last frame. Only with `cardVideo`. */
   cardVideoLandscape?: WorkVideo;
+  /**
+   * The case study's hero over its clip. 'solid' takes the night floor under the title to full
+   * strength, for a clip whose own headline and buttons land behind the title (Mirari's centred
+   * hero): a trace of them shows through the usual floor. Default: the usual floor.
+   */
+  heroFloor?: 'solid';
   /** The live site, when it is still published. */
   liveUrl?: string;
   /** What the client needed, in paragraphs. */
@@ -70,8 +95,9 @@ function paragraphs(text: string | undefined) {
     .filter(Boolean);
 }
 
-function image(source: SanityPortfolioProject['poster'], width: number) {
-  return source ? urlFor(source).width(width).auto('format').quality(80).url() : undefined;
+function imageFrom(urlFor: SanityModule['urlFor']) {
+  return (source: SanityPortfolioProject['poster'], width: number) =>
+    source ? urlFor(source).width(width).auto('format').quality(80).url() : undefined;
 }
 
 /** The bundled clip's posters, which are static files, as the stills for a clip that comes from Sanity. */
@@ -80,7 +106,13 @@ function stills(seed: WorkVideo | undefined) {
 }
 
 /** A project from Sanity, its case study filled in from the bundled copy where the document leaves it empty. */
-function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProject): WorkProject | null {
+function fromSanity(
+  doc: SanityPortfolioProject,
+  slug: string,
+  urlFor: SanityModule['urlFor'],
+  seed?: WorkProject
+): WorkProject | null {
+  const image = imageFrom(urlFor);
   const poster = image(doc.poster, 1600) ?? seed?.video.poster;
   if (!doc.video || !poster) return null;
   const cardPoster = image(doc.cardPoster, 1000);
@@ -113,6 +145,9 @@ function fromSanity(doc: SanityPortfolioProject, slug: string, seed?: WorkProjec
     title: doc.title,
     description: doc.description,
     liveUrl: doc.websiteUrl || undefined,
+    // The floor answers the client site's own layout, not one recording of it. The intros are
+    // frames and times of the bundled recordings, so they stay with those.
+    heroFloor: seed?.heroFloor,
     video: {
       src: doc.video,
       poster,
@@ -154,6 +189,7 @@ const SANITY_TIMEOUT_MS = 4000;
  */
 async function loadWork(): Promise<WorkProject[]> {
   let docs: SanityPortfolioProject[];
+  let sanity: SanityModule;
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
@@ -163,7 +199,12 @@ async function loadWork(): Promise<WorkProject[]> {
     }, SANITY_TIMEOUT_MS);
   });
   try {
-    docs = await Promise.race([getPortfolioProjects(controller.signal), timeout]);
+    // The client's chunk counts against the same wait as the request itself.
+    const query = import('./sanity').then((module) => {
+      sanity = module;
+      return module.getPortfolioProjects(controller.signal);
+    });
+    docs = await Promise.race([query, timeout]);
   } catch {
     return seedProjects;
   } finally {
@@ -173,7 +214,7 @@ async function loadWork(): Promise<WorkProject[]> {
   const projects = docs.map((doc) => {
     const slug = doc.slug || slugify(doc.title);
     const seed = seedProjects.find((s) => s.slug === slug);
-    return (doc.video ? fromSanity(doc, slug, seed) : null) ?? seed ?? null;
+    return (doc.video ? fromSanity(doc, slug, sanity.urlFor, seed) : null) ?? seed ?? null;
   });
   return projects.filter((p): p is WorkProject => p !== null);
 }

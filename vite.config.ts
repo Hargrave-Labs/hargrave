@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin, type Rollup } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -28,7 +28,7 @@ const ROUTE_HEADS: RouteHead[] = [
   {
     file: 'giveaway.html',
     path: '/giveaway',
-    title: 'Win a free website | Hargrave Labs',
+    title: 'Win a new website for your business | Hargrave Labs',
     description:
       'One Australian business wins a new website from Hargrave Labs, with the setup and first 3 months on us. Entries close Wednesday 23 December.',
     image: GIVEAWAY_IMAGE,
@@ -124,6 +124,83 @@ function routeHtml(routes: RouteHead[]): Plugin {
   };
 }
 
+interface RouteChunk {
+  /** A regular expression the page's path must match; the first match wins. */
+  path: string;
+  /** The page's module, which App.tsx loads lazily. */
+  page: string;
+  /** Modules the page imports on demand straight away (a case study's data needs Sanity first). */
+  also?: string[];
+}
+
+/**
+ * The pages' chunks, in App.tsx's route order. Not on the portal's own host, where the portal is
+ * the whole site. Anything else on the marketing host is the not-found page, except the portal.
+ */
+const ROUTE_CHUNKS: RouteChunk[] = [
+  { path: '^/$', page: 'src/pages/Home.tsx' },
+  { path: '^/privacy/?$', page: 'src/pages/Privacy.tsx' },
+  { path: '^/giveaway/?$', page: 'src/pages/Giveaway.tsx' },
+  { path: '^/giveaway/terms/?$', page: 'src/pages/GiveawayTerms.tsx' },
+  { path: '^/work/[^/]+/?$', page: 'src/pages/CaseStudy.tsx', also: ['src/lib/sanity.ts'] },
+  { path: '^/(?!portal(/|$))', page: 'src/pages/NotFound.tsx' },
+];
+const PORTAL_HOSTS = ['app.hargravelabs.com'];
+
+/**
+ * App.tsx loads every page lazily, so a page's code would only be asked for once the app's own
+ * script had downloaded and run: a round trip after it. This adds a small inline script to the
+ * built index.html (and so to its route copies) that reads the address and starts the page's
+ * chunk, and the chunks it imports, alongside the app's script with <link rel="modulepreload">.
+ * index.html also answers every address Cloudflare has no file for (single-page mode), so the
+ * script carries the whole table.
+ */
+function routePreload(routes: RouteChunk[]): Plugin {
+  return {
+    name: 'hargrave:route-preload',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const bundle = ctx.bundle;
+        if (!bundle || !ctx.chunk) return html;
+        const chunks = Object.values(bundle).filter((c): c is Rollup.OutputChunk => c.type === 'chunk');
+        const byModule = (id: string) => chunks.find((c) => c.facadeModuleId?.replace(/\\/g, '/').endsWith(`/${id}`));
+        // A chunk and every chunk it imports statically, by file name.
+        const closure = (chunk: Rollup.OutputChunk, into = new Set<string>()) => {
+          if (into.has(chunk.fileName)) return into;
+          into.add(chunk.fileName);
+          for (const file of chunk.imports) {
+            const dep = bundle[file];
+            if (dep?.type === 'chunk') closure(dep, into);
+          }
+          return into;
+        };
+        // What the page already loads with the app's script.
+        const loaded = closure(ctx.chunk);
+        const table = routes.map((route) => {
+          const files = new Set<string>();
+          for (const id of [route.page, ...(route.also ?? [])]) {
+            const chunk = byModule(id);
+            if (!chunk) throw new Error(`route-preload: no chunk for ${id}`);
+            closure(chunk, files);
+          }
+          return [route.path, [...files].filter((f) => !loaded.has(f)).map((f) => `/${f}`)];
+        });
+        const script =
+          `(function(h,p,t){if(${JSON.stringify(PORTAL_HOSTS)}.indexOf(h)>=0)return;` +
+          `for(var i=0;i<t.length;i++)if(new RegExp(t[i][0]).test(p)){` +
+          `t[i][1].forEach(function(f){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=f;document.head.appendChild(l)});return}` +
+          `})(location.hostname,location.pathname,${JSON.stringify(table)})`;
+        return {
+          html,
+          tags: [{ tag: 'script', children: script, injectTo: 'head' }],
+        };
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cloudflare(), routeHtml(ROUTE_HEADS)],
+  plugins: [react(), tailwindcss(), cloudflare(), routePreload(ROUTE_CHUNKS), routeHtml(ROUTE_HEADS)],
 })
