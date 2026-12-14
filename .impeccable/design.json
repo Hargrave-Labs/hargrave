@@ -329,6 +329,11 @@
         "name": "countdown-roll",
         "value": "each changed digit rolls, every second",
         "purpose": "The giveaway countdown; the one loop besides the aurora, still under reduced motion."
+      },
+      {
+        "name": "statement-ripple",
+        "value": "SVG feTurbulence + feDisplacementMap, scale from pointer speed (max 44), decays x0.93 a frame; fine pointers only, off under reduced motion",
+        "purpose": "The statement-size lines (giveaway \"Winner announced on Christmas Day\", home closing \"Let’s build something exceptional\") rippling under the pointer, then settling to crisp text."
       }
     ],
     "breakpoints": [
