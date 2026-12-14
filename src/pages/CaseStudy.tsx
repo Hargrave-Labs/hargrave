@@ -85,7 +85,7 @@ function NoteList({ notes, tone }: { notes: WorkProject['facts']; tone: 'paper' 
           <dt className={cn(subheadingClasses.sm, tone === 'paper' ? 'text-ink' : 'text-bone')}>{note.label}</dt>
           <dd
             className={cn(
-              'mt-2 max-w-[42ch] text-sm leading-relaxed font-light text-pretty',
+              'mt-2 max-w-[42ch] text-sm leading-relaxed text-pretty',
               tone === 'paper' ? 'text-zinc-600' : 'text-white/65'
             )}
           >

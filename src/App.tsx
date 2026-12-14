@@ -15,7 +15,7 @@ const CaseStudy = lazy(() => import('./pages/CaseStudy'));
 const portalFallback = (
   <div style={{
     minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#050706', color: 'rgba(255,255,255,0.6)', fontFamily: 'Inter, system-ui, sans-serif',
+    background: '#050706', color: 'rgba(255,255,255,0.6)', fontFamily: "'Mona Sans', 'Mona Sans Fallback', system-ui, sans-serif",
   }}>Loading…</div>
 );
 

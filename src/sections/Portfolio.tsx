@@ -87,7 +87,7 @@ export default function Portfolio({ preload = 'idle' }: { preload?: 'idle' | 'ne
         {/* Each project: the title and the way into its case study, and under them the site's
             intro settling on its hero, played once in an iPad tilting flat as it scrolls in.
             Phones and tablets show the iPad upright with the upright clip; from lg it lies on its
-            side with the sideways clip, when the project has one. Without card clips it's the
+            side with the sideways clip, when the project has one. Without card clips it’s the
             laptop frame and the hero video. When the clips download is set by `preload`, above. */}
         {projects.map((project) => {
           const href = `/work/${project.slug}`;

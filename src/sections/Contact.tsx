@@ -117,7 +117,7 @@ export default function Contact() {
               >
                 <IconTile path={ICONS.check} tone="night" className="text-emerald-300" />
                 <Subheading tone="night" className="mt-5">Message Sent</Subheading>
-                <Body tone="night" className="mt-2">We'll be in touch within 24 hours.</Body>
+                <Body tone="night" className="mt-2">We’ll be in touch within 24 hours.</Body>
               </div>
             ) : (
               <ContactForm onSent={() => setSubmitted(true)} />

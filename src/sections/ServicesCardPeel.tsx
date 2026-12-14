@@ -30,15 +30,15 @@ interface DisciplineContent {
 
 const webSteps: Step[] = [
   { num: '01', title: 'Discovery & Strategy', desc: 'We audit your digital presence, map user journeys, and define measurable KPIs before a single pixel is placed.' },
-  { num: '02', title: 'Design & Prototype', desc: 'Pixel-perfect UI with interactive prototypes you can click through — so you feel the product before we build it.' },
+  { num: '02', title: 'Design & Prototype', desc: 'Pixel-perfect UI with interactive prototypes you can click through\u00a0— so you feel the product before we build it.' },
   { num: '03', title: 'Develop & Ship', desc: 'Production-grade React, Next.js, and headless CMS builds optimised for Core Web Vitals and SEO from day one.' },
   { num: '04', title: 'Launch & Optimise', desc: 'Ship confidently with CI/CD pipelines, then iterate using real-time analytics and A/B testing.' },
 ];
 
 const aiSteps: Step[] = [
-  { num: '01', title: 'Workflow Audit', desc: "We identify the manual, repetitive tasks draining your team's time and map them to automation opportunities." },
-  { num: '02', title: 'Solution Architecture', desc: 'Custom AI pipelines designed around your data — from document processing to intelligent customer routing.' },
-  { num: '03', title: 'Build & Integrate', desc: 'Production-ready automation deployed into your existing stack — Slack, CRM, ERP, or bespoke internal tools.' },
+  { num: '01', title: 'Workflow Audit', desc: "We identify the manual, repetitive tasks draining your team’s time and map them to automation opportunities." },
+  { num: '02', title: 'Solution Architecture', desc: 'Custom AI pipelines designed around your data\u00a0— from document processing to intelligent customer routing.' },
+  { num: '03', title: 'Build & Integrate', desc: 'Production-ready automation deployed into your existing stack\u00a0— Slack, CRM, ERP, or bespoke internal tools.' },
   { num: '04', title: 'Monitor & Scale', desc: 'Continuous performance tracking with human-in-the-loop oversight, scaling workflows as your business grows.' },
 ];
 
@@ -46,16 +46,16 @@ const webContent: DisciplineContent = {
   id: 'services-web',
   label: 'Web Development',
   title: 'Bespoke websites that convert and scale.',
-  desc: 'From high-converting landing pages to complex web applications, we build digital experiences that rank, engage, and drive revenue — engineered for performance from the ground up.',
+  desc: 'From high-converting landing pages to complex web applications, we build digital experiences that rank, engage, and drive revenue\u00a0— engineered for performance from the ground up.',
   steps: webSteps,
-  note: 'Every site ships with responsive design across all breakpoints, and SEO-ready architecture — no shortcuts.',
+  note: 'Every site ships with responsive design across all breakpoints, and SEO-ready architecture\u00a0— no shortcuts.',
 };
 
 const aiContent: DisciplineContent = {
   id: 'services-ai',
   label: 'AI Automation',
   title: 'Intelligent automation that works while you sleep.',
-  desc: 'We design and deploy AI-powered workflows that eliminate busywork, reduce errors, and free your team to focus on high-value decisions — not data entry.',
+  desc: 'We design and deploy AI-powered workflows that eliminate busywork, reduce errors, and free your team to focus on high-value decisions\u00a0— not data entry.',
   steps: aiSteps,
 };
 

@@ -186,7 +186,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
     return turnstileToken.current;
   };
 
-  const genericError = `That didn't go through. Please try again, or email us at ${siteConfig.email}.`;
+  const genericError = `That didn’t go through. Please try again, or email us at ${siteConfig.email}.`;
 
   useImperativeHandle(ref, () => ({
     begin: () => {
@@ -239,7 +239,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
     try {
       const token = await readyTurnstileToken();
       if (!token) {
-        showFormError("We couldn't confirm you're a person yet. Complete the check above the button, then try again.");
+        showFormError("We couldn’t confirm you’re a person yet. Complete the check above the button, then try again.");
         return;
       }
       let started = await readyStartToken();
@@ -312,7 +312,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
       question = (
         <Field
           tone="night"
-          label="What's your business called?"
+          label="What’s your business called?"
           labelClassName={questionClass}
           id={fieldId('business_name')}
           name="business_name"
@@ -330,7 +330,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
       question = (
         <Field
           tone="night"
-          label="And what's your name?"
+          label="And what’s your name?"
           labelClassName={questionClass}
           id={fieldId('contact_name')}
           name="contact_name"
@@ -348,7 +348,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
       question = (
         <Field
           tone="night"
-          label={name ? `Thanks, ${name}. What's your mobile number?` : "What's your mobile number?"}
+          label={name ? `Thanks, ${name}. What’s your mobile number?` : "What’s your mobile number?"}
           labelClassName={questionClass}
           id={fieldId('mobile')}
           name="mobile"
@@ -405,7 +405,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
           spellCheck={false}
           placeholder="yourbusiness.com.au"
           maxLength={200}
-          hint="Your website or a social page. Skip this if you don't have one."
+          hint="Your website or a social page. Skip this if you don’t have one."
           value={values.link}
           onChange={update('link')}
           error={errorFor('link')}
@@ -475,7 +475,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
               error={errorFor('terms_accepted')}
               label={
                 <>
-                  I've read the{' '}
+                  I’ve read the{' '}
                   <TextLink inline tone="night" href="/giveaway/terms" target="_blank" rel="noopener">
                     giveaway terms<span className="sr-only"> (opens in a new tab)</span>
                   </TextLink>{' '}
@@ -513,7 +513,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
   return (
     <form onSubmit={handleSubmit} noValidate aria-label="Giveaway entry" aria-describedby="giveaway-form-note">
       <p id="giveaway-form-note" className="sr-only">
-        One question at a time. Every question needs an answer unless it says it's optional.
+        One question at a time. Every question needs an answer unless it says it’s optional.
       </p>
 
       <StepHeader flow={flow} />
@@ -541,7 +541,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
                     className="h-4 w-4 animate-spin rounded-full border-2 border-night/25 border-t-night"
                     aria-hidden="true"
                   />
-                  Sending...
+                  Sending…
                 </>
               ) : (
                 'Enter the giveaway'

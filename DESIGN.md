@@ -20,56 +20,58 @@ colors:
   night-field: "rgba(255, 255, 255, 0.04)"
 typography:
   display:
-    fontFamily: "Instrument Serif, Times New Roman, Georgia, serif"
-    fontSize: "clamp(2.75rem, 6vw, 5rem)"
-    fontWeight: 400
-    lineHeight: 1.03
-    letterSpacing: "-0.018em"
+    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontSize: "clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem)"
+    fontWeight: 560
+    fontStretch: "112.5%"
+    lineHeight: 1.02
+    letterSpacing: "-0.03em"
   display-hero:
-    fontFamily: "Instrument Serif, Times New Roman, Georgia, serif"
-    fontSize: "clamp(2.8rem, 7.2vw, 7.3rem)"
-    fontWeight: 400
-    lineHeight: 1.03
-    letterSpacing: "-0.018em"
+    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontSize: "clamp(2.8rem, (100vw - 6rem) / 18.3, 5.25rem)"
+    fontWeight: 560
+    fontStretch: "112.5%"
+    lineHeight: 1.02
+    letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
     fontSize: "2.75rem"
     fontWeight: 600
-    lineHeight: 1.06
-    letterSpacing: "-0.035em"
+    fontStretch: "112.5%"
+    lineHeight: 1.08
+    letterSpacing: "-0.022em"
   title:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
-    lineHeight: 1.15
-    letterSpacing: "-0.03em"
+    lineHeight: 1.2
+    letterSpacing: "-0.012em"
   title-sm:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.375
-    letterSpacing: "-0.015em"
+    letterSpacing: "-0.005em"
   lead:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
     fontSize: "1.125rem"
-    fontWeight: 300
-    lineHeight: 1.625
+    fontWeight: 400
+    lineHeight: 1.55
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
     fontSize: "1rem"
-    fontWeight: 300
+    fontWeight: 400
     lineHeight: 1.625
   body-sm:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 300
+    fontWeight: 400
     lineHeight: 1.625
   label:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "11px"
-    fontWeight: 500
-    lineHeight: 1.5
-    letterSpacing: "0.2em"
+    fontFamily: "Mona Sans, Mona Sans Fallback, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 600
+    lineHeight: 1.375
 rounded:
   band: "2.5rem"
   frame: "2rem"
@@ -155,7 +157,7 @@ components:
 
 **Creative North Star: "The Aurora Studio"**
 
-The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in tight Inter with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.
+The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in Mona Sans with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.
 
 The mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: browser wireframes, pipeline dashboards with live status, numbered four-step processes, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.
 
@@ -166,7 +168,7 @@ The components hold back so the moments land. One pill per moment, secondary act
 - The aurora appears only on night: the hero shader and the glow inside each band.
 - One accent hue (emerald); every other colour is zinc.
 - Flat surfaces: hairline borders, no shadows, no gradient fills.
-- Instrument Serif for each page's h1 and the intro wordmark; Inter for everything else.
+- One typeface, Mona Sans: display type set semi-expanded, everything else at its normal width.
 - No eyebrows above headings, and no status callouts, badges or chips.
 - Heroes that fit the first screen on every device, and nothing that scrolls sideways on its own.
 - Motion that settles: reveals rise 16 to 24px over 0.8s and stop; nothing loops except the aurora.
@@ -201,24 +203,30 @@ A monochrome zinc system with a single emerald voice, split across a light paper
 
 ## Typography
 
-**Display Font:** Instrument Serif (with Times New Roman, Georgia)
-**Body Font:** Inter (with system-ui)
+**Typeface:** Mona Sans (SIL Open Font License), self-hosted from `/fonts/`: one variable file with weights 200 to 900 and widths 75% to 125%. Fallbacks: Arial resized to Mona Sans's measure for text (`Mona Sans Fallback`) and Arial Bold scaled to the semi-expanded width for display type (`Mona Sans Display Fallback`), then system-ui; with both, the page doesn't move when the webfont swaps in.
 
-**Character:** A condensed, editorial serif used once per page against a tight, light-weight Inter. The serif gives each page one cinematic line; Inter does all the technical work.
+**Character:** One family, worked through its width axis. Display type (each page's h1, the hero headlines, section h2s, big figures) is set semi-expanded, which gives every page a broad, engineered voice; everything a visitor reads or operates is set at the normal width at 400. Hierarchy comes from width, weight and ink as much as from size, so the scale stays short.
 
 ### Hierarchy
-- **Display** (400, clamp(2.75rem, 6vw, 5rem), 1.03): each page's h1, balanced. The hero's version scales up to 7.3rem, and down with the screen's height so the hero always fits the first screen, and reveals line by line from behind a mask.
-- **Headline** (600, 1.875rem to 2.75rem, 1.06, -0.035em): every section h2. Left-aligned, balanced, often broken across two lines.
-- **Title** (600, 1.25rem to 1.5rem, 1.15, -0.03em): card and discipline titles, privacy section headings.
-- **Title Small** (600, 1rem, 1.375, -0.015em): compact card titles and numbered step titles.
-- **Lead** (300, 1.125rem, 1.625, max 56ch): the paragraph under a heading.
-- **Body** (300, 1rem or 0.875rem, 1.625): everything else. The privacy policy caps lines at 70ch.
-- **Label** (500, 11px, 0.2em, uppercase): footer column headings only.
+- **Display** (560, 112.5% width, clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem), 1.02, -0.03em): each page's h1, balanced. The heroes size theirs to the width of their longest line and to the screen's height, so the whole hero fits the first screen (index.css: `.home-title`, `.gw-title`, `.work-title`), and reveal it line by line from behind a mask.
+- **Headline** (600, 112.5% width, 1.875rem to 2.75rem, 1.08, -0.022em): every section h2, via `.section-heading`. Left-aligned, balanced.
+- **Title** (600, normal width, 1.25rem to 1.5rem, 1.2, -0.012em): card and discipline titles, form questions, privacy section headings. A title set at 1.75rem or more takes the display width.
+- **Title Small** (600, 1rem, 1.375, -0.005em): compact card titles and FAQ questions.
+- **Lead** (400, 1.125rem, 1.55, max 56ch): the paragraph under a heading.
+- **Body** (400, 1rem or 0.875rem, 1.625): everything else. The privacy policy and terms cap lines at 70ch.
+- **Label** (600, 0.875rem, sentence case, heading ink): footer column headings only.
+- **UI** (500): buttons, nav pills and field labels.
 
 ### Named Rules
-**The One Serif Rule.** Instrument Serif appears only in each page's h1 and the intro wordmark. Section headings, numbers and UI never use it.
+**The One Family Rule.** Mona Sans sets everything. Display and section headings are semi-expanded (112.5%); text, titles under 1.75rem and UI stay at the normal width. No second typeface, no third-party font service.
 
-**The No Eyebrow Rule.** Headings stand on their own: no eyebrow, kicker or small label above any heading, on any page. The 11px label style exists only for footer column headings, and it is never a pill, a badge or a chip.
+**The Reading Weight Rule.** Running text is 400, never 300: light weights wash out on low-density screens and on the night grounds. Weight steps are 400 (text), 500 (UI), 560 (display) and 600 (headings and labels).
+
+**The Tracking Rule.** Body text is never tracked. Headings tighten as they grow: -0.005em at 1rem, -0.012em at title size, -0.022em for section headings, -0.03em for display. Capitals, where they appear, open up (+0.08em). All tracking is in em, so it scales with the size and survives a reader's own spacing settings.
+
+**The Real Punctuation Rule.** Copy uses typographic characters: ’ for apostrophes, “ ” for quotes, … for an ellipsis, a spaced dash kept on the line with the word before it (a no-break space), and en dashes for ranges. Headings balance their lines (`text-wrap: balance`) and paragraphs avoid a stranded last word (`text-wrap: pretty`).
+
+**The No Eyebrow Rule.** Headings stand on their own: no eyebrow, kicker or small label above any heading, on any page. The label style exists only for footer column headings, and it is never a pill, a badge or a chip.
 
 **The No Status Tag Rule.** No status tags anywhere on the site, ever: no pill, chip or badge holding a dot, a state or a short claim ("$500 setup fee covered", "Live", "New", "Performance First"), whether in a section, a card or inside a mockup. A fact belongs in the sentence or the heading it supports.
 
@@ -304,7 +312,7 @@ The signature container. A night ground inset 16px from the viewport with 40px c
 
 ### Motion
 - **Reveals:** elements rise 16 to 24px and fade in over 0.8s (power3.out), staggered 0.1s to 0.12s, once per visit.
-- **Intro:** a full-screen aurora with the serif wordmark that shrinks and rounds its corners into the hero's exact shape, then hands off to the hero's own shader.
+- **Intro:** a full-screen aurora with the semi-expanded wordmark that shrinks and rounds its corners into the hero's exact shape, then hands off to the hero's own shader.
 - **Hero:** the headline rises line by line from behind a mask (0.85s, expo.out).
 - **Easing:** ease-out cubic-bezier(0.23, 1, 0.32, 1) for state changes; smooth cubic-bezier(0.16, 1, 0.3, 1) for larger moves.
 - **Reduced motion:** reveals are skipped, so nothing is ever left hidden, and the aurora holds still.
@@ -328,7 +336,7 @@ The signature container. A night ground inset 16px from the viewport with 40px c
 - **Don't** number steps or sections (01, 02); the list order carries the sequence.
 - **Don't** run horizontal marquees, tickers, logo belts or any row that scrolls sideways on its own.
 - **Don't** let a hero run past the first screen on any device; it fits the viewport, phone to desktop.
-- **Don't** use Instrument Serif for anything but the page h1 and the intro wordmark.
+- **Don't** add a second typeface, a webfont from a third-party service, or a light (300) weight for running text.
 - **Don't** centre section headings or copy.
 - **Don't** stack two night bands with no paper between them.
 - **Don't** show stat counters or percentages unless the numbers are real.

@@ -7,7 +7,7 @@ import { Container } from '../components/ui/Container';
 import { TextLink } from '../components/ui/TextLink';
 import { Lead, PageHeading, Subheading } from '../components/ui/Typography';
 
-const LAST_UPDATED = '13 December 2026';
+const LAST_UPDATED = '14 December 2026';
 
 interface PolicySection {
   title: string;
@@ -28,7 +28,7 @@ const sections: PolicySection[] = [
         <li>
           <strong>Enquiries.</strong> When you use the contact form we receive your first and last name, email
           address, company size and message, along with the page you sent it from, the ad tags in the link you
-          followed (UTM tags and Meta's click ID) and the site that sent you there. Enquiries are stored in our own
+          followed (UTM tags and Meta’s click ID) and the site that sent you there. Enquiries are stored in our own
           CRM, which we host ourselves in Australia, and Web3Forms also emails us a copy. To stop repeat and
           automated messages, we keep a scrambled (hashed) form of your IP address, never the address itself, and a
           Cloudflare Turnstile spam check runs on the form.
@@ -49,8 +49,8 @@ const sections: PolicySection[] = [
         </li>
         <li>
           <strong>Texts for our clients.</strong> On plans that include review requests or missed-call text-back, we
-          send texts on our client's behalf. For that we receive a customer's mobile number, either from our client
-          after a job or because the customer called our client's business, along with any replies. We use these only
+          send texts on our client’s behalf. For that we receive a customer’s mobile number, either from our client
+          after a job or because the customer called our client’s business, along with any replies. We use these only
           to provide that service to our client, and you can ask us to stop texting you at any time.
         </li>
         <li>
@@ -58,7 +58,7 @@ const sections: PolicySection[] = [
           name, email address and mobile number, your website or social page if you give one, and your answer to the
           optional question. We also record whether you ticked the marketing box (with its wording and when you
           ticked it), when you agreed to the giveaway terms, the ad tags in the link you followed (UTM tags and
-          Meta's click ID), the page you entered from and the site that sent you there. To stop repeat and automated
+          Meta’s click ID), the page you entered from and the site that sent you there. To stop repeat and automated
           entries, we keep a scrambled (hashed) form of your IP address, never the address itself. Entries are
           stored in our own CRM, which we host ourselves in Australia, and its encrypted backups are kept with
           Supabase in Sydney. A Cloudflare Turnstile spam check runs on the entry form.
@@ -69,20 +69,19 @@ const sections: PolicySection[] = [
             <>
               We use Cloudflare Web Analytics to count visits and see how quickly our pages load. It records the
               pages you view, the site that sent you, your browser, device type and country, and how long each page
-              took to load. It doesn't use cookies or store anything in your browser, it doesn't track you across
-              other sites, and Cloudflare discards your IP address rather than storing it. We don't use advertising
+              took to load. It doesn’t use cookies or store anything in your browser, it doesn’t track you across
+              other sites, and Cloudflare discards your IP address rather than storing it. We don’t use advertising
               trackers, and the site itself sets no cookies.
             </>
           ) : (
             <>
-              We don't use analytics or advertising trackers on hargravelabs.com, and the site itself sets no
+              We don’t use analytics or advertising trackers on hargravelabs.com, and the site itself sets no
               cookies.
             </>
           )}{' '}
-          The site loads fonts from Google Fonts, so your browser connects to
-          Google's servers, and our host, Cloudflare, processes basic request details such as your IP address to
-          deliver and protect the site. On the giveaway page and the contact form, Cloudflare Turnstile checks that
-          you're a person and may store a little data in your browser to do it, and the site keeps the ad tags from
+          Our host, Cloudflare, processes basic request details such as your IP address to deliver and protect
+          the site, and serves the site’s fonts itself, so loading a page doesn’t connect you to Google. On the giveaway page and the contact form, Cloudflare Turnstile checks that
+          you’re a person and may store a little data in your browser to do it, and the site keeps the ad tags from
           your link in your browser until you close the tab, so they go with your entry or enquiry. Neither is used
           for advertising.
         </li>
@@ -103,7 +102,7 @@ const sections: PolicySection[] = [
           unsubscribe from those emails at any time.
         </li>
         <li>
-          We don't sell personal information. To measure our ads, we share giveaway entrants' email address, mobile
+          We don’t sell personal information. To measure our ads, we share giveaway entrants’ email address, mobile
           number and name with Meta in hashed (scrambled) form, along with the IP address and browser details the
           entry came from.
         </li>
@@ -116,7 +115,7 @@ const sections: PolicySection[] = [
       <>
         <p>
           We run our outreach with our own tool, Sellbird, which connects to our own Gmail account ({mail}) through
-          Google's API. It isn't offered to anyone else, and it never accesses anyone else's Google account.
+          Google’s API. It isn’t offered to anyone else, and it never accesses anyone else’s Google account.
         </p>
         <ul>
           <li>
@@ -124,15 +123,15 @@ const sections: PolicySection[] = [
             emails we send.
           </li>
           <li>
-            <strong>Why:</strong> to send emails we've approved, to notice replies and requests to stop, and to keep
+            <strong>Why:</strong> to send emails we’ve approved, to notice replies and requests to stop, and to keep
             our outreach records accurate.
           </li>
           <li>
-            <strong>Where it goes:</strong> it's stored on our own computer. To sort replies and help draft
-            responses, the text of a reply may be processed by Anthropic's Claude AI service.
+            <strong>Where it goes:</strong> it’s stored on our own computer. To sort replies and help draft
+            responses, the text of a reply may be processed by Anthropic’s Claude AI service.
           </li>
           <li>
-            <strong>Sharing:</strong> we don't sell this data, use it for advertising, or let anyone read it except
+            <strong>Sharing:</strong> we don’t sell this data, use it for advertising, or let anyone read it except
             where needed for these purposes, for security, or to comply with the law.
           </li>
         </ul>
@@ -151,9 +150,9 @@ const sections: PolicySection[] = [
     body: (
       <p>
         The service providers that run these things for us: Web3Forms (emailing us contact form enquiries),
-        Supabase (client portal, and our CRM's encrypted backups), Cloudflare (hosting,{' '}
-        {webAnalyticsOn ? 'visitor analytics ' : ''}and the spam check on our forms), Google (Gmail and Google Fonts), Twilio (texts and calls for our clients) and Anthropic (AI
-        processing of outreach replies). We also share giveaway entrants' email address, mobile number and name
+        Supabase (client portal, and our CRM’s encrypted backups), Cloudflare (hosting,{' '}
+        {webAnalyticsOn ? 'visitor analytics ' : ''}and the spam check on our forms), Google (Gmail), Twilio (texts and calls for our clients) and Anthropic (AI
+        processing of outreach replies). We also share giveaway entrants’ email address, mobile number and name
         with Meta, in hashed (scrambled) form, to measure our ads. Some of them store data outside Australia,
         including in the United States.
       </p>
@@ -167,7 +166,7 @@ const sections: PolicySection[] = [
           Enquiries, client records and portal files: while we work together, and afterwards for as long as we need
           them for our records and our tax and legal obligations.
         </li>
-        <li>Outreach contact details: while they're relevant to our outreach.</li>
+        <li>Outreach contact details: while they’re relevant to our outreach.</li>
         <li>Customer numbers and texts we handle for a client: while we provide that service to them.</li>
         <li>
           Giveaway entries: for 12 months after the giveaway ends, or for longer if you become a client.
@@ -185,12 +184,12 @@ const sections: PolicySection[] = [
     body: (
       <ul>
         <li>
-          To see what we hold about you, or to have it corrected or deleted, email {mail}. We'll reply within 30
+          To see what we hold about you, or to have it corrected or deleted, email {mail}. We’ll reply within 30
           days.
         </li>
-        <li>To stop hearing from us, reply to any of our emails and tell us. We won't email you again.</li>
+        <li>To stop hearing from us, reply to any of our emails and tell us. We won’t email you again.</li>
         <li>
-          If you're not happy with our response, you can complain to the Office of the Australian Information
+          If you’re not happy with our response, you can complain to the Office of the Australian Information
           Commissioner at{' '}
           <TextLink inline href="https://www.oaic.gov.au">
             oaic.gov.au
@@ -202,7 +201,7 @@ const sections: PolicySection[] = [
   },
   {
     title: 'Changes to this policy',
-    body: <p>If anything changes, we'll update this page and the date at the top.</p>,
+    body: <p>If anything changes, we’ll update this page and the date at the top.</p>,
   },
 ];
 
@@ -247,7 +246,7 @@ export default function Privacy() {
                   <Subheading as="h2" className="lg:col-span-4">
                     {section.title}
                   </Subheading>
-                  <div className="max-w-[70ch] space-y-4 text-base leading-relaxed font-light text-pretty text-zinc-600 marker:text-zinc-500 lg:col-span-7 lg:col-start-6 [&_strong]:font-medium [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-5">
+                  <div className="max-w-[70ch] space-y-4 text-base leading-relaxed text-pretty text-zinc-600 marker:text-zinc-500 lg:col-span-7 lg:col-start-6 [&_strong]:font-medium [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-5">
                     {section.body}
                   </div>
                 </section>

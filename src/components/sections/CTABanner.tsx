@@ -21,8 +21,8 @@ interface CTABannerProps {
 
 /** The closing call to action, on paper between the night portfolio band and the night contact band: left-aligned, one action and one quiet link. */
 export function CTABanner({
-  title = "Let's Build Something Exceptional",
-  description = "Ready to transform your business with AI automation or a world-class website? We'd love to hear from you.",
+  title = "Let’s Build Something Exceptional",
+  description = "Ready to transform your business with AI automation or a world-class website? We’d love to hear from you.",
   className,
 }: CTABannerProps) {
   const ref = useRef<HTMLElement>(null);
@@ -57,7 +57,7 @@ export function CTABanner({
             Explore Services
           </TextLink>
         </div>
-        <p className={cn('cta-anim mt-8 text-sm font-light', mutedTones.paper)}>
+        <p className={cn('cta-anim mt-8 text-sm', mutedTones.paper)}>
           Already a client?{' '}
           <TextLink href={portalEntryHref()}>
             Log in to your portal →
