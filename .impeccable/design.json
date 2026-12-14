@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T05:00:00Z",
+  "generatedAt": "2026-12-14T03:21:16Z",
   "title": "Design System: Hargrave Labs",
   "extensions": {
     "colorMeta": {
@@ -422,7 +422,7 @@
   ],
   "narrative": {
     "northStar": "The Aurora Studio",
-    "overview": "The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in Archivo with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.\n\nThe mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: browser wireframes, pipeline dashboards with live status, numbered four-step processes, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.\n\nThe components hold back so the moments land. One pill per moment, secondary actions as underlined text, hairline cards with no shadows and no gradients. No eyebrows, no callouts, no badges: every heading stands on its own, and copy is short enough to read at a glance. Everything is left-aligned, everything uses the same few radii, and every surface is either paper or night, never a third thing.",
+    "overview": "The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in Archivo with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.\n\nThe mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: a website and an automation that build themselves as their steps scroll past, an automation drawn without words that lights from its inputs to its tools, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.\n\nThe components hold back so the moments land. One pill per moment, secondary actions as underlined text, hairline cards with no shadows and no gradients. No eyebrows, no callouts, no badges: every heading stands on its own, and copy is short enough to read at a glance. Everything is left-aligned, everything uses the same few radii, and every surface is either paper or night, never a third thing.",
     "keyCharacteristics": [
       "Two grounds only, paper and night, alternating down the page.",
       "The aurora appears only on night: the hero shader and the glow inside each band.",
@@ -431,7 +431,7 @@
       "One typeface, Archivo: display type set semi-expanded, everything else at its normal width.",
       "No eyebrows above headings, and no status callouts, badges or chips.",
       "Heroes that fit the first screen on every device, and nothing that scrolls sideways on its own.",
-      "Motion that settles: reveals rise 16 to 24px over 0.8s and stop; build-along pictures change state as their steps scroll past; nothing loops except the aurora and the giveaway countdown’s seconds."
+      "Motion that settles: reveals rise 16 to 24px over 0.8s and stop; build-along pictures change state as their steps scroll past; nothing loops except the aurora and the giveaway countdown's seconds."
     ],
     "rules": [
       {
@@ -455,6 +455,21 @@
         "section": "typography"
       },
       {
+        "name": "The Reading Weight Rule",
+        "body": "Running text is 400, never 300: light weights wash out on low-density screens and on the night grounds. Weight steps are 400 (text), 500 (UI), 560 (display) and 600 (headings and labels).",
+        "section": "typography"
+      },
+      {
+        "name": "The Tracking Rule",
+        "body": "Body text is never tracked. Headings tighten as they grow: -0.005em at 1rem, -0.012em at title size, -0.022em for section headings, -0.03em for display. Capitals, where they appear, open up (+0.08em). All tracking is in em, so it scales with the size and survives a reader's own spacing settings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Punctuation Rule",
+        "body": "Copy uses typographic characters: ’ for apostrophes, “ ” for quotes, … for an ellipsis, a spaced dash kept on the line with the word before it (a no-break space), and en dashes for ranges. Headings balance their lines (`text-wrap: balance`) and paragraphs avoid a stranded last word (`text-wrap: pretty`).",
+        "section": "typography"
+      },
+      {
         "name": "The No Eyebrow Rule",
         "body": "Headings stand on their own: no eyebrow, kicker or small label above any heading, on any page. The label style exists only for footer column headings, and it is never a pill, a badge or a chip.",
         "section": "typography"
@@ -471,7 +486,7 @@
       },
       {
         "name": "The Left Edge Rule",
-        "body": "Every heading, lead and action is left-aligned on the shared edge. Nothing is centred.",
+        "body": "Every heading, lead and action is left-aligned on the shared edge. Nothing is centred. One exception: on desktop the home headline indents its second line by 1em, so its two lines read as one sentence across the hero.",
         "section": "layout"
       },
       {
@@ -486,7 +501,7 @@
       },
       {
         "name": "The Flat Surface Rule",
-        "body": "Cards, panels, mockups and controls are flat at rest and flat on hover. A hover may nudge (translate) or firm up a line; it never adds a shadow.",
+        "body": "Cards, panels, mockups and controls are flat at rest and flat on hover. A hover may nudge (translate) or firm up a line on something that acts (a link, a pill, a linked card); it never adds a shadow, and a static row never moves under the pointer.",
         "section": "elevation"
       },
       {
@@ -502,14 +517,14 @@
       "**Do** left-align every heading, lead and action on the shared 40px/48px edge.",
       "**Do** keep cards flat: white or white at 3%, a 1px hairline, 24px corners.",
       "**Do** keep touch targets at 44px or more and show the 2px emerald focus ring on every interactive element.",
-      "**Do** animate only transform, opacity and clip-path, and let every reveal finish and stop."
+      "**Do** animate transform, opacity and clip-path (colour only for a state change), and let every reveal finish and stop."
     ],
     "donts": [
       "**Don't** add box shadows, gradient fills or glass blur to cards, panels or mockups.",
       "**Don't** use any hue but emerald: no red, yellow or green traffic-light dots, no status colours.",
       "**Don't** put an eyebrow, kicker or small label above a heading.",
       "**Don't** add status callouts, badges or chips: no dot-plus-label-plus-claim boxes like \"Performance First\", and no \"Live\", \"Running\" or \"Complete\" tags. If a point matters, it goes in the copy.",
-      "**Don't** number steps or sections (01, 02); the list order carries the sequence.",
+      "**Don't** number steps or sections (01, 02); the list order carries the sequence. Legal clauses are the exception: the giveaway terms keep their numbers so a clause can be quoted.",
       "**Don't** run horizontal marquees, tickers, logo belts or any row that scrolls sideways on its own.",
       "**Don't** let a hero run past the first screen on any device; it fits the viewport, phone to desktop.",
       "**Don't** add a second typeface, a webfont from a third-party service, or a light (300) weight for running text.",
