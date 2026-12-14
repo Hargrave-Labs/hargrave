@@ -67,7 +67,7 @@ export function Countdown({ to, className }: { to: Date; className?: string }) {
               <Digit key={i} char={char} />
             ))}
           </span>
-          <span className="mt-2 block text-xs text-white/55">{unit.label}</span>
+          <span className="mt-1.5 block text-sm text-white/55">{unit.label}</span>
         </div>
       ))}
     </div>

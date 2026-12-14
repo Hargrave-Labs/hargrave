@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '../hooks/useGSAP';
@@ -10,8 +10,9 @@ import { TextLink } from '../components/ui/TextLink';
 import { Body, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
 import { mutedTones } from '../components/ui/system';
 import { siteConfig } from '../config/site';
+import { prefillEnquiry } from '../lib/contact';
 import { captureTracking } from '../lib/giveaway';
-import { cn } from '../lib/utils';
+import { cn, isPlainClick, prefersReducedMotion, scrollToSection } from '../lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,9 +26,26 @@ const ICONS = {
   check: 'M5 13l4 4L19 7',
 };
 
-/** One way to reach us: the icon tile, a quiet label, then the detail. Nudges right on hover. */
-const contactItem = 'flex items-center gap-4 transition-[translate] duration-200 ease-[var(--ease-out)] hover:translate-x-1';
-const contactLabel = cn('text-xs', mutedTones.night);
+/** One way to reach us: the icon tile, a quiet label, then the detail. Only the link in it answers the pointer. */
+const contactItem = 'flex items-center gap-4';
+const contactLabel = cn('text-sm', mutedTones.night);
+
+const FORM_ID = 'contact-form';
+const INTRO_MESSAGE = 'I’d like a 15-minute intro call.';
+
+/**
+ * "Book a 15-min intro" asks through the form: it suggests the message (only while the message is
+ * empty) and takes the visitor to the form's first field. There's no booking service behind it.
+ */
+function bookIntro(e: MouseEvent<HTMLAnchorElement>) {
+  if (!isPlainClick(e)) return;
+  e.preventDefault();
+  prefillEnquiry(INTRO_MESSAGE);
+  const form = document.getElementById(FORM_ID);
+  form?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+  // The step's own first control (Steps marks it), not the step header's Back button before it.
+  form?.querySelector<HTMLElement>('[data-step-focus]')?.focus({ preventScroll: true });
+}
 
 export default function Contact() {
   const ref = useRef<HTMLElement>(null);
@@ -99,15 +117,17 @@ export default function Contact() {
               <li className={contactItem}>
                 <IconTile path={ICONS.calendar} tone="night" />
                 <div>
-                  <p className={contactLabel}>Schedule a Call</p>
-                  <p className="flex min-h-11 items-center text-base font-medium text-bone">Book a 15-min intro</p>
+                  <p className={contactLabel}>Schedule a call</p>
+                  <TextLink href={`#${FORM_ID}`} tone="night" onClick={bookIntro} className="text-base">
+                    Book a 15-min intro
+                  </TextLink>
                 </div>
               </li>
             </ul>
           </div>
 
           {/* Right — form */}
-          <div className="contact-anim">
+          <div id={FORM_ID} className="contact-anim scroll-mt-28">
             {submitted ? (
               <div
                 ref={sentRef}
@@ -116,8 +136,19 @@ export default function Contact() {
                 className="flex h-full flex-col items-start justify-center py-16 outline-none animate-[fadeIn_500ms_var(--ease-out)_both]"
               >
                 <IconTile path={ICONS.check} tone="night" className="text-emerald-300" />
-                <Subheading tone="night" className="mt-5">Message Sent</Subheading>
+                <Subheading tone="night" className="mt-5">Message sent</Subheading>
                 <Body tone="night" className="mt-2">We’ll be in touch within 24 hours.</Body>
+                <TextLink
+                  href="#portfolio"
+                  tone="night"
+                  arrow
+                  className="mt-6"
+                  onClick={(e) => {
+                    if (isPlainClick(e) && scrollToSection('#portfolio')) e.preventDefault();
+                  }}
+                >
+                  See our recent work
+                </TextLink>
               </div>
             ) : (
               <ContactForm onSent={() => setSubmitted(true)} />

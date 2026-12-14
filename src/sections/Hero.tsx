@@ -108,12 +108,12 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
             {/* Desktop (lg+): two lines, second line indented */}
             <span className="hidden lg:block" aria-hidden="true">
               <span className="block overflow-hidden">
-                <span className="hero-line inline-block whitespace-nowrap">
+                <span className="hero-line inline-block [overflow-wrap:anywhere]">
                   We build the software and automation
                 </span>
               </span>
               <span className="block overflow-hidden lg:ml-[1em]">
-                <span className="hero-line inline-block whitespace-nowrap">
+                <span className="hero-line inline-block [overflow-wrap:anywhere]">
                   your business runs on<span className="text-emerald-300/90">.</span>
                 </span>
               </span>
@@ -123,7 +123,7 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
             <span className="hidden sm:block lg:hidden" aria-hidden="true">
               {['We build the software', 'and automation your', 'business runs on'].map((line, i) => (
                 <span key={line} className="block overflow-hidden pb-[0.06em]">
-                  <span className="hero-line inline-block whitespace-nowrap">
+                  <span className="hero-line inline-block [overflow-wrap:anywhere]">
                     {line}
                     {i === 2 && <span className="text-emerald-300/90">.</span>}
                   </span>
@@ -135,7 +135,7 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
             <span className="sm:hidden" aria-hidden="true">
               {['We build the', 'software and', 'automation', 'your business', 'runs on'].map((line, i) => (
                 <span key={line} className="block overflow-hidden pb-[0.06em]">
-                  <span className="hero-line inline-block whitespace-nowrap">
+                  <span className="hero-line inline-block [overflow-wrap:anywhere]">
                     {line}
                     {i === 4 && <span className="text-emerald-300/90">.</span>}
                   </span>
@@ -153,7 +153,7 @@ export default function Hero({ introReady, auroraReady = introReady, sectionRef 
           {/* One decisive action, one quiet link */}
           <div className="hero-cta mt-[clamp(1.5rem,5svh,2.75rem)] flex flex-wrap items-center gap-x-8 gap-y-4">
             <Action ref={ctaRef} href="#contact" tone="night">
-              Book a consult
+              Get in touch
             </Action>
             <TextLink href="#services" tone="night" arrow className="max-sm:hidden">
               See our capabilities

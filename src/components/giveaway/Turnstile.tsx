@@ -22,7 +22,11 @@ interface TurnstileProps {
   className?: string;
 }
 
-/** The person check, in Turnstile's dark theme for the night band. Sized to its column. */
+/**
+ * The person check, in Turnstile's dark theme for the night band, sized to its column. It
+ * runs out of sight and shows only when the visitor has a challenge to do (interaction-only),
+ * so Cloudflare's own branding doesn't sit on the send step for everyone.
+ */
 export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Turnstile(
   { siteKey, action = 'giveaway-entry', onToken, className },
   ref
@@ -51,6 +55,7 @@ export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Tu
           sitekey: siteKey,
           theme: 'dark',
           size: 'flexible',
+          appearance: 'interaction-only',
           action,
           callback: (token) => onTokenRef.current(token),
           'expired-callback': () => onTokenRef.current(''),

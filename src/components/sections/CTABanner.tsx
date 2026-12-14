@@ -7,7 +7,7 @@ import { portalEntryHref } from '../../portal/routes';
 import { Action } from '../ui/Action';
 import { Container } from '../ui/Container';
 import { TextLink } from '../ui/TextLink';
-import { Lead, SectionHeading } from '../ui/Typography';
+import { Lead } from '../ui/Typography';
 import { mutedTones } from '../ui/system';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,9 +19,13 @@ interface CTABannerProps {
   className?: string;
 }
 
-/** The closing call to action, on paper between the night portfolio band and the night contact band: left-aligned, one action and one quiet link. */
+/**
+ * The closing call to action, on paper between the night portfolio band and the night contact band:
+ * left-aligned at statement scale (display type, as the giveaway's statement), one action and one
+ * quiet link. Still the section's h2, so the outline reads the same.
+ */
 export function CTABanner({
-  title = "Let’s Build Something Exceptional",
+  title = "Let’s build something exceptional",
   description = "Ready to transform your business with AI automation or a world-class website? We’d love to hear from you.",
   className,
 }: CTABannerProps) {
@@ -43,18 +47,21 @@ export function CTABanner({
   return (
     <section ref={ref} aria-labelledby={headingId} className={cn('mx-4 py-24 lg:py-32', className)}>
       <Container>
-        <SectionHeading id={headingId} className="cta-anim max-w-[18ch]">
+        <h2
+          id={headingId}
+          className="cta-anim display-heading max-w-[10.5em] text-[clamp(2.5rem,0.9rem+6.2vw,7.5rem)] leading-[0.98] tracking-[-0.035em] text-ink"
+        >
           {title}
-        </SectionHeading>
-        <Lead className="cta-anim mt-5">
+        </h2>
+        <Lead className="cta-anim mt-8">
           {description}
         </Lead>
         <div className="cta-anim mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
           <Action href="#contact">
-            Start a Conversation
+            Get in touch
           </Action>
           <TextLink href="#services">
-            Explore Services
+            Explore services
           </TextLink>
         </div>
         <p className={cn('cta-anim mt-8 text-sm', mutedTones.paper)}>

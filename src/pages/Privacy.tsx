@@ -82,8 +82,10 @@ const sections: PolicySection[] = [
           Our host, Cloudflare, processes basic request details such as your IP address to deliver and protect
           the site, and serves the site’s fonts itself, so loading a page doesn’t connect you to Google. On the giveaway page and the contact form, Cloudflare Turnstile checks that
           you’re a person and may store a little data in your browser to do it, and the site keeps the ad tags from
-          your link in your browser until you close the tab, so they go with your entry or enquiry. Neither is used
-          for advertising.
+          your link in your browser until you close the tab, so they go with your entry or enquiry. Your answers to
+          the contact form and the giveaway entry form (including the business name you type at the top of the
+          giveaway page) are kept the same way, in that tab only, so a reload doesn’t lose them: they’re removed
+          once you send, and they don’t leave your browser until then. None of this is used for advertising.
         </li>
       </ul>
     ),
@@ -246,7 +248,7 @@ export default function Privacy() {
                   <Subheading as="h2" className="lg:col-span-4">
                     {section.title}
                   </Subheading>
-                  <div className="max-w-[70ch] space-y-4 text-base leading-relaxed text-pretty text-zinc-600 marker:text-zinc-500 lg:col-span-7 lg:col-start-6 [&_strong]:font-medium [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-5">
+                  <div className="max-w-[60ch] space-y-4 text-base leading-relaxed text-pretty text-zinc-600 marker:text-zinc-500 lg:col-span-7 lg:col-start-6 [&_strong]:font-medium [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-5">
                     {section.body}
                   </div>
                 </section>

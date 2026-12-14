@@ -113,10 +113,21 @@ export default function GiveawayTerms() {
               </Lead>
             </header>
 
-            <ol className="mt-16 max-w-[70ch] list-decimal space-y-5 border-t border-zinc-200 pt-10 pl-5 text-base leading-relaxed text-pretty text-zinc-600 marker:text-zinc-500 lg:mt-20 lg:pt-14">
-              {TERMS.map((term) => (
-                <li key={term.title} className="pl-2">
-                  <strong className="font-medium text-ink">{term.title}.</strong> {term.body}
+            {/* The terms as a ledger, as the privacy policy: each numbered title beside its text, split by
+                hairline rules. The numbers are text, so a clause can be quoted by number. */}
+            <ol className="mt-16 lg:mt-20">
+              {TERMS.map((term, i) => (
+                <li
+                  key={term.title}
+                  className="grid grid-cols-1 gap-x-8 gap-y-3 border-t border-zinc-200 py-8 lg:grid-cols-12 lg:py-10"
+                >
+                  <h2 className="flex gap-3 text-base font-semibold tracking-[-0.005em] text-ink lg:col-span-4">
+                    <span className="w-6 shrink-0 text-zinc-500 tabular-nums">{i + 1}.</span>
+                    {term.title}
+                  </h2>
+                  <p className="max-w-[60ch] text-base leading-relaxed text-pretty text-zinc-600 lg:col-span-7 lg:col-start-6">
+                    {term.body}
+                  </p>
                 </li>
               ))}
             </ol>

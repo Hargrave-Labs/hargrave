@@ -14,6 +14,15 @@ export function cn(...inputs: ClassValue[]) {
  */
 export const focusRing = 'outline-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-4';
 
+/**
+ * The focus ring per ground. Night takes Emerald 300, the ring its fields already use, so a
+ * control on night rings as brightly as the field beside it (Emerald 600 is only 3:1 there).
+ */
+export const focusRings: Record<'paper' | 'night', string> = {
+  paper: focusRing,
+  night: 'outline-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-4',
+};
+
 /** "#contact" for a home-page section link ("#contact" or "/#contact"), null for any other link. */
 export function sectionHash(href: string): string | null {
   const match = /^\/?(#[A-Za-z][\w-]*)$/.exec(href);

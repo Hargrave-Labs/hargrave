@@ -148,6 +148,16 @@ export function IntroOverlay({ targetRef, onSettle, onComplete, onExited }: Intr
           },
           SETTLE_AT + SETTLE_FOR
         );
+
+      // Any key, click, scroll or touch fast-forwards the intro instead of making the visitor
+      // wait: the same sequence at five times the speed, so the hand-off into the hero still
+      // happens (a jump to the end would skip it). A first Tab never lands on a hidden nav for long.
+      const hurry = () => {
+        tl.timeScale(5);
+      };
+      const events = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;
+      events.forEach((type) => window.addEventListener(type, hurry, { once: true, passive: true }));
+      return () => events.forEach((type) => window.removeEventListener(type, hurry));
     },
     [],
     ref

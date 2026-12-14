@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react';
-import { cn, focusRing, scrollInPlace } from '../../lib/utils';
+import { cn, focusRings, scrollInPlace } from '../../lib/utils';
 import type { Tone } from './system';
 
 interface ActionOwnProps {
@@ -8,7 +8,7 @@ interface ActionOwnProps {
   /** The trailing arrow. Default true; turn it off for a state like "Sending...". */
   arrow?: boolean;
   className?: string;
-  /** The label. It differs per place ("Book a consult", "Get in Touch", "Send Message"...). */
+  /** The label. It differs per place ("Get in touch", "Send message", "Enter the giveaway"...). */
   children: ReactNode;
 }
 
@@ -31,11 +31,12 @@ function actionClass(tone: Tone, className?: string) {
   return cn(
     'group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full px-7 text-sm font-medium whitespace-nowrap',
     // Press feedback through `scale`, which composes with a GSAP `transform` (the hero's
-    // magnetic pull) rather than replacing it; `transform-none` cancels the global
-    // a:active/button:active scale so the press doesn't apply twice.
-    'transition-[scale,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] active:transform-none',
+    // magnetic pull) rather than replacing it. GSAP writes `scale: none` inline whenever it
+    // moves an element, so the press is `!important` to win over that; `transform-none`
+    // cancels the global button:active scale so the press doesn't apply twice.
+    'transition-[scale,background-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97]! active:transform-none',
     'disabled:pointer-events-none disabled:opacity-60',
-    focusRing,
+    focusRings[tone],
     tones[tone],
     className
   );

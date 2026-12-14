@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode, type Ref } from 'react';
 import { EnterHint, ReviewList, StepActions, StepHeader, StepPanel } from '../forms/Steps';
-import { questionClass, stepOf, useStepFlow } from '../forms/stepFlow';
+import { questionClass, resumeStep, stepOf, useDraftMirror, useSavedDraft, useStepFlow } from '../forms/stepFlow';
 import { Action } from '../ui/Action';
 import { CheckboxField, Field } from '../ui/Field';
 import { TextLink } from '../ui/TextLink';
@@ -28,6 +28,7 @@ import {
   type EntryField,
   type EntryValues,
 } from '../../lib/giveaway';
+import type { DraftSpec } from '../../lib/draft';
 import { cn } from '../../lib/utils';
 import { Turnstile, type TurnstileHandle } from './Turnstile';
 import { loadTurnstile } from './loadTurnstile';
@@ -50,6 +51,16 @@ const STEPS = [
 const OPTIONAL: Partial<Record<(typeof STEPS)[number]['key'], 'link' | 'entry_answer'>> = {
   link: 'link',
   answer: 'entry_answer',
+};
+
+/**
+ * The answers kept in this tab until they're sent: what was typed, never the two boxes (ticked
+ * fresh each time), the honeypot or a token.
+ */
+const DRAFT: DraftSpec<EntryValues> = {
+  key: 'hl-giveaway-draft',
+  fields: ['business_name', 'contact_name', 'mobile', 'email', 'link', 'entry_answer'],
+  empty: emptyEntry,
 };
 
 /** A start token and when this page received it, so a send never beats the 3-second floor. */
@@ -94,13 +105,28 @@ export interface EntryFormHandle {
  * (the endpoint checks everything again); the last shows every answer with a Change button,
  * the terms and marketing boxes, the person check and the send button. It carries the ad tags
  * and the Turnstile token and posts JSON to /api/giveaway-entry on the hargrave-forms Worker.
+ * The answers and the step are kept for the tab (sessionStorage) until the entry is in, so a
+ * reload picks up where it left off.
  */
 export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameChange, ref }: EntryFormProps) {
-  const flow = useStepFlow(STEPS.length);
+  const saved = useSavedDraft(DRAFT);
+  const flow = useStepFlow(
+    STEPS.length,
+    saved ? resumeStep(STEPS, saved.step, (field) => Boolean(checkField(field, saved.values))) : 0
+  );
   const step = STEPS[flow.index];
-  const [ownValues, setValues] = useState<EntryValues>(emptyEntry);
+  const [ownValues, setValues] = useState<EntryValues>(() => saved?.values ?? emptyEntry);
   // The page owns the business name when it passes one, so the hero and the form share it.
   const values = businessName === undefined ? ownValues : { ...ownValues, business_name: businessName };
+  const clearSaved = useDraftMirror(DRAFT, values, flow.index);
+
+  // A restored business name goes back to the page (once), so the hero and its picture show it.
+  const restoredName = useRef(saved?.values.business_name ?? '');
+  useEffect(() => {
+    const name = restoredName.current;
+    restoredName.current = '';
+    if (name && businessName === '') onBusinessNameChange?.(name);
+  }, [businessName, onBusinessNameChange]);
   const [errors, setErrors] = useState<EntryErrors>({});
   // After a step's first try, its fields re-check as they change so a fixed error clears at once.
   const [attempted, setAttempted] = useState(false);
@@ -121,10 +147,13 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
     const controller = new AbortController();
     fetchStartToken(controller.signal).then((reply) => {
       if (reply.kind === 'open') start.current = { token: reply.token, receivedAt: Date.now() };
-      else if (reply.kind === 'closed') onClosed(false);
+      else if (reply.kind === 'closed') {
+        clearSaved();
+        onClosed(false);
+      }
     });
     return () => controller.abort();
-  }, [onClosed]);
+  }, [onClosed, clearSaved]);
 
   /** A polite message for screen readers; cleared first so a repeat is read out again. */
   const announce = useCallback((message: string) => {
@@ -135,10 +164,12 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
   const words = countWords(values.entry_answer);
   const overLimit = words > ANSWER_WORD_LIMIT;
 
-  // Say so once when the answer crosses the limit; the counter itself stays quiet.
-  const wasOver = useRef(false);
+  // Say so (politely) when the answer crosses the limit, and again when it's back within it;
+  // the counter itself stays quiet, so it isn't read out at every word.
+  const wasOver = useRef(overLimit);
   useEffect(() => {
     if (overLimit && !wasOver.current) announce(`Your answer is over ${ANSWER_WORD_LIMIT} words.`);
+    else if (!overLimit && wasOver.current) announce(`Your answer is within ${ANSWER_WORD_LIMIT} words again.`);
     wasOver.current = overLimit;
   }, [overLimit, announce]);
 
@@ -168,7 +199,10 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
     if (first) flow.goTo(stepOf(STEPS, first), { focusId: fieldId(first) });
   };
 
-  /** A start token at least 3 seconds old, fetching one now if the page load's didn't arrive. */
+  /**
+   * A start token at least 3 seconds old, fetching one now if the page load's didn't arrive
+   * (asking again quietly a couple of times before giving up).
+   */
   const readyStartToken = async (fresh = false): Promise<string | 'closed' | null> => {
     if (fresh || !start.current) {
       const reply = await fetchStartToken();
@@ -186,7 +220,8 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
     return turnstileToken.current;
   };
 
-  const genericError = `That didn’t go through. Please try again, or email us at ${siteConfig.email}.`;
+  // Every failure keeps the answers: the visitor only has to press the button again.
+  const genericError = `That didn’t go through, but your answers are kept. Press “Enter the giveaway” again in a moment, or email us at ${siteConfig.email}.`;
 
   useImperativeHandle(ref, () => ({
     begin: () => {
@@ -239,11 +274,14 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
     try {
       const token = await readyTurnstileToken();
       if (!token) {
-        showFormError("We couldn’t confirm you’re a person yet. Complete the check above the button, then try again.");
+        showFormError(
+          'We couldn’t confirm you’re a person yet. Complete the check above the button if one shows, then press “Enter the giveaway” again.'
+        );
         return;
       }
       let started = await readyStartToken();
       if (started === 'closed') {
+        clearSaved();
         onClosed(true);
         return;
       }
@@ -266,9 +304,11 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
 
       switch (result.kind) {
         case 'ok':
+          clearSaved();
           onEntered(values.email.trim().toLowerCase());
           return;
         case 'closed':
+          clearSaved();
           onClosed(true);
           return;
         case 'fields':
@@ -277,7 +317,9 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
           openFirstError(result.errors);
           break;
         case 'reload':
-          showFormError('Please reload the page and try again.');
+          // Refused twice, fresh token and all: the next press starts with another new one.
+          start.current = null;
+          showFormError(genericError);
           break;
         case 'error':
           showFormError(result.message ?? genericError);
@@ -355,7 +397,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          placeholder="0412 345 678"
+          placeholder="e.g. 0412 345 678"
           required
           hint="An Australian mobile."
           value={values.mobile}
@@ -379,7 +421,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="name@yourbusiness.com.au"
+          placeholder="e.g. name@yourbusiness.com.au"
           maxLength={254}
           required
           value={values.email}
@@ -403,7 +445,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
           autoComplete="url"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="yourbusiness.com.au"
+          placeholder="e.g. yourbusiness.com.au"
           maxLength={200}
           hint="Your website or a social page. Skip this if you don’t have one."
           value={values.link}
@@ -436,7 +478,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
           hint={
             <span className="flex flex-wrap justify-between gap-x-4 gap-y-1">
               <span>Optional, and it can lift your score.</span>
-              <span className={cn('tabular-nums', overLimit && 'font-medium text-white/85')}>
+              <span className={cn('tabular-nums', overLimit && 'font-medium text-bone')}>
                 {words} of {ANSWER_WORD_LIMIT} words
               </span>
             </span>
@@ -502,7 +544,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
               ref={turnstile}
               siteKey={TURNSTILE_SITE_KEY}
               onToken={(token) => (turnstileToken.current = token)}
-              className="mt-6 min-h-[65px]"
+              className="mt-6 empty:hidden"
             />
           )}
         </div>

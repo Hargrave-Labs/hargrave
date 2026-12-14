@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { useScroll, useTransform, motion, MotionValue } from 'framer-motion';
+import { useReducedMotion, useScroll, useTransform, motion, MotionValue } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 /**
@@ -46,10 +46,15 @@ export const ContainerScroll = ({
     return isMobile ? [0.7, 0.9] : [1.05, 1];
   };
 
-  const rotate = useTransform(scrollYProgress, [0, 1], [20, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], scaleDimensions());
+  // Under reduced motion the device rests where the scroll would leave it: flat, at its settled
+  // size, the title in place. Nothing rotates or scales as the page moves.
+  const reduce = useReducedMotion();
+  const settle = (from: number, to: number) => (reduce ? [to, to] : [from, to]);
+  const [scaleFrom, scaleTo] = scaleDimensions();
+  const rotate = useTransform(scrollYProgress, [0, 1], settle(20, 0));
+  const scale = useTransform(scrollYProgress, [0, 1], settle(scaleFrom, scaleTo));
   // The title drifts up as a laptop settles under it; above a tablet it holds still.
-  const translate = useTransform(scrollYProgress, [0, 1], [0, device === 'tablet' ? 0 : -100]);
+  const translate = useTransform(scrollYProgress, [0, 1], settle(0, device === 'tablet' ? 0 : -100));
 
   // The tablet stacks under the title at every width. The column is as wide as the device from
   // lg, so the title's left edge stays on the device's; the title itself (w-0 min-w-full) never

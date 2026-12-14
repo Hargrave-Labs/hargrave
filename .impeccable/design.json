@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T02:37:41+00:00",
+  "generatedAt": "2026-12-14T03:21:16Z",
   "title": "Design System: Hargrave Labs",
   "extensions": {
     "colorMeta": {
@@ -240,17 +240,21 @@
         "displayName": "Display (hero)",
         "purpose": "The hero headline only; reveals line by line from behind a mask."
       },
+      "statement": {
+        "displayName": "Statement",
+        "purpose": "One section h2 set as the page’s loudest line: the home closing call to action and the giveaway’s winner date."
+      },
       "headline": {
         "displayName": "Headline",
         "purpose": "Every section h2, left-aligned."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Card and discipline titles, privacy section headings."
+        "purpose": "Build-along steps, form questions and card titles; at 1.75rem or more it takes the display width."
       },
       "title-sm": {
         "displayName": "Title Small",
-        "purpose": "Compact card titles and numbered step titles."
+        "purpose": "Compact card titles and FAQ questions."
       },
       "lead": {
         "displayName": "Lead",
@@ -279,16 +283,11 @@
       {
         "name": "ease-smooth",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Larger moves."
-      },
-      {
-        "name": "ease-in-out",
-        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
-        "purpose": "Symmetric transitions."
+        "purpose": "Larger moves, and every build-along state change."
       },
       {
         "name": "reveal",
-        "value": "y 16-24px + opacity, 0.8s power3.out, stagger 0.1-0.12s, once",
+        "value": "y 16-24px + opacity, 0.8s power3.out, stagger 0.1-0.12s, once ; finishes at once when keyboard focus lands inside",
         "purpose": "Every scroll reveal."
       },
       {
@@ -299,7 +298,7 @@
       {
         "name": "press",
         "value": "scale 0.97, 150ms ease-out",
-        "purpose": "Press feedback on pills and links."
+        "purpose": "Press feedback on buttons (the pill through scale); links do not press."
       },
       {
         "name": "aurora-drift",
@@ -310,6 +309,26 @@
         "name": "intro-morph",
         "value": "clip-path inset(0 round 0) -> the hero's rect and 40px radius",
         "purpose": "The intro shrinking into the hero."
+      },
+      {
+        "name": "build-along",
+        "value": "translate, scale, opacity, clip-path (colour for a styling step); leaving 200ms ease-out with no delay, arriving 80ms later over 800ms ease-smooth; parts inside a shown layer 700ms; staggers only as a group arrives",
+        "purpose": "The pinned picture changing state as each step crosses the line (58% desktop, 78% phones): giveaway prize, Services disciplines."
+      },
+      {
+        "name": "diagram-light",
+        "value": "tiles opacity 0.3 -> 1 (0.3s power2.out), lines drawn by stroke-dashoffset (0.4s power1.out), AI tile scale 0.92 -> 1 with its glow, ticks pop (back.out); about 2s, once; then flow-pulse 1.4s x3 and the orbit turning once, under 5s",
+        "purpose": "The About automation diagram lighting from its inputs through the AI tile to its tools, then pulses running along the lines three times before it rests."
+      },
+      {
+        "name": "intro-hurry",
+        "value": "timeScale 5 on the first key, click, wheel or touch",
+        "purpose": "Lets a visitor skip through the home intro."
+      },
+      {
+        "name": "countdown-roll",
+        "value": "each changed digit rolls, every second",
+        "purpose": "The giveaway countdown; the one loop besides the aurora, still under reduced motion."
       }
     ],
     "breakpoints": [
@@ -333,7 +352,7 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "The one pill per moment on paper: Ink, white text, arrow that slides on hover.",
-      "html": "<button class=\"ds-action\">Start a Conversation <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button>",
+      "html": "<button class=\"ds-action\">Get in touch <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button>",
       "css": ".ds-action { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; font-family: 'Archivo', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1); background: var(--color-ink, #18181b); color: #fff; } .ds-action:hover { background: #27272a; } .ds-action:hover svg { translate: 2px 0; } .ds-action:active { scale: 0.97; } .ds-action:focus-visible { outline: 2px solid #059669; outline-offset: 4px; } .ds-action svg { transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1); }"
     },
     {
@@ -341,7 +360,7 @@
       "kind": "button",
       "refersTo": "button-primary-night",
       "description": "The pill on the hero and in night bands: Bone with Night text.",
-      "html": "<div class=\"ds-night-wrap\"><button class=\"ds-action-night\">Book a consult <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button></div>",
+      "html": "<div class=\"ds-night-wrap\"><button class=\"ds-action-night\">Get in touch <svg width=\"16\" height=\"16\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3\"/></svg></button></div>",
       "css": ".ds-night-wrap { background: var(--color-night, #0a0b0a); padding: 32px; border-radius: 24px; } .ds-action-night { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; font-family: 'Archivo', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1); background: var(--color-bone, #f4f5f2); color: var(--color-night, #0a0b0a); } .ds-action-night:hover { background: #fff; } .ds-action-night:hover svg { translate: 2px 0; } .ds-action-night:active { scale: 0.97; } .ds-action-night:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 4px; } .ds-action-night svg { transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1); }"
     },
     {
@@ -403,7 +422,7 @@
   ],
   "narrative": {
     "northStar": "The Aurora Studio",
-    "overview": "The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in Archivo with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.\n\nThe mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: browser wireframes, pipeline dashboards with live status, numbered four-step processes, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.\n\nThe components hold back so the moments land. One pill per moment, secondary actions as underlined text, hairline cards with no shadows and no gradients. No eyebrows, no callouts, no badges: every heading stands on its own, and copy is short enough to read at a glance. Everything is left-aligned, everything uses the same few radii, and every surface is either paper or night, never a third thing.",
+    "overview": "The site is a studio with windows. The page itself is paper: a cool off-white ground where the reading happens, set in Archivo with one emerald accent. Cut into that wall are rounded night bands, and behind every one of them the aurora is moving: a live WebGL shader in the hero, a drifting CSS glow with film grain in every other band. Paper is where a visitor reads; night is where they watch.\n\nThe mood is cinematic and technical. Cinematic because of the moments: the intro wordmark that shrinks and rounds its corners into the hero, the aurora that never stops drifting, the portfolio devices that tilt up out of the page as you scroll. Technical because of what fills the frames: a website and an automation that build themselves as their steps scroll past, an automation drawn without words that lights from its inputs to its tools, all drawn in the same flat greys and emerald as the page around them. The craft is the proof: the site is also the portfolio.\n\nThe components hold back so the moments land. One pill per moment, secondary actions as underlined text, hairline cards with no shadows and no gradients. No eyebrows, no callouts, no badges: every heading stands on its own, and copy is short enough to read at a glance. Everything is left-aligned, everything uses the same few radii, and every surface is either paper or night, never a third thing.",
     "keyCharacteristics": [
       "Two grounds only, paper and night, alternating down the page.",
       "The aurora appears only on night: the hero shader and the glow inside each band.",
@@ -412,7 +431,7 @@
       "One typeface, Archivo: display type set semi-expanded, everything else at its normal width.",
       "No eyebrows above headings, and no status callouts, badges or chips.",
       "Heroes that fit the first screen on every device, and nothing that scrolls sideways on its own.",
-      "Motion that settles: reveals rise 16 to 24px over 0.8s and stop; nothing loops except the aurora."
+      "Motion that settles: reveals rise 16 to 24px over 0.8s and stop; build-along pictures change state as their steps scroll past; nothing loops except the aurora and the giveaway countdown's seconds."
     ],
     "rules": [
       {
@@ -436,6 +455,21 @@
         "section": "typography"
       },
       {
+        "name": "The Reading Weight Rule",
+        "body": "Running text is 400, never 300: light weights wash out on low-density screens and on the night grounds. Weight steps are 400 (text), 500 (UI), 560 (display) and 600 (headings and labels).",
+        "section": "typography"
+      },
+      {
+        "name": "The Tracking Rule",
+        "body": "Body text is never tracked. Headings tighten as they grow: -0.005em at 1rem, -0.012em at title size, -0.022em for section headings, -0.03em for display. Capitals, where they appear, open up (+0.08em). All tracking is in em, so it scales with the size and survives a reader's own spacing settings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Punctuation Rule",
+        "body": "Copy uses typographic characters: ’ for apostrophes, “ ” for quotes, … for an ellipsis, a spaced dash kept on the line with the word before it (a no-break space), and en dashes for ranges. Headings balance their lines (`text-wrap: balance`) and paragraphs avoid a stranded last word (`text-wrap: pretty`).",
+        "section": "typography"
+      },
+      {
         "name": "The No Eyebrow Rule",
         "body": "Headings stand on their own: no eyebrow, kicker or small label above any heading, on any page. The label style exists only for footer column headings, and it is never a pill, a badge or a chip.",
         "section": "typography"
@@ -452,7 +486,7 @@
       },
       {
         "name": "The Left Edge Rule",
-        "body": "Every heading, lead and action is left-aligned on the shared edge. Nothing is centred.",
+        "body": "Every heading, lead and action is left-aligned on the shared edge. Nothing is centred. One exception: on desktop the home headline indents its second line by 1em, so its two lines read as one sentence across the hero.",
         "section": "layout"
       },
       {
@@ -467,7 +501,7 @@
       },
       {
         "name": "The Flat Surface Rule",
-        "body": "Cards, panels, mockups and controls are flat at rest and flat on hover. A hover may nudge (translate) or firm up a line; it never adds a shadow.",
+        "body": "Cards, panels, mockups and controls are flat at rest and flat on hover. A hover may nudge (translate) or firm up a line on something that acts (a link, a pill, a linked card); it never adds a shadow, and a static row never moves under the pointer.",
         "section": "elevation"
       },
       {
@@ -483,14 +517,14 @@
       "**Do** left-align every heading, lead and action on the shared 40px/48px edge.",
       "**Do** keep cards flat: white or white at 3%, a 1px hairline, 24px corners.",
       "**Do** keep touch targets at 44px or more and show the 2px emerald focus ring on every interactive element.",
-      "**Do** animate only transform, opacity and clip-path, and let every reveal finish and stop."
+      "**Do** animate transform, opacity and clip-path (colour only for a state change), and let every reveal finish and stop."
     ],
     "donts": [
       "**Don't** add box shadows, gradient fills or glass blur to cards, panels or mockups.",
       "**Don't** use any hue but emerald: no red, yellow or green traffic-light dots, no status colours.",
       "**Don't** put an eyebrow, kicker or small label above a heading.",
       "**Don't** add status callouts, badges or chips: no dot-plus-label-plus-claim boxes like \"Performance First\", and no \"Live\", \"Running\" or \"Complete\" tags. If a point matters, it goes in the copy.",
-      "**Don't** number steps or sections (01, 02); the list order carries the sequence.",
+      "**Don't** number steps or sections (01, 02); the list order carries the sequence. Legal clauses are the exception: the giveaway terms keep their numbers so a clause can be quoted.",
       "**Don't** run horizontal marquees, tickers, logo belts or any row that scrolls sideways on its own.",
       "**Don't** let a hero run past the first screen on any device; it fits the viewport, phone to desktop.",
       "**Don't** add a second typeface, a webfont from a third-party service, or a light (300) weight for running text.",

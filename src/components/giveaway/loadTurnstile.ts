@@ -6,6 +6,8 @@ interface TurnstileOptions {
   sitekey: string;
   theme?: 'light' | 'dark' | 'auto';
   size?: 'normal' | 'flexible' | 'compact';
+  /** 'interaction-only': the widget stays out of sight unless the visitor has a challenge to do. */
+  appearance?: 'always' | 'execute' | 'interaction-only';
   action?: string;
   callback?: (token: string) => void;
   'expired-callback'?: () => void;

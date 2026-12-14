@@ -21,11 +21,15 @@ export interface LoopVideoProps {
    * landscape cut elsewhere. 'portrait' or 'landscape' fixes it (a phone or desktop frame).
    */
   orientation?: 'auto' | 'landscape' | 'portrait';
-  /** Load straight away (the case study's hero). Otherwise the clip loads as it nears the screen. */
+  /**
+   * Load straight away (the case study's hero), its opening still at high priority. Otherwise the
+   * clip and its stills load as it nears the screen.
+   */
   eager?: boolean;
   /**
    * Play once and stop on the last frame, the site's settled hero, instead of looping. The
-   * control then replays it. For the intro clips; the walkthrough clips loop.
+   * control then replays it. For the intro clips; the walkthrough clips loop. Until it's moving,
+   * such a clip shows its opening still (`video.intro`), faded out as it starts.
    */
   once?: boolean;
   /**
@@ -36,14 +40,10 @@ export interface LoopVideoProps {
    */
   controls?: boolean;
   /**
-   * Download the clip once the page has loaded and gone quiet, so it plays straight away when
-   * the visitor reaches it. Skipped when the browser asks to save data or is on a 2G link.
-   */
-  preloadInBackground?: boolean;
-  /**
-   * Download the clip only once it comes within a screen of view, so nothing is fetched for a
-   * visitor who never scrolls that far, yet it's ready by the time it's on screen. For pages where
-   * the clips are far down and most visitors are on phones (the giveaway). Same data-saving rule.
+   * Download the whole clip once it comes within a screen of view, so nothing is fetched for a
+   * visitor who never scrolls that far, yet it's ready to play from its first frame by the time
+   * it's on screen (the portfolio cards). Skipped when the browser asks to save data or is on a 2G
+   * link: the clip then loads only when it's on screen and asked to play.
    */
   preloadWhenNear?: boolean;
   /** Makes the picture a link (the portfolio card). The control stays outside it. */
@@ -79,23 +79,6 @@ function savingData() {
   return Boolean(connection?.saveData || /2g$/.test(connection?.effectiveType ?? ''));
 }
 
-/** Runs `run` once the page has finished loading and the browser is idle. Returns a cancel. */
-function afterPageLoad(run: () => void) {
-  let idle: number | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const schedule = () => {
-    if ('requestIdleCallback' in window) idle = window.requestIdleCallback(run, { timeout: 3000 });
-    else timer = setTimeout(run, 1500);
-  };
-  if (document.readyState === 'complete') schedule();
-  else window.addEventListener('load', schedule, { once: true });
-  return () => {
-    window.removeEventListener('load', schedule);
-    if (idle !== undefined) window.cancelIdleCallback(idle);
-    if (timer !== undefined) clearTimeout(timer);
-  };
-}
-
 /**
  * A muted clip that plays while it's on screen. By default it loops and rests on its poster when
  * it isn't playing; with `once` it plays through a single time and holds its last frame. A
@@ -104,6 +87,7 @@ function afterPageLoad(run: () => void) {
  * visitor's choice holds while it scrolls in and out of view. With `controls={false}` there is
  * no control: see that prop. If the clip fails to load, or hasn't started STALL_MS after it was
  * wanted, a still from the site's own files (`video.still`, else the poster) covers it for good.
+ * Nothing loads until the clip is within a screen of view (unless `eager`), posters included.
  */
 export function LoopVideo({
   video,
@@ -112,7 +96,6 @@ export function LoopVideo({
   eager = false,
   once = false,
   controls = true,
-  preloadInBackground = false,
   preloadWhenNear = false,
   link,
   className,
@@ -124,11 +107,15 @@ export function LoopVideo({
   // null until the visitor presses the control; then their choice wins over the default.
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const [inView, setInView] = useState(eager);
+  // Within a screen of view, once: from then on the stills (and, with preloadWhenNear, the clip) load.
+  const [near, setNear] = useState(eager);
   // The control's state, from the play and pause events.
   const [playing, setPlaying] = useState(false);
   // Frames are actually moving: false until the first 'playing', and again while it buffers.
   const [moving, setMoving] = useState(false);
   const [ended, setEnded] = useState(false);
+  // It has moved at least once: the opening still has had its turn.
+  const [opened, setOpened] = useState(false);
   // The browser wouldn't start it on its own (iOS Low Power Mode, for one): it rests on its
   // poster, with the play control showing when there is one, and no spinner.
   const [refused, setRefused] = useState(false);
@@ -143,20 +130,31 @@ export function LoopVideo({
   // Set once the player has been asked to load from the clip's address; from then on the
   // source stays put, so a late download never makes it start over.
   const started = useRef(eager);
+  // Read by the visibility observer, which outlives a change of cut.
+  const startRef = useRef(0);
 
   const portrait = orientation === 'portrait' || (orientation === 'auto' && phone);
   const remoteSrc = portrait && video.portraitSrc ? video.portraitSrc : video.src;
   const src = blobSrc ?? remoteSrc;
   const poster = portrait && video.portraitPoster ? video.portraitPoster : video.poster;
+  const intro = once ? (portrait && video.portraitSrc ? video.portraitIntro : video.intro) : undefined;
+  const start = intro?.start ?? 0;
   const wantsPlay = userPaused === null ? !reduce : !userPaused;
   const still =
     portrait && video.portraitPoster ? (video.portraitStill ?? video.portraitPoster) : (video.still ?? video.poster);
   // The clip can't be shown: the still covers it, with no spinner and no control.
   const broken = failed || stalled;
   const loading = wantsPlay && inView && !ended && !moving && !refused && !broken;
+  // The opening still, until the clip first moves. Not under reduced motion, nor when the clip
+  // won't play or can't load: those rest on the poster or the still, the settled hero.
+  const showIntro = Boolean(intro) && !opened && !reduce && !refused && !broken;
   // Without a control there's no replay button, so a clip that has ended plays again the next
   // time the visitor scrolls back to it.
   const replayOnReturn = once && !controls;
+
+  useEffect(() => {
+    startRef.current = start;
+  }, [start]);
 
   // Play only while enough of it is on screen: a fifth for the loops, so a page of them doesn't
   // play at once; half for a clip that plays once, so the visitor sees it from the start. The
@@ -169,7 +167,7 @@ export function LoopVideo({
       ([entry]) => {
         setInView(entry.isIntersecting && entry.intersectionRatio >= share - 0.01);
         if (replayOnReturn && !entry.isIntersecting && el.ended) {
-          el.currentTime = 0;
+          el.currentTime = startRef.current;
           setEnded(false);
         }
       },
@@ -180,43 +178,32 @@ export function LoopVideo({
   }, [once, replayOnReturn]);
 
   useEffect(() => {
-    if (!preloadInBackground || savingData()) return;
-    let cancelled = false;
-    const cancel = afterPageLoad(() => {
-      download(remoteSrc).then((url) => {
-        if (cancelled || started.current) return;
-        if (url) setBlobSrc(url);
-        else setWarm(true);
-      });
-    });
-    return () => {
-      cancelled = true;
-      cancel();
-    };
-  }, [preloadInBackground, remoteSrc]);
-
-  useEffect(() => {
     const el = ref.current;
-    if (!preloadWhenNear || !el || savingData()) return;
-    let cancelled = false;
+    if (near || !el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        download(remoteSrc).then((url) => {
-          if (cancelled || started.current) return;
-          if (url) setBlobSrc(url);
-          else setWarm(true);
-        });
+        setNear(true);
       },
       { rootMargin: '100% 0px' }
     );
     io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+
+  useEffect(() => {
+    if (!preloadWhenNear || !near || savingData()) return;
+    let cancelled = false;
+    download(remoteSrc).then((url) => {
+      if (cancelled || started.current) return;
+      if (url) setBlobSrc(url);
+      else setWarm(true);
+    });
     return () => {
       cancelled = true;
-      io.disconnect();
     };
-  }, [preloadWhenNear, remoteSrc]);
+  }, [preloadWhenNear, near, remoteSrc]);
 
   // Give up on a clip that's wanted on screen but hasn't started within STALL_MS.
   useEffect(() => {
@@ -257,8 +244,9 @@ export function LoopVideo({
     const el = ref.current;
     if (!el) return;
     if (ended || el.paused) {
-      if (ended) {
-        el.currentTime = 0;
+      // From the top after it ended, or past the lead-in if it rested on its poster before it.
+      if (ended || el.currentTime < start) {
+        el.currentTime = start;
         setEnded(false);
       }
       setUserPaused(false);
@@ -278,7 +266,8 @@ export function LoopVideo({
         src={src}
         // A clip that plays once opens on its intro, so a poster of the settled hero would flash
         // before it: the poster is only for when it can't play (motion off, refused, or failed).
-        poster={once && !reduce && !refused && !failed ? undefined : poster}
+        // Nothing is fetched for it before the clip is near.
+        poster={!near || (once && !reduce && !refused && !failed) ? undefined : poster}
         muted
         loop={!once}
         playsInline
@@ -288,7 +277,15 @@ export function LoopVideo({
         disablePictureInPicture
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onPlaying={() => setMoving(true)}
+        // Past a dark lead-in (intro.start), so it opens on its lit opening still. Only when it's
+        // going to play: a seek hides the poster, which is what rests there under reduced motion.
+        onLoadedMetadata={(e) => {
+          if (start && wantsPlay && e.currentTarget.currentTime < start) e.currentTarget.currentTime = start;
+        }}
+        onPlaying={() => {
+          setMoving(true);
+          setOpened(true);
+        }}
         onWaiting={() => setMoving(false)}
         onEnded={() => {
           setEnded(true);
@@ -297,6 +294,20 @@ export function LoopVideo({
         onError={() => setFailed(true)}
         className="absolute inset-0 h-full w-full object-cover"
       />
+      {intro && near && !reduce && (
+        // Faded out as the clip starts moving underneath it, rather than cut.
+        <img
+          src={intro.poster}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          fetchPriority={eager ? 'high' : 'auto'}
+          className={cn(
+            'pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-[var(--ease-out)]',
+            showIntro ? 'opacity-100' : 'opacity-0'
+          )}
+        />
+      )}
       {broken && <img src={still} alt="" aria-hidden="true" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
     </>
   );

@@ -21,6 +21,7 @@ import { TextLink } from '../components/ui/TextLink';
 import { Body, Lead, SectionHeading, Subheading } from '../components/ui/Typography';
 import { mutedTones, ruleTones } from '../components/ui/system';
 import { GIVEAWAY_CLOSES_AT, GIVEAWAY_WINNER_DATE, giveawayClosed } from '../config/giveaway';
+import { giveawayNavLinks } from '../config/site';
 import { useGSAP } from '../hooks/useGSAP';
 import { captureTracking } from '../lib/giveaway';
 import { cn, isPlainClick, scrollToSection } from '../lib/utils';
@@ -62,7 +63,10 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   },
 ];
 
-const PAGE_TITLE = 'Win a free website | Hargrave Labs';
+const PAGE_TITLE = 'Win a new website for your business | Hargrave Labs';
+
+/** The nav's pill while entries are open: straight to the form. */
+const ENTER_ACTION = { label: 'Enter the giveaway', href: '#enter' };
 
 /** Keeps the page title, and adds noindex once entries close; both are undone on leaving. */
 function usePageHead(closed: boolean) {
@@ -193,7 +197,7 @@ export default function Giveaway() {
 
   return (
     <div ref={root} className="flex min-h-screen flex-col bg-surface">
-      <Navbar />
+      <Navbar links={giveawayNavLinks} action={open ? ENTER_ACTION : undefined} />
 
       <main className="flex-1">
         {/* Hero: the offer, the time left and the one action, beside the prize building itself. */}
@@ -223,10 +227,10 @@ export default function Giveaway() {
                 >
                   <span className="hidden sm:block" aria-hidden="true">
                     <span className="block overflow-hidden pb-[0.06em]">
-                      <span className="gw-line inline-block whitespace-nowrap">Win a new website</span>
+                      <span className="gw-line inline-block [overflow-wrap:anywhere]">Win a new website</span>
                     </span>
                     <span className="block overflow-hidden pb-[0.06em]">
-                      <span className="gw-line inline-block whitespace-nowrap">
+                      <span className="gw-line inline-block [overflow-wrap:anywhere]">
                         for your business<span className="text-emerald-300/90">.</span>
                       </span>
                     </span>
@@ -234,7 +238,7 @@ export default function Giveaway() {
                   <span className="sm:hidden" aria-hidden="true">
                     {['Win a new', 'website for', 'your business'].map((line, i) => (
                       <span key={line} className="block overflow-hidden pb-[0.06em]">
-                        <span className="gw-line inline-block whitespace-nowrap">
+                        <span className="gw-line inline-block [overflow-wrap:anywhere]">
                           {line}
                           {i === 2 && <span className="text-emerald-300/90">.</span>}
                         </span>
@@ -293,7 +297,7 @@ export default function Giveaway() {
         </section>
 
         {/* Night: how it works, as a line drawn through the three dates. */}
-        <NightBand aria-labelledby={stepsId} glow={0.8} className="py-20 lg:py-28">
+        <NightBand id="how" aria-labelledby={stepsId} glow={0.8} className="scroll-mt-4 py-20 lg:py-28">
           <Container>
             <div className="grid grid-cols-1 gap-x-8 gap-y-14 lg:grid-cols-12">
               <div data-reveal-group className="lg:col-span-4">
@@ -335,7 +339,7 @@ export default function Giveaway() {
         {/* Paper, then night: the home page's portfolio as it is, so visitors see our work before the
             call to enter. Its clips download only as they come within a screen of view, not in the
             background, to keep the page light for phones arriving from ads. */}
-        <Portfolio preload="near" />
+        <Portfolio />
 
         {/* Paper: the day it all comes to, set large. The type ripples under a fine pointer. */}
         <section aria-labelledby={statementId} className="mx-4 py-24 lg:py-36">
@@ -410,7 +414,7 @@ export default function Giveaway() {
         </NightBand>
 
         {/* Paper: the questions people ask, and the full terms. */}
-        <section aria-labelledby={questionsId} className="mx-4 py-24 lg:py-32">
+        <section id="questions" aria-labelledby={questionsId} className="mx-4 scroll-mt-4 py-24 lg:py-32">
           <Container>
             <div data-reveal-group className="grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-12">
               <SectionHeading id={questionsId} data-reveal className="self-start lg:sticky lg:top-32 lg:col-span-4">
@@ -512,10 +516,10 @@ function Outcome({
   return (
     <div role="status" className="flex flex-col items-start animate-[fadeIn_500ms_var(--ease-out)_both]">
       {icon && <IconTile path={icon} tone="night" className="mb-6 text-emerald-300" />}
-      <SectionHeading ref={ref} id={id} tabIndex={-1} tone="night" className="outline-none">
+      <SectionHeading ref={ref} id={id} tabIndex={-1} tone="night" className="outline-none [overflow-wrap:anywhere]">
         {heading}
       </SectionHeading>
-      <Body tone="night" className="mt-5 max-w-[48ch]">
+      <Body tone="night" className="mt-5 max-w-[48ch] [overflow-wrap:anywhere]">
         {children}
       </Body>
     </div>

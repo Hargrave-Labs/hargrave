@@ -19,12 +19,11 @@ const WIDE = '(min-width: 1024px)';
 
 /**
  * The portfolio: each project's site settling on its hero in a device frame, with the way into its
- * case study. With `preload="idle"` (the home page) the clips download in the background once the
- * page has loaded, so they're ready by the time the visitor scrolls down. With `preload="near"`
- * (the giveaway page, where most visitors arrive from ads on phones) a clip downloads only once it
- * comes within a screen of view, so visitors who stop at the form never fetch it.
+ * case study. A clip downloads only once its card comes within a screen of view, so a visitor who
+ * never scrolls this far fetches none of it, and until it plays the card shows a lit frame of its
+ * intro. Each clip has the play, pause and replay control.
  */
-export default function Portfolio({ preload = 'idle' }: { preload?: 'idle' | 'near' }) {
+export default function Portfolio() {
   const headerRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
   const [projects, setProjects] = useState<WorkProject[]>([]);
@@ -75,8 +74,9 @@ export default function Portfolio({ preload = 'idle' }: { preload?: 'idle' | 'ne
       {/* Showcase: the night band */}
       <NightBand as="div" glow={0.7} className="mb-4 py-8">
         {loading && (
-          <div className="flex justify-center py-32">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+          <div role="status" className="flex justify-center py-32">
+            <div aria-hidden="true" className="h-8 w-8 rounded-full border-2 border-white/20 border-t-white motion-safe:animate-spin" />
+            <span className="sr-only">Loading the work</span>
           </div>
         )}
         {!loading && projects.length === 0 && (
@@ -88,7 +88,7 @@ export default function Portfolio({ preload = 'idle' }: { preload?: 'idle' | 'ne
             intro settling on its hero, played once in an iPad tilting flat as it scrolls in.
             Phones and tablets show the iPad upright with the upright clip; from lg it lies on its
             side with the sideways clip, when the project has one. Without card clips it’s the
-            laptop frame and the hero video. When the clips download is set by `preload`, above. */}
+            laptop frame and the hero video. */}
         {projects.map((project) => {
           const href = `/work/${project.slug}`;
           const card = project.cardVideo;
@@ -117,11 +117,9 @@ export default function Portfolio({ preload = 'idle' }: { preload?: 'idle' | 'ne
                   orientation={card ? 'landscape' : 'auto'}
                   label={`the ${project.title} site`}
                   once
-                  preloadInBackground={preload === 'idle'}
-                  preloadWhenNear={preload === 'near'}
+                  preloadWhenNear
                   link={{ href, onClick: go(href) }}
                   className="absolute inset-0"
-                  controls={false}
                 />
               </ContainerScroll>
             </article>

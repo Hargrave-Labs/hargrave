@@ -4,6 +4,7 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { cn, focusRing, prefersReducedMotion } from '../../lib/utils';
+import { FieldError } from '../ui/Field';
 import { modifierKeyLabel, questionClass, type Direction, type FocusRequest, type StepFlow } from './stepFlow';
 
 const EASE_SMOOTH = [0.16, 1, 0.3, 1] as const;
@@ -29,18 +30,26 @@ export function TextButton({ className, children, ...rest }: ButtonHTMLAttribute
 }
 
 /**
- * Above the question: "Step 2 of 6", Back once there's somewhere to go back to, and the bar,
- * one segment a step, filling in emerald as the visitor moves on. The text carries the count
- * for screen readers; the bar is drawn for the eye only.
+ * Above the question: "Question 2 of 6" (the last step, which checks the answers and sends,
+ * reads "Check and send"), Back once there's somewhere to go back to, and the bar, one segment
+ * a question, filling in emerald as the visitor moves on and full on the last step. The text
+ * carries the count for screen readers; the bar is drawn for the eye only.
  */
 export function StepHeader({ flow, done = false }: { flow: StepFlow; done?: boolean }) {
-  const { index, total } = flow;
-  const filled = done ? total : index + 1;
+  const { index, questions, isLast } = flow;
+  const filled = done || isLast ? questions : index + 1;
   return (
     <div className="mb-8">
       <div className="flex min-h-11 items-center justify-between gap-4">
         <p className="text-sm font-medium text-white/60">
-          Step <span className="tabular-nums">{index + 1}</span> of <span className="tabular-nums">{total}</span>
+          {isLast ? (
+            'Check and send'
+          ) : (
+            <>
+              Question <span className="tabular-nums">{index + 1}</span> of{' '}
+              <span className="tabular-nums">{questions}</span>
+            </>
+          )}
         </p>
         {index > 0 && !done && (
           <TextButton onClick={flow.back} className="no-underline hover:underline">
@@ -60,7 +69,7 @@ export function StepHeader({ flow, done = false }: { flow: StepFlow; done?: bool
         )}
       </div>
       <div aria-hidden="true" className="mt-2 flex gap-1.5">
-        {Array.from({ length: total }, (_, i) => (
+        {Array.from({ length: questions }, (_, i) => (
           <span key={i} className="relative h-1 flex-1 overflow-hidden rounded-full bg-white/10">
             <span
               className={cn(
@@ -168,9 +177,9 @@ interface ChoiceGroupProps {
 }
 
 /**
- * A question with a short list of answers, as tiles: each a radio with its letter. A click,
- * a tap or the letter key picks one and moves on; arrow keys just move the choice (the radio
- * group's own keys), and Enter then goes on.
+ * A question with a short list of answers, as tiles: each a radio, with its letter shown where
+ * there's a keyboard and a fine pointer. A click, a tap or the letter key picks one and moves
+ * on; arrow keys just move the choice (the radio group's own keys), and Enter then goes on.
  */
 export function ChoiceGroup({ name, legend, options, value, onChange, onPick, hint, error }: ChoiceGroupProps) {
   // A pointer press, so the radio's click (also fired by arrow keys) can tell a tap from a key.
@@ -226,10 +235,11 @@ export function ChoiceGroup({ name, legend, options, value, onChange, onPick, hi
               data-step-focus={i === focusIndex ? '' : undefined}
               className="sr-only"
             />
+            {/* The letter key that picks it: only for a keyboard and fine pointer, where it works. */}
             <span
               aria-hidden="true"
               className={cn(
-                'inline-flex size-7 shrink-0 items-center justify-center rounded-md border text-xs font-medium',
+                'hidden size-7 shrink-0 items-center justify-center rounded-md border text-xs font-medium pointer-fine:inline-flex',
                 'border-white/20 text-white/85 transition-[background-color,border-color,color] duration-200 ease-[var(--ease-out)]',
                 'group-has-checked/choice:border-bone group-has-checked/choice:bg-bone group-has-checked/choice:text-night'
               )}
@@ -261,9 +271,9 @@ export function ChoiceGroup({ name, legend, options, value, onChange, onPick, hi
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-3 text-sm text-white/85">
+        <FieldError id={errorId} tone="night">
           {error}
-        </p>
+        </FieldError>
       )}
     </fieldset>
   );

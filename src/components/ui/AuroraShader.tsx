@@ -229,54 +229,70 @@ function auroraEpoch() {
   return sharedEpochMs;
 }
 
-function compileShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    console.warn('[AuroraShader] shader compile error:', gl.getShaderInfoLog(shader));
-    gl.deleteShader(shader);
-    return null;
-  }
-  return shader;
+/** A program whose shaders have been handed to the driver to compile and link, not yet checked. */
+interface PendingProgram {
+  program: WebGLProgram;
+  vertexShader: WebGLShader;
+  fragmentShader: WebGLShader;
 }
 
-function createProgram(gl: WebGL2RenderingContext): WebGLProgram | null {
-  const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SOURCE);
-  const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SOURCE);
-  if (!vertexShader || !fragmentShader) {
+function deletePending(gl: WebGL2RenderingContext, pending: PendingProgram) {
+  gl.deleteShader(pending.vertexShader);
+  gl.deleteShader(pending.fragmentShader);
+  gl.deleteProgram(pending.program);
+}
+
+/**
+ * Starts compiling and linking the shader program without waiting for either: asking for a
+ * compile or link status is what blocks the main thread until the driver finishes, a long task
+ * on a phone. Null only if the context is gone.
+ */
+function startProgram(gl: WebGL2RenderingContext): PendingProgram | null {
+  const vertexShader = gl.createShader(gl.VERTEX_SHADER);
+  const fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
+  const program = gl.createProgram();
+  if (!vertexShader || !fragmentShader || !program) {
     if (vertexShader) gl.deleteShader(vertexShader);
     if (fragmentShader) gl.deleteShader(fragmentShader);
+    if (program) gl.deleteProgram(program);
     return null;
   }
-
-  const program = gl.createProgram();
-  if (!program) {
-    gl.deleteShader(vertexShader);
-    gl.deleteShader(fragmentShader);
-    return null;
-  }
-
+  gl.shaderSource(vertexShader, VERTEX_SOURCE);
+  gl.shaderSource(fragmentShader, FRAGMENT_SOURCE);
+  gl.compileShader(vertexShader);
+  gl.compileShader(fragmentShader);
   gl.attachShader(program, vertexShader);
   gl.attachShader(program, fragmentShader);
   gl.linkProgram(program);
+  return { program, vertexShader, fragmentShader };
+}
 
-  gl.deleteShader(vertexShader);
-  gl.deleteShader(fragmentShader);
-
+/** Checks a program once the driver has finished it: the linked program, or null if it failed. */
+function finishProgram(gl: WebGL2RenderingContext, pending: PendingProgram): WebGLProgram | null {
+  const { program, vertexShader, fragmentShader } = pending;
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    for (const shader of [vertexShader, fragmentShader]) {
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.warn('[AuroraShader] shader compile error:', gl.getShaderInfoLog(shader));
+      }
+    }
     console.warn('[AuroraShader] program link error:', gl.getProgramInfoLog(program));
-    gl.deleteProgram(program);
+    deletePending(gl, pending);
     return null;
   }
-
+  gl.detachShader(program, vertexShader);
+  gl.detachShader(program, fragmentShader);
+  gl.deleteShader(vertexShader);
+  gl.deleteShader(fragmentShader);
   return program;
 }
 
 export function AuroraShader({ className, gated = true, frameRef, gateRef }: AuroraShaderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [supported, setSupported] = useState(true);
+  // The first frame is drawn: until then the canvas stays transparent, so the night ground under it
+  // shows rather than an empty canvas, and then it fades in.
+  const [ready, setReady] = useState(false);
   const pendingTeardownRef = useRef<{ timer: number; destroy: () => void } | null>(null);
   // Read live inside the render loop without re-running the (StrictMode-aware)
   // setup effect; the value is constant per mount in practice.
@@ -332,187 +348,242 @@ export function AuroraShader({ className, gated = true, frameRef, gateRef }: Aur
       return;
     }
 
-    const program = createProgram(gl);
-    if (!program) {
+    // Started now, so every instance shares the moment the first one mounted (see auroraEpoch).
+    const startTimeMs = auroraEpoch();
+    let disposed = false;
+    // The running shader's teardown, once it's running.
+    let stopRunning: (() => void) | null = null;
+    let compiling: PendingProgram | null = null;
+    let pollRaf = 0;
+    let idleId: number | undefined;
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const fail = () => {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       setSupported(false);
-      return;
-    }
-
-    const positionLoc = gl.getAttribLocation(program, 'a_position');
-    const vao = gl.createVertexArray();
-    const buffer = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(positionLoc);
-    gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
-
-    const uTimeLoc = gl.getUniformLocation(program, 'u_time');
-    const uFrameLoc = gl.getUniformLocation(program, 'u_frame');
-    const uMouseLoc = gl.getUniformLocation(program, 'u_mouse');
-    const uDprLoc = gl.getUniformLocation(program, 'u_dpr');
-    const uGateLoc = gl.getUniformLocation(program, 'u_gate');
-    const uOctavesLoc = gl.getUniformLocation(program, 'u_octaves');
-    const uMobileLoc = gl.getUniformLocation(program, 'u_mobile');
-
-    let dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-    let needsResize = true;
-
-    function resize() {
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-      const width = Math.max(1, Math.round(rect.width * dpr));
-      const height = Math.max(1, Math.round(rect.height * dpr));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-      gl!.viewport(0, 0, canvas.width, canvas.height);
-    }
-
-    const mouseTarget: [number, number] = [0.5, 0.5];
-    const mouseCurrent: [number, number] = [0.5, 0.5];
-
-    // The element the field is laid out over (frameRef), or null for the canvas itself.
-    const frameTarget = () => {
-      const el = frameTargetRef.current?.current;
-      if (!el) return null;
-      const rect = el.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 ? rect : null;
     };
-    const frame: [number, number, number, number] = [0, 0, 1, 1];
-    function updateFrame() {
-      const target = frameTarget();
-      if (!target) {
-        frame[0] = 0;
-        frame[1] = 0;
-        frame[2] = canvas!.width;
-        frame[3] = canvas!.height;
+
+    /** The compiled program: set up the geometry, draw the first frame and start the loop. */
+    const begin = (program: WebGLProgram) => {
+      const positionLoc = gl.getAttribLocation(program, 'a_position');
+      const vao = gl.createVertexArray();
+      const buffer = gl.createBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(positionLoc);
+      gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
+      gl.bindVertexArray(null);
+
+      const uTimeLoc = gl.getUniformLocation(program, 'u_time');
+      const uFrameLoc = gl.getUniformLocation(program, 'u_frame');
+      const uMouseLoc = gl.getUniformLocation(program, 'u_mouse');
+      const uDprLoc = gl.getUniformLocation(program, 'u_dpr');
+      const uGateLoc = gl.getUniformLocation(program, 'u_gate');
+      const uOctavesLoc = gl.getUniformLocation(program, 'u_octaves');
+      const uMobileLoc = gl.getUniformLocation(program, 'u_mobile');
+
+      let dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      let needsResize = true;
+
+      function resize() {
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+        const width = Math.max(1, Math.round(rect.width * dpr));
+        const height = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        gl!.viewport(0, 0, canvas.width, canvas.height);
+      }
+
+      const mouseTarget: [number, number] = [0.5, 0.5];
+      const mouseCurrent: [number, number] = [0.5, 0.5];
+
+      // The element the field is laid out over (frameRef), or null for the canvas itself.
+      const frameTarget = () => {
+        const el = frameTargetRef.current?.current;
+        if (!el) return null;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 ? rect : null;
+      };
+      const frame: [number, number, number, number] = [0, 0, 1, 1];
+      function updateFrame() {
+        const target = frameTarget();
+        if (!target) {
+          frame[0] = 0;
+          frame[1] = 0;
+          frame[2] = canvas!.width;
+          frame[3] = canvas!.height;
+          return;
+        }
+        const c = canvas!.getBoundingClientRect();
+        frame[0] = (target.left - c.left) * dpr;
+        frame[1] = (c.bottom - target.bottom) * dpr;
+        frame[2] = target.width * dpr;
+        frame[3] = target.height * dpr;
+      }
+
+      function drawFrame(timeSec: number) {
+        if (needsResize) {
+          resize();
+          needsResize = false;
+        }
+        updateFrame();
+        gl!.useProgram(program);
+        gl!.uniform1f(uTimeLoc, timeSec);
+        gl!.uniform4f(uFrameLoc, frame[0], frame[1], frame[2], frame[3]);
+        gl!.uniform2f(uMouseLoc, mouseCurrent[0], mouseCurrent[1]);
+        gl!.uniform1f(uDprLoc, dpr);
+        gl!.uniform1f(uGateLoc, gateSourceRef.current?.current ?? (gatedRef.current ? 1.0 : 0.0));
+        gl!.uniform1i(uOctavesLoc, octaves);
+        gl!.uniform1f(uMobileLoc, isMobile ? 1.0 : 0.0);
+        gl!.bindVertexArray(vao);
+        gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
+      }
+
+      let rafId = 0;
+      let isIntersecting = true;
+      let isDocVisible = !document.hidden;
+
+      const shouldRun = () => !disposed && !reducedMotion && isIntersecting && isDocVisible;
+
+      let lastFrameMs = -Infinity;
+
+      function loop(nowMs: number) {
+        rafId = 0;
+        if (!shouldRun()) return;
+        // Keep the rAF chain alive at display rate, but only actually draw once
+        // minFrameMs has elapsed (0 on desktop = every frame, ~33ms on mobile = 30fps).
+        rafId = requestAnimationFrame(loop);
+        if (nowMs - lastFrameMs < minFrameMs) return;
+        lastFrameMs = nowMs;
+        mouseCurrent[0] += (mouseTarget[0] - mouseCurrent[0]) * 0.085;
+        mouseCurrent[1] += (mouseTarget[1] - mouseCurrent[1]) * 0.085;
+        drawFrame((nowMs - startTimeMs) / 1000);
+      }
+
+      function ensureLoop() {
+        if (rafId === 0 && shouldRun()) {
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      function stopLoop() {
+        if (rafId !== 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      }
+
+      let resizeRaf = 0;
+      const resizeObserver = new ResizeObserver(() => {
+        needsResize = true;
+        if (reducedMotion) {
+          // No rAF loop is running; coalesce onto the next animation frame
+          // and redraw the single static frame at the new size.
+          if (resizeRaf) cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(() => {
+            resizeRaf = 0;
+            drawFrame(STATIC_TIME);
+          });
+        }
+      });
+      resizeObserver.observe(canvas);
+
+      let intersectionObserver: IntersectionObserver | null = null;
+      const handleVisibilityChange = () => {
+        isDocVisible = !document.hidden;
+        if (shouldRun()) ensureLoop();
+        else stopLoop();
+      };
+
+      const handleMouseMove = (e: MouseEvent) => {
+        const rect = frameTarget() ?? canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        mouseTarget[0] = (e.clientX - rect.left) / rect.width;
+        mouseTarget[1] = 1 - (e.clientY - rect.top) / rect.height;
+      };
+
+      // First frame, at the shared clock's current moment.
+      drawFrame(reducedMotion ? STATIC_TIME : (performance.now() - startTimeMs) / 1000);
+      setReady(true);
+
+      if (!reducedMotion) {
+        intersectionObserver = new IntersectionObserver(
+          (entries) => {
+            isIntersecting = entries.some((entry) => entry.isIntersecting);
+            if (shouldRun()) ensureLoop();
+            else stopLoop();
+          },
+          { threshold: 0 }
+        );
+        intersectionObserver.observe(canvas);
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('mousemove', handleMouseMove, { passive: true });
+        ensureLoop();
+      }
+
+      stopRunning = () => {
+        stopLoop();
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeObserver.disconnect();
+        intersectionObserver?.disconnect();
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.removeEventListener('mousemove', handleMouseMove);
+        gl.deleteBuffer(buffer);
+        if (vao) gl.deleteVertexArray(vao);
+        gl.deleteProgram(program);
+      };
+    };
+
+    // Compile off the main thread where the browser can (KHR_parallel_shader_compile: Chrome,
+    // Edge and Firefox), checking each frame until the driver is done. Elsewhere, compile when the
+    // page is next idle, so at least it doesn't hold up the page's first frames.
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    if (parallel) {
+      compiling = startProgram(gl);
+      if (!compiling) {
+        fail();
         return;
       }
-      const c = canvas!.getBoundingClientRect();
-      frame[0] = (target.left - c.left) * dpr;
-      frame[1] = (c.bottom - target.bottom) * dpr;
-      frame[2] = target.width * dpr;
-      frame[3] = target.height * dpr;
-    }
-
-    function drawFrame(timeSec: number) {
-      if (needsResize) {
-        resize();
-        needsResize = false;
-      }
-      updateFrame();
-      gl!.useProgram(program);
-      gl!.uniform1f(uTimeLoc, timeSec);
-      gl!.uniform4f(uFrameLoc, frame[0], frame[1], frame[2], frame[3]);
-      gl!.uniform2f(uMouseLoc, mouseCurrent[0], mouseCurrent[1]);
-      gl!.uniform1f(uDprLoc, dpr);
-      gl!.uniform1f(uGateLoc, gateSourceRef.current?.current ?? (gatedRef.current ? 1.0 : 0.0));
-      gl!.uniform1i(uOctavesLoc, octaves);
-      gl!.uniform1f(uMobileLoc, isMobile ? 1.0 : 0.0);
-      gl!.bindVertexArray(vao);
-      gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
-    }
-
-    let rafId = 0;
-    let disposed = false;
-    let isIntersecting = true;
-    let isDocVisible = !document.hidden;
-
-    const shouldRun = () => !disposed && !reducedMotion && isIntersecting && isDocVisible;
-
-    const startTimeMs = auroraEpoch();
-    let lastFrameMs = -Infinity;
-
-    function loop(nowMs: number) {
-      rafId = 0;
-      if (!shouldRun()) return;
-      // Keep the rAF chain alive at display rate, but only actually draw once
-      // minFrameMs has elapsed (0 on desktop = every frame, ~33ms on mobile = 30fps).
-      rafId = requestAnimationFrame(loop);
-      if (nowMs - lastFrameMs < minFrameMs) return;
-      lastFrameMs = nowMs;
-      mouseCurrent[0] += (mouseTarget[0] - mouseCurrent[0]) * 0.085;
-      mouseCurrent[1] += (mouseTarget[1] - mouseCurrent[1]) * 0.085;
-      drawFrame((nowMs - startTimeMs) / 1000);
-    }
-
-    function ensureLoop() {
-      if (rafId === 0 && shouldRun()) {
-        rafId = requestAnimationFrame(loop);
-      }
-    }
-
-    function stopLoop() {
-      if (rafId !== 0) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    }
-
-    let resizeRaf = 0;
-    const resizeObserver = new ResizeObserver(() => {
-      needsResize = true;
-      if (reducedMotion) {
-        // No rAF loop is running; coalesce onto the next animation frame
-        // and redraw the single static frame at the new size.
-        if (resizeRaf) cancelAnimationFrame(resizeRaf);
-        resizeRaf = requestAnimationFrame(() => {
-          resizeRaf = 0;
-          drawFrame(STATIC_TIME);
-        });
-      }
-    });
-    resizeObserver.observe(canvas);
-
-    let intersectionObserver: IntersectionObserver | null = null;
-    const handleVisibilityChange = () => {
-      isDocVisible = !document.hidden;
-      if (shouldRun()) ensureLoop();
-      else stopLoop();
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = frameTarget() ?? canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      mouseTarget[0] = (e.clientX - rect.left) / rect.width;
-      mouseTarget[1] = 1 - (e.clientY - rect.top) / rect.height;
-    };
-
-    // First frame, at the shared clock's current moment.
-    drawFrame(reducedMotion ? STATIC_TIME : (performance.now() - startTimeMs) / 1000);
-
-    if (!reducedMotion) {
-      intersectionObserver = new IntersectionObserver(
-        (entries) => {
-          isIntersecting = entries.some((entry) => entry.isIntersecting);
-          if (shouldRun()) ensureLoop();
-          else stopLoop();
-        },
-        { threshold: 0 }
-      );
-      intersectionObserver.observe(canvas);
-
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-      window.addEventListener('mousemove', handleMouseMove, { passive: true });
-      ensureLoop();
+      const poll = () => {
+        pollRaf = 0;
+        if (disposed || !compiling) return;
+        if (!gl.getProgramParameter(compiling.program, parallel.COMPLETION_STATUS_KHR)) {
+          pollRaf = requestAnimationFrame(poll);
+          return;
+        }
+        const program = finishProgram(gl, compiling);
+        compiling = null;
+        if (program) begin(program);
+        else fail();
+      };
+      pollRaf = requestAnimationFrame(poll);
+    } else {
+      const compileNow = () => {
+        idleId = undefined;
+        idleTimer = undefined;
+        if (disposed) return;
+        const started = startProgram(gl);
+        const program = started && finishProgram(gl, started);
+        if (program) begin(program);
+        else fail();
+      };
+      if ('requestIdleCallback' in window) idleId = window.requestIdleCallback(compileNow, { timeout: 500 });
+      else idleTimer = setTimeout(compileNow, 50);
     }
 
     const destroy = () => {
       disposed = true;
-      stopLoop();
-      if (resizeRaf) cancelAnimationFrame(resizeRaf);
-      resizeObserver.disconnect();
-      intersectionObserver?.disconnect();
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('mousemove', handleMouseMove);
-      gl.deleteBuffer(buffer);
-      if (vao) gl.deleteVertexArray(vao);
-      gl.deleteProgram(program);
+      if (pollRaf) cancelAnimationFrame(pollRaf);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (idleTimer !== undefined) clearTimeout(idleTimer);
+      if (compiling) deletePending(gl, compiling);
+      stopRunning?.();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
 
@@ -531,7 +602,11 @@ export function AuroraShader({ className, gated = true, frameRef, gateRef }: Aur
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={cn('absolute inset-0 block h-full w-full pointer-events-none', className)}
+      className={cn(
+        'absolute inset-0 block h-full w-full pointer-events-none motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-[var(--ease-out)]',
+        ready ? 'opacity-100' : 'opacity-0',
+        className
+      )}
     />
   );
 }

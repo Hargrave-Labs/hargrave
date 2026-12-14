@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEv
 import { Turnstile, type TurnstileHandle } from '../giveaway/Turnstile';
 import { loadTurnstile } from '../giveaway/loadTurnstile';
 import { ChoiceGroup, EnterHint, ReviewList, StepActions, StepHeader, StepPanel } from '../forms/Steps';
-import { questionClass, stepOf, useStepFlow } from '../forms/stepFlow';
+import { questionClass, resumeStep, stepOf, useDraftMirror, useSavedDraft, useStepFlow } from '../forms/stepFlow';
 import { Action } from '../ui/Action';
 import { Field } from '../ui/Field';
 import { COMPANY_SIZES, CONTACT_TURNSTILE_ACTION, MESSAGE_LIMIT } from '../../config/contact';
@@ -11,6 +11,7 @@ import { siteConfig } from '../../config/site';
 import {
   ENQUIRY_FIELDS,
   MIN_FILL_MS,
+  PREFILL_ENQUIRY_EVENT,
   checkEnquiry,
   checkField,
   emptyEnquiry,
@@ -21,8 +22,10 @@ import {
   type EnquiryErrors,
   type EnquiryField,
   type EnquiryValues,
+  type PrefillEnquiryDetail,
   type SubmitResult,
 } from '../../lib/contact';
+import type { DraftSpec } from '../../lib/draft';
 import { captureTracking } from '../../lib/giveaway';
 import { cn } from '../../lib/utils';
 
@@ -44,6 +47,9 @@ const OPTIONAL: Partial<Record<(typeof STEPS)[number]['key'], EnquiryField>> = {
   message: 'message',
 };
 
+/** The answers kept in this tab until they're sent (never the honeypot or a token). */
+const DRAFT: DraftSpec<EnquiryValues> = { key: 'hl-contact-draft', fields: ENQUIRY_FIELDS, empty: emptyEnquiry };
+
 /** A short first name to greet them by in the next question, or nothing. */
 function greeting(name: string) {
   const first = name.trim().split(/\s+/)[0] ?? '';
@@ -55,11 +61,18 @@ function greeting(name: string) {
  * answers before moving on; the last shows every answer with a Change button, the person
  * check and Send. It posts to the hargrave-forms Worker, which writes the enquiry into Twenty
  * and answers with its id: only then does onSent run. The email to Hargrave is a notice.
+ * The answers and the step are kept for the tab (sessionStorage) until then, so a reload
+ * picks up where it left off; PREFILL_ENQUIRY_EVENT can suggest a message.
  */
 export function ContactForm({ onSent }: { onSent: () => void }) {
-  const flow = useStepFlow(STEPS.length);
+  const saved = useSavedDraft(DRAFT);
+  const flow = useStepFlow(
+    STEPS.length,
+    saved ? resumeStep(STEPS, saved.step, (field) => Boolean(checkField(field, saved.values))) : 0
+  );
   const step = STEPS[flow.index];
-  const [values, setValues] = useState<EnquiryValues>(emptyEnquiry);
+  const [values, setValues] = useState<EnquiryValues>(() => saved?.values ?? emptyEnquiry);
+  const clearSaved = useDraftMirror(DRAFT, values, flow.index);
   const [errors, setErrors] = useState<EnquiryErrors>({});
   // After a step's first try, its fields re-check as they change so a fixed error clears at once.
   const [attempted, setAttempted] = useState(false);
@@ -102,6 +115,18 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
   // A pending move after a pick is dropped once the step changes some other way (Back).
   useEffect(() => () => window.clearTimeout(pickTimer.current), [flow.index]);
 
+  // A link elsewhere on the page ("Book a 15-min intro") can suggest a message. It fills the
+  // message only while it's empty, never over what the visitor wrote, and skips no steps.
+  useEffect(() => {
+    const onPrefill = (e: Event) => {
+      const message = (e as CustomEvent<Partial<PrefillEnquiryDetail> | null>).detail?.message;
+      if (typeof message !== 'string' || message.trim() === '') return;
+      setValues((prev) => (prev.message.trim() === '' ? { ...prev, message: message.slice(0, MESSAGE_LIMIT) } : prev));
+    };
+    window.addEventListener(PREFILL_ENQUIRY_EVENT, onPrefill);
+    return () => window.removeEventListener(PREFILL_ENQUIRY_EVENT, onPrefill);
+  }, []);
+
   /** A polite message for screen readers; cleared first so a repeat is read out again. */
   const announce = useCallback((message: string) => {
     setAnnouncement('');
@@ -129,7 +154,10 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
     if (first) flow.goTo(stepOf(STEPS, first), { focusId: fieldId(first) });
   };
 
-  /** A start token at least 3 seconds old, fetching one now if the first didn't arrive. */
+  /**
+   * A start token at least 3 seconds old, fetching one now if the first didn't arrive (asking
+   * again quietly a couple of times before giving up).
+   */
   const readyStartToken = async (fresh = false): Promise<string | null> => {
     if (fresh || !start.current) {
       const token = await fetchStartToken();
@@ -155,7 +183,8 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
     sendNotice(sent, null);
   };
 
-  const genericError = `That didn’t go through. Please try again in a minute, or email us at ${siteConfig.email}.`;
+  // Every failure keeps the answers: the visitor only has to press the button again.
+  const genericError = `That didn’t go through, but your answers are kept. Press “Send message” again in a moment, or email us at ${siteConfig.email}.`;
 
   /** Enter or the button on a question: check this step's answers, then move on. */
   const nextStep = () => {
@@ -204,7 +233,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
       const token = await readyTurnstileToken();
       if (!token) {
         showFormError(
-          `We couldn’t confirm you’re a person yet. Complete the check above the button and try again, or email us at ${siteConfig.email}.`
+          `We couldn’t confirm you’re a person yet. Complete the check above the button if one shows, then press “Send message” again, or email us at ${siteConfig.email}.`
         );
         return;
       }
@@ -224,6 +253,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
         case 'ok':
           // Only an enquiry Twenty saved carries an id; the email is Hargrave's notice of it.
           if (result.enquiryId) sendNotice(values, { enquiryId: result.enquiryId });
+          clearSaved();
           onSent();
           return;
         case 'fields':
@@ -232,7 +262,9 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
           openFirstError(result.errors);
           break;
         case 'reload':
-          showFormError('Please reload the page and try again.');
+          // Refused twice, fresh token and all: the next press starts with another new one.
+          start.current = null;
+          showFormError(genericError);
           break;
         case 'refused':
           showFormError(result.message ?? genericError);
@@ -306,13 +338,13 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
       question = (
         <Field
           tone="night"
-          label={name ? `Thanks, ${name}. What’s your work email?` : "What’s your work email?"}
+          label={name ? `Thanks, ${name}. What’s the best email for you?` : 'What’s the best email for you?'}
           labelClassName={questionClass}
           id={fieldId('email')}
           name="email"
           type="email"
           inputMode="email"
-          placeholder="name@company.com"
+          placeholder="e.g. name@company.com"
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
@@ -387,7 +419,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
               siteKey={TURNSTILE_SITE_KEY}
               action={CONTACT_TURNSTILE_ACTION}
               onToken={(token) => (turnstileToken.current = token)}
-              className="mt-6 min-h-[65px]"
+              className="mt-6 empty:hidden"
             />
           )}
         </div>
@@ -425,7 +457,7 @@ export function ContactForm({ onSent }: { onSent: () => void }) {
                   Sending…
                 </>
               ) : (
-                'Send Message'
+                'Send message'
               )}
             </Action>
           ) : (

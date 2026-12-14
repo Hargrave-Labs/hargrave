@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '../../hooks/useGSAP';
-import { navLinks, siteConfig } from '../../config/site';
-import { cn, focusRing, isPlainClick, scrollToSection, sectionHash, sectionHref } from '../../lib/utils';
+import { navLinks, siteConfig, type NavLink } from '../../config/site';
+import { cn, focusRing, focusRings, isPlainClick, scrollToSection, sectionHash, sectionHref } from '../../lib/utils';
 import { Action } from '../ui/Action';
 import { HLMark } from '../ui/HLMark';
 import type { Tone } from '../ui/system';
@@ -15,7 +15,16 @@ interface NavbarProps {
    * turns true. Default true (it slides in on mount). Never hides it under reduced motion.
    */
   revealed?: boolean;
+  /**
+   * A page's own in-page links, in place of the home page's sections (the giveaway's Prize, How it
+   * works...). They scroll in place and are marked as their section passes, as on the home page.
+   */
+  links?: NavLink[];
+  /** The pill's label and in-page target, in place of "Get in touch" to the home page's contact form. */
+  action?: NavLink;
 }
+
+const CONTACT_ACTION: NavLink = { label: 'Get in touch', href: '#contact' };
 
 /* ─── Ground detection ─────────────────────────────────────────────── */
 
@@ -149,11 +158,19 @@ const linkTones: Record<Tone, { idle: string; current: string; mark: string }> =
  * The one nav, on every page: a fixed floating bar that reads the ground under it and
  * switches between paper and night. On the home page its links scroll in place and the
  * current section is marked (scroll-spy); elsewhere they go to "/#about" and so on.
- * Below md, a menu button opens a full-screen paper sheet.
+ * Below md, a menu button opens a full-screen paper sheet, its pill at the foot.
+ * A page can pass its own in-page `links` and `action` (the giveaway does).
  */
-export function Navbar({ revealed = true }: NavbarProps) {
+export function Navbar({ revealed = true, links, action }: NavbarProps) {
   const { pathname } = useLocation();
   const onHome = pathname === '/';
+  // In-page: the links scroll this page and the passing section is marked.
+  const inPage = onHome || Boolean(links);
+  const items = links ?? navLinks;
+  const pill = action ?? CONTACT_ACTION;
+  // A page's own links point at its own sections; the home page's resolve to "/#id" elsewhere.
+  const hrefFor = (hash: string) => (links ? hash : sectionHref(hash, pathname));
+  const pillHref = action ? action.href : sectionHref(pill.href, pathname);
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(onHome ? '#home' : null);
   const [ground, setGround] = useState<Tone>(onHome ? 'night' : 'paper');
@@ -170,7 +187,7 @@ export function Navbar({ revealed = true }: NavbarProps) {
   const tone: Tone = open ? 'paper' : ground;
   const tones = linkTones[tone];
 
-  useLandOnHash(onHome);
+  useLandOnHash(inPage);
 
   // Sample the ground behind the bar's centre, at most once a frame.
   const detectGround = useCallback(() => {
@@ -196,10 +213,10 @@ export function Navbar({ revealed = true }: NavbarProps) {
     };
   }, [detectGround]);
 
-  // Scroll-spy: mark the section crossing the 40% line. Home page only.
+  // Scroll-spy: mark the section crossing the 40% line. In-page links only.
   useEffect(() => {
-    if (!onHome) return;
-    const sections = navLinks
+    if (!inPage) return;
+    const sections = items
       .map((l) => document.getElementById(l.href.slice(1)))
       .filter((el): el is HTMLElement => el !== null);
     if (!sections.length) return;
@@ -213,7 +230,9 @@ export function Navbar({ revealed = true }: NavbarProps) {
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, [onHome]);
+    // `items` is a module constant or the page's own constant, so it never changes under a page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inPage]);
 
   // The bar slides in once revealed (after the home intro, or on mount elsewhere).
   useGSAP(
@@ -284,11 +303,11 @@ export function Navbar({ revealed = true }: NavbarProps) {
   }, [open]);
 
   /**
-   * A link to a home-page section. On the home page a plain click scrolls there (after
-   * closing the sheet, once the page is unlocked); elsewhere the link navigates to "/#id".
+   * A link to a section. When the section is on this page a plain click scrolls there (after
+   * closing the sheet, once the page is unlocked); otherwise the link navigates to "/#id".
    */
   const onSectionClick = (e: MouseEvent<HTMLAnchorElement>, hash: string) => {
-    if (!onHome || !isPlainClick(e) || !document.getElementById(hash.slice(1))) return;
+    if (!inPage || !isPlainClick(e) || !document.getElementById(hash.slice(1))) return;
     e.preventDefault();
     if (open) {
       restoreFocus.current = false;
@@ -340,7 +359,7 @@ export function Navbar({ revealed = true }: NavbarProps) {
               onClick={onWordmarkClick}
               className={cn(
                 'inline-flex min-h-11 items-center gap-2 rounded-full text-lg font-semibold font-stretch-semi-expanded tracking-[-0.02em]',
-                focusRing,
+                focusRings[tone],
                 tones.mark
               )}
             >
@@ -351,18 +370,18 @@ export function Navbar({ revealed = true }: NavbarProps) {
             {/* Desktop nav */}
             <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
               <ul className="flex items-center gap-1">
-                {navLinks.map((link) => {
-                  const current = onHome && activeSection === link.href;
+                {items.map((link) => {
+                  const current = inPage && activeSection === link.href;
                   return (
                     <li key={link.href}>
                       <a
-                        href={sectionHref(link.href, pathname)}
+                        href={hrefFor(link.href)}
                         onClick={(e) => onSectionClick(e, link.href)}
                         aria-current={current ? 'true' : undefined}
                         className={cn(
                           'inline-flex min-h-11 items-center rounded-full px-4 text-sm',
                           'transition-[color,background-color] duration-200 ease-[var(--ease-out)]',
-                          focusRing,
+                          focusRings[tone],
                           current ? tones.current : tones.idle
                         )}
                       >
@@ -372,13 +391,8 @@ export function Navbar({ revealed = true }: NavbarProps) {
                   );
                 })}
               </ul>
-              <Action
-                href={sectionHref('#contact', pathname)}
-                onClick={(e) => onSectionClick(e, '#contact')}
-                tone={tone}
-                className="ml-3"
-              >
-                Get in Touch
+              <Action href={pillHref} onClick={(e) => onSectionClick(e, pill.href)} tone={tone} className="ml-3">
+                {pill.label}
               </Action>
             </nav>
 
@@ -392,7 +406,7 @@ export function Navbar({ revealed = true }: NavbarProps) {
               aria-controls={open ? sheetId : undefined}
               className={cn(
                 'relative inline-flex size-11 flex-col items-center justify-center gap-1.5 rounded-full md:hidden',
-                focusRing,
+                focusRings[tone],
                 tones.mark
               )}
             >
@@ -428,8 +442,8 @@ export function Navbar({ revealed = true }: NavbarProps) {
             {/* Flush with the bar's wordmark: the bar's 32px inset plus its 20px padding. */}
             <nav aria-label="Main" className="px-[3.25rem] pt-32 pb-12">
               <ul className="border-b border-zinc-200">
-                {navLinks.map((link, i) => {
-                  const current = onHome && activeSection === link.href;
+                {items.map((link, i) => {
+                  const current = inPage && activeSection === link.href;
                   return (
                     <motion.li
                       key={link.href}
@@ -439,7 +453,7 @@ export function Navbar({ revealed = true }: NavbarProps) {
                       transition={{ delay: reduceMotion ? 0 : 0.04 + i * 0.05, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                     >
                       <a
-                        href={sectionHref(link.href, pathname)}
+                        href={hrefFor(link.href)}
                         onClick={(e) => onSectionClick(e, link.href)}
                         aria-current={current ? 'true' : undefined}
                         className={cn(
@@ -455,6 +469,17 @@ export function Navbar({ revealed = true }: NavbarProps) {
                   );
                 })}
               </ul>
+              {/* The pill at the foot of the sheet, so the one action is never more than a tap away. */}
+              <motion.div
+                className="mt-10"
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: reduceMotion ? 0 : 0.04 + items.length * 0.05, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Action href={pillHref} onClick={(e) => onSectionClick(e, pill.href)}>
+                  {pill.label}
+                </Action>
+              </motion.div>
             </nav>
           </motion.div>
         )}

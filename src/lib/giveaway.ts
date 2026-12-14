@@ -201,12 +201,24 @@ export const MIN_FILL_MS = 3_000;
 
 export type StartReply = { kind: 'open'; token: string } | { kind: 'closed' } | { kind: 'unavailable' };
 
+/** How long to wait before asking again for a start token that didn't come: twice, then give up. */
+const START_RETRY_MS = [600, 1800];
+
 /**
- * GET the signed "form opened" timestamp. The endpoint also says whether entries are open
- * (the campaign's closing time lives in the CRM): closed comes back with no token.
+ * GET the signed "form opened" timestamp, asking again (quietly, after a short wait) when the
+ * endpoint can't be reached. It also says whether entries are open (the campaign's closing
+ * time lives in the CRM): closed comes back with no token.
  */
 export async function fetchStartToken(signal?: AbortSignal): Promise<StartReply> {
   if (!GIVEAWAY_ENDPOINT) return { kind: 'unavailable' };
+  for (let attempt = 0; ; attempt++) {
+    const reply = await requestStartToken(signal);
+    if (reply.kind !== 'unavailable' || signal?.aborted || attempt >= START_RETRY_MS.length) return reply;
+    await new Promise((resolve) => setTimeout(resolve, START_RETRY_MS[attempt]));
+  }
+}
+
+async function requestStartToken(signal?: AbortSignal): Promise<StartReply> {
   try {
     const res = await fetch(GIVEAWAY_ENDPOINT, { method: 'GET', signal, headers: { Accept: 'application/json' } });
     const body = (await res.json()) as { ok?: boolean; open?: unknown; token?: unknown };
@@ -291,8 +303,16 @@ export async function submitEntry(payload: ReturnType<typeof entryPayload>): Pro
   return { kind: 'error' };
 }
 
-/** A business name as a made-up address for the preview: "Smith & Sons Plumbing" → "smithsonsplumbing.com.au". */
+/** The longest name the preview address shows before it's cut short with an ellipsis. */
+const PREVIEW_SLUG_MAX = 18;
+
+/**
+ * A business name as a made-up address for the preview: "Smith & Sons Plumbing" →
+ * "smithsonsplumbing.com.au". A long name is cut short before ".com.au", never after:
+ * "Coastline Plumbing & Gasfitting" → "coastlineplumbing….com.au".
+ */
 export function previewDomain(name: string) {
-  const slug = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '').slice(0, 28);
-  return `${slug || 'yourbusiness'}.com.au`;
+  const slug = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+  const shown = slug.length > PREVIEW_SLUG_MAX ? `${slug.slice(0, PREVIEW_SLUG_MAX - 1)}…` : slug;
+  return `${shown || 'yourbusiness'}.com.au`;
 }
