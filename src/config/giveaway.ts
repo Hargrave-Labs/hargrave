@@ -27,6 +27,14 @@ export const GIVEAWAY_ENDPOINT: string =
   import.meta.env.VITE_GIVEAWAY_ENDPOINT || 'https://hargrave-forms.hargravelabs.workers.dev/api/giveaway-entry';
 
 /**
+ * Where the form saves its answers as the visitor goes (from the first step with a valid email or
+ * mobile), so an entry that isn't finished can still be followed up: /api/giveaway-partial on the
+ * same Worker, unless VITE_GIVEAWAY_PARTIAL_ENDPOINT says otherwise.
+ */
+export const GIVEAWAY_PARTIAL_ENDPOINT: string =
+  import.meta.env.VITE_GIVEAWAY_PARTIAL_ENDPOINT || GIVEAWAY_ENDPOINT.replace(/giveaway-entry\/?$/, 'giveaway-partial');
+
+/**
  * Cloudflare Turnstile's public site key: the "Hargrave Labs giveaway form" widget (Managed,
  * hargravelabs.com and www). The secret lives in the Worker. The widget refuses localhost, so a
  * local build sets VITE_TURNSTILE_SITE_KEY to the test key 1x00000000000000000000AA.

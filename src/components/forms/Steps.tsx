@@ -139,11 +139,14 @@ export function StepPanel({ flow, stepKey, children }: { flow: StepFlow; stepKey
   );
 }
 
-/** The key hint beside the button, for visitors with a keyboard and a fine pointer. */
+/**
+ * The key hint beside the button ("or press Enter", "⌘ Enter"), only where the main pointer is a
+ * mouse or trackpad that can hover: never on phones and tablets, where it means nothing.
+ */
 export function EnterHint({ withModifier = false }: { withModifier?: boolean }) {
   const key = 'rounded-md border border-white/20 bg-white/[0.04] px-1.5 py-0.5 font-sans text-xs font-medium text-white/85';
   return (
-    <p aria-hidden="true" className="hidden items-center gap-2 text-sm text-white/55 pointer-fine:flex">
+    <p aria-hidden="true" className="hidden items-center gap-2 text-sm text-white/55 [@media(hover:hover)_and_(pointer:fine)]:flex">
       or press
       {withModifier && <kbd className={key}>{modifierKeyLabel()}</kbd>}
       <kbd className={key}>Enter ↵</kbd>

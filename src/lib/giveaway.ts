@@ -5,6 +5,7 @@ import {
   ANSWER_WORD_LIMIT,
   GIVEAWAY_CONSENT_TEXT,
   GIVEAWAY_ENDPOINT,
+  GIVEAWAY_PARTIAL_ENDPOINT,
   GIVEAWAY_TERMS_VERSION,
 } from '../config/giveaway';
 
@@ -12,8 +13,9 @@ import {
 export interface EntryValues {
   business_name: string;
   contact_name: string;
-  mobile: string;
   email: string;
+  /** Optional: so we can call the winner. */
+  mobile: string;
   /** Their website or social page. */
   link: string;
   /** The optional answer, 25 words or fewer. */
@@ -30,8 +32,8 @@ export type EntryErrors = Partial<Record<EntryField, string>>;
 export const emptyEntry: EntryValues = {
   business_name: '',
   contact_name: '',
-  mobile: '',
   email: '',
+  mobile: '',
   link: '',
   entry_answer: '',
   terms_accepted: false,
@@ -78,7 +80,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MESSAGES = {
   business_name: 'Enter your business name.',
   contact_name: 'Enter your name.',
-  mobile: 'Enter an Australian mobile number, like 0412 345 678.',
+  mobile: 'Enter an Australian mobile number, like 0412 345 678, or leave this empty.',
   email: 'Enter your email address, like name@yourbusiness.com.au.',
   link: 'Enter a web address, like yourbusiness.com.au, or leave this empty.',
   entry_answer: `Keep your answer to ${ANSWER_WORD_LIMIT} words or fewer.`,
@@ -102,7 +104,7 @@ export function checkField(field: EntryField, values: EntryValues): string | und
       return undefined;
     }
     case 'mobile':
-      return normaliseMobile(String(v)) ? undefined : MESSAGES.mobile;
+      return String(v).trim() === '' || normaliseMobile(String(v)) ? undefined : MESSAGES.mobile;
     case 'email': {
       const email = String(v).trim();
       return EMAIL.test(email) && email.length <= 254 ? undefined : MESSAGES.email;
@@ -122,8 +124,8 @@ export function checkField(field: EntryField, values: EntryValues): string | und
 export const ENTRY_FIELDS: EntryField[] = [
   'business_name',
   'contact_name',
-  'mobile',
   'email',
+  'mobile',
   'link',
   'entry_answer',
   'terms_accepted',
@@ -230,14 +232,30 @@ async function requestStartToken(signal?: AbortSignal): Promise<StartReply> {
   }
 }
 
-/** The JSON the endpoint takes (forms-worker/README.md in hargrave-twenty). */
-export function entryPayload(values: EntryValues, extras: { tracking: Tracking; started: string; turnstileToken: string }) {
+/** How far the visitor got and for how long, sent with partial saves and the entry for the Worker's logs. */
+export interface Engagement {
+  /** The draft the partial saves were filed under. */
+  draft_id: string;
+  /** The Worker's reference to the partial record, once it has given one. */
+  partial_ref?: string;
+  /** Milliseconds since the page started loading. */
+  time_on_page_ms: number;
+  /** The furthest step reached, counted from 1 (7 is "check and send"). */
+  furthest_step: number;
+}
+
+/** The JSON the endpoint takes (README.md in the hargrave-forms repo). */
+export function entryPayload(
+  values: EntryValues,
+  extras: { tracking: Tracking; started: string; turnstileToken: string; engagement?: Engagement }
+) {
   const answer = values.entry_answer.trim();
+  const mobile = values.mobile.trim();
   return {
     business_name: values.business_name.trim(),
     contact_name: values.contact_name.trim(),
-    mobile: normaliseMobile(values.mobile) ?? values.mobile.trim(),
     email: values.email.trim().toLowerCase(),
+    mobile: mobile === '' ? undefined : (normaliseMobile(mobile) ?? mobile),
     link: normaliseWebsite(values.link) ?? undefined,
     entry_answer: answer === '' ? undefined : answer,
     terms_accepted: values.terms_accepted,
@@ -249,7 +267,99 @@ export function entryPayload(values: EntryValues, extras: { tracking: Tracking; 
     turnstile_token: extras.turnstileToken,
     started: extras.started,
     honeypot: values.company_site,
+    ...extras.engagement,
   };
+}
+
+/* ─── Partial saves ────────────────────────────────────────────────── */
+
+/** A random draft id (UUID v4), with a fallback for browsers without crypto.randomUUID. */
+export function newDraftId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const hex = Array.from(b, (n) => n.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/** True once the answers hold a valid email or Australian mobile: from then on they're saved as they go. */
+export function hasContact(values: EntryValues) {
+  return !checkField('email', values) || normaliseMobile(values.mobile) !== null;
+}
+
+/**
+ * The answers so far, as /api/giveaway-partial takes them: only answers that pass their check,
+ * so a half-typed email or link isn't stored.
+ */
+export function partialAnswers(values: EntryValues) {
+  const ok = (field: EntryField) => !checkField(field, values) && String(values[field]).trim() !== '';
+  return {
+    business_name: ok('business_name') ? values.business_name.trim() : undefined,
+    contact_name: ok('contact_name') ? values.contact_name.trim() : undefined,
+    email: ok('email') ? values.email.trim().toLowerCase() : undefined,
+    mobile: normaliseMobile(values.mobile) ?? undefined,
+    link: ok('link') ? (normaliseWebsite(values.link) ?? undefined) : undefined,
+    entry_answer: ok('entry_answer') ? values.entry_answer.trim() : undefined,
+  };
+}
+
+export type PartialAnswers = ReturnType<typeof partialAnswers>;
+
+export function partialPayload(
+  answers: PartialAnswers,
+  extras: { draftId: string; ref?: string; step: number; furthestStep: number; started: string; honeypot: string; tracking: Tracking }
+) {
+  return {
+    draft_id: extras.draftId,
+    ref: extras.ref,
+    step: extras.step,
+    furthest_step: extras.furthestStep,
+    time_on_page_ms: Math.round(performance.now()),
+    started: extras.started,
+    honeypot: extras.honeypot,
+    ...answers,
+    ...extras.tracking,
+    landing_url: window.location.origin + window.location.pathname,
+  };
+}
+
+export type PartialResult = { kind: 'saved'; ref?: string } | { kind: 'closed' } | { kind: 'reload' } | { kind: 'failed' };
+
+/**
+ * POSTs a partial save. Sent as text/plain, so the browser makes one request and no CORS
+ * preflight; keepalive lets it finish if the page is closed straight after. Never throws.
+ */
+export async function savePartial(payload: ReturnType<typeof partialPayload>): Promise<PartialResult> {
+  if (!GIVEAWAY_PARTIAL_ENDPOINT) return { kind: 'failed' };
+  try {
+    const res = await fetch(GIVEAWAY_PARTIAL_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    });
+    const body = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: unknown; closed?: unknown; error?: unknown };
+    if (res.ok && body.ok) {
+      if (body.closed === true) return { kind: 'closed' };
+      return { kind: 'saved', ref: typeof body.ref === 'string' ? body.ref : undefined };
+    }
+    if (res.status === 410) return { kind: 'closed' };
+    if (res.status === 400 && typeof body.error === 'string' && /reload/i.test(body.error)) return { kind: 'reload' };
+    return { kind: 'failed' };
+  } catch {
+    return { kind: 'failed' };
+  }
+}
+
+/** The same save by navigator.sendBeacon, for a page being hidden or closed. True if the browser queued it. */
+export function beaconPartial(payload: ReturnType<typeof partialPayload>): boolean {
+  if (!GIVEAWAY_PARTIAL_ENDPOINT || typeof navigator.sendBeacon !== 'function') return false;
+  try {
+    return navigator.sendBeacon(GIVEAWAY_PARTIAL_ENDPOINT, new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=UTF-8' }));
+  } catch {
+    return false;
+  }
 }
 
 /** The fields the endpoint may name in an error, which this form can show. */

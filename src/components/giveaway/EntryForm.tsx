@@ -21,6 +21,7 @@ import {
   emptyEntry,
   entryPayload,
   fetchStartToken,
+  newDraftId,
   normaliseMobile,
   normaliseWebsite,
   submitEntry,
@@ -32,34 +33,39 @@ import type { DraftSpec } from '../../lib/draft';
 import { cn } from '../../lib/utils';
 import { Turnstile, type TurnstileHandle } from './Turnstile';
 import { loadTurnstile } from './loadTurnstile';
+import { usePartialSaves } from './usePartialSaves';
 
 const fieldId = (field: EntryField) => `giveaway-${field}`;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** One question a step, then the answers to check, the two boxes and the send button. */
+/**
+ * One question a step, then the answers to check, the two boxes and the send button. The email
+ * comes before the (optional) mobile: from the first valid one, the answers are saved as they go.
+ */
 const STEPS = [
   { key: 'business', fields: ['business_name'] },
   { key: 'name', fields: ['contact_name'] },
-  { key: 'mobile', fields: ['mobile'] },
   { key: 'email', fields: ['email'] },
+  { key: 'mobile', fields: ['mobile'] },
   { key: 'link', fields: ['link'] },
   { key: 'answer', fields: ['entry_answer'] },
   { key: 'send', fields: ['terms_accepted', 'marketing_consent'] },
 ] as const satisfies readonly { key: string; fields: readonly EntryField[] }[];
 
 /** Steps that may be left empty: their button reads "Skip" until there's an answer. */
-const OPTIONAL: Partial<Record<(typeof STEPS)[number]['key'], 'link' | 'entry_answer'>> = {
+const OPTIONAL: Partial<Record<(typeof STEPS)[number]['key'], 'mobile' | 'link' | 'entry_answer'>> = {
+  mobile: 'mobile',
   link: 'link',
   answer: 'entry_answer',
 };
 
 /**
- * The answers kept in this tab until they're sent: what was typed, never the two boxes (ticked
- * fresh each time), the honeypot or a token.
+ * The answers kept in this tab until they're sent: what was typed and the draft id, never the
+ * two boxes (ticked fresh each time), the honeypot or a token.
  */
 const DRAFT: DraftSpec<EntryValues> = {
   key: 'hl-giveaway-draft',
-  fields: ['business_name', 'contact_name', 'mobile', 'email', 'link', 'entry_answer'],
+  fields: ['business_name', 'contact_name', 'email', 'mobile', 'link', 'entry_answer'],
   empty: emptyEntry,
 };
 
@@ -96,7 +102,10 @@ interface EntryFormProps {
 }
 
 export interface EntryFormHandle {
-  /** Arriving from the hero: with a usable business name, open the next question; else ask for it. */
+  /**
+   * "Enter free": puts focus on the question showing (the business name, unless a kept draft
+   * is further on) without scrolling, so a phone opens its keyboard. Call it in the tap itself.
+   */
   begin: () => void;
 }
 
@@ -106,7 +115,9 @@ export interface EntryFormHandle {
  * the terms and marketing boxes, the person check and the send button. It carries the ad tags
  * and the Turnstile token and posts JSON to /api/giveaway-entry on the hargrave-forms Worker.
  * The answers and the step are kept for the tab (sessionStorage) until the entry is in, so a
- * reload picks up where it left off.
+ * reload picks up where it left off. From the first valid email or mobile, the answers are also
+ * saved to the Worker as they go (usePartialSaves), under a random draft id that the entry
+ * carries too, so the Worker completes that record.
  */
 export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameChange, ref }: EntryFormProps) {
   const saved = useSavedDraft(DRAFT);
@@ -118,7 +129,9 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
   const [ownValues, setValues] = useState<EntryValues>(() => saved?.values ?? emptyEntry);
   // The page owns the business name when it passes one, so the hero and the form share it.
   const values = businessName === undefined ? ownValues : { ...ownValues, business_name: businessName };
-  const clearSaved = useDraftMirror(DRAFT, values, flow.index);
+  const [draftId] = useState(() => saved?.id ?? newDraftId());
+  const clearSaved = useDraftMirror(DRAFT, values, flow.index, draftId);
+  const formEl = useRef<HTMLFormElement>(null);
 
   // A restored business name goes back to the page (once), so the hero and its picture show it.
   const restoredName = useRef(saved?.values.business_name ?? '');
@@ -139,6 +152,24 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
   const turnstileToken = useRef('');
   const formErrorRef = useRef<HTMLParagraphElement>(null);
 
+  // The furthest step reached (counted from 1), for the partial saves and the Worker's logs.
+  const furthest = useRef(flow.index + 1);
+  furthest.current = Math.max(furthest.current, flow.index + 1);
+  const partials = usePartialSaves({
+    draftId,
+    startToken: () => start.current?.token ?? null,
+    refreshToken: async () => {
+      const reply = await fetchStartToken();
+      if (reply.kind !== 'open') return null;
+      start.current = { token: reply.token, receivedAt: Date.now() };
+      return reply.token;
+    },
+  });
+  const { track, stop: stopPartials } = partials;
+  useEffect(() => {
+    track(values, flow.index + 1, furthest.current);
+  });
+
   // The "form opened" timestamp, fetched as the page loads. The endpoint also says whether
   // entries are still open, so a closed campaign swaps the form out straight away. Turnstile's
   // script starts loading too; the widget itself shows on the last step.
@@ -149,11 +180,12 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
       if (reply.kind === 'open') start.current = { token: reply.token, receivedAt: Date.now() };
       else if (reply.kind === 'closed') {
         clearSaved();
+        stopPartials();
         onClosed(false);
       }
     });
     return () => controller.abort();
-  }, [onClosed, clearSaved]);
+  }, [onClosed, clearSaved, stopPartials]);
 
   /** A polite message for screen readers; cleared first so a repeat is read out again. */
   const announce = useCallback((message: string) => {
@@ -209,9 +241,14 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
       if (reply.kind !== 'open') return reply.kind === 'closed' ? 'closed' : null;
       start.current = { token: reply.token, receivedAt: Date.now() };
     }
-    const age = Date.now() - start.current.receivedAt;
-    if (age < MIN_FILL_MS + 250) await wait(MIN_FILL_MS + 250 - age);
-    return start.current.token;
+    // Checked again after each wait: the token the entry carries must itself be old enough.
+    for (;;) {
+      const current: StartToken | null = start.current;
+      if (!current) return null;
+      const age = Date.now() - current.receivedAt;
+      if (age >= MIN_FILL_MS + 250) return current.token;
+      await wait(MIN_FILL_MS + 250 - age);
+    }
   };
 
   /** The Turnstile token, giving a check that's still running up to 10 seconds to finish. */
@@ -225,9 +262,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
 
   useImperativeHandle(ref, () => ({
     begin: () => {
-      if (flow.index !== 0) return; // already under way: leave them where they are
-      if (checkField('business_name', values)) document.getElementById(fieldId('business_name'))?.focus({ preventScroll: true });
-      else flow.goTo(1);
+      formEl.current?.querySelector<HTMLElement>('[data-step-focus]')?.focus({ preventScroll: true });
     },
   }));
 
@@ -250,7 +285,10 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
       requestAnimationFrame(() => document.getElementById(fieldId(failing[0]))?.focus());
       return;
     }
+    const to = flow.editing ? flow.total - 1 : flow.index + 1;
+    furthest.current = Math.max(furthest.current, to + 1);
     flow.advance();
+    partials.save(values, to + 1, furthest.current);
   };
 
   const send = async () => {
@@ -271,7 +309,10 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
     }
 
     setSending(true);
+    let finished = false;
     try {
+      // A save already on its way lands first, so the entry completes its record.
+      await partials.settle();
       const token = await readyTurnstileToken();
       if (!token) {
         showFormError(
@@ -281,6 +322,8 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
       }
       let started = await readyStartToken();
       if (started === 'closed') {
+        finished = true;
+        partials.stop();
         clearSaved();
         onClosed(true);
         return;
@@ -291,7 +334,14 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
       }
 
       const post = (startedToken: string) =>
-        submitEntry(entryPayload(values, { tracking: captureTracking(), started: startedToken, turnstileToken: token }));
+        submitEntry(
+          entryPayload(values, {
+            tracking: captureTracking(),
+            started: startedToken,
+            turnstileToken: token,
+            engagement: partials.engagement(furthest.current),
+          })
+        );
 
       let result = await post(started);
       if (result.kind === 'reload') {
@@ -304,10 +354,14 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
 
       switch (result.kind) {
         case 'ok':
+          finished = true;
+          partials.stop();
           clearSaved();
           onEntered(values.email.trim().toLowerCase());
           return;
         case 'closed':
+          finished = true;
+          partials.stop();
           clearSaved();
           onClosed(true);
           return;
@@ -328,6 +382,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
       // Every token Turnstile hands out is single use: get a fresh one for the next try.
       turnstile.current?.reset();
     } finally {
+      if (!finished) partials.resume();
       setSending(false);
     }
   };
@@ -386,33 +441,11 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
         />
       );
       break;
-    case 'mobile':
-      question = (
-        <Field
-          tone="night"
-          label={name ? `Thanks, ${name}. What’s your mobile number?` : "What’s your mobile number?"}
-          labelClassName={questionClass}
-          id={fieldId('mobile')}
-          name="mobile"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="e.g. 0412 345 678"
-          required
-          hint="An Australian mobile."
-          value={values.mobile}
-          onChange={update('mobile')}
-          error={errorFor('mobile')}
-          valid={!checkField('mobile', values)}
-          data-step-focus=""
-        />
-      );
-      break;
     case 'email':
       question = (
         <Field
           tone="night"
-          label="And your email address?"
+          label={name ? `Thanks, ${name}. What’s your email address?` : 'What’s your email address?'}
           labelClassName={questionClass}
           id={fieldId('email')}
           name="email"
@@ -424,10 +457,40 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
           placeholder="e.g. name@yourbusiness.com.au"
           maxLength={254}
           required
+          hint={
+            <>
+              We save your answers as you go so we can help you finish your entry. See our{' '}
+              <TextLink inline tone="night" href="/privacy" target="_blank" rel="noopener">
+                privacy policy<span className="sr-only"> (opens in a new tab)</span>
+              </TextLink>
+              .
+            </>
+          }
           value={values.email}
           onChange={update('email')}
           error={errorFor('email')}
           valid={!checkField('email', values)}
+          data-step-focus=""
+        />
+      );
+      break;
+    case 'mobile':
+      question = (
+        <Field
+          tone="night"
+          label="And your mobile number?"
+          labelClassName={questionClass}
+          id={fieldId('mobile')}
+          name="mobile"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="e.g. 0412 345 678"
+          hint="Optional. So we can call the winner."
+          value={values.mobile}
+          onChange={update('mobile')}
+          error={errorFor('mobile')}
+          valid={values.mobile.trim() !== '' && !checkField('mobile', values)}
           data-step-focus=""
         />
       );
@@ -499,8 +562,8 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
             items={[
               { label: 'Business', value: values.business_name.trim(), step: 0 },
               { label: 'Name', value: values.contact_name.trim(), step: 1 },
-              { label: 'Mobile', value: formatMobile(values.mobile), step: 2 },
-              { label: 'Email', value: values.email.trim().toLowerCase(), step: 3 },
+              { label: 'Email', value: values.email.trim().toLowerCase(), step: 2 },
+              { label: 'Mobile', value: formatMobile(values.mobile), step: 3 },
               { label: 'Website or social page', value: values.link.trim(), step: 4 },
               { label: 'Your answer', value: values.entry_answer.trim(), step: 5, clamp: true },
             ]}
@@ -553,7 +616,7 @@ export function EntryForm({ onClosed, onEntered, businessName, onBusinessNameCha
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate aria-label="Giveaway entry" aria-describedby="giveaway-form-note">
+    <form ref={formEl} onSubmit={handleSubmit} noValidate aria-label="Giveaway entry" aria-describedby="giveaway-form-note">
       <p id="giveaway-form-note" className="sr-only">
         One question at a time. Every question needs an answer unless it says it’s optional.
       </p>
