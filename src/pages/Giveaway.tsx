@@ -5,8 +5,9 @@ import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { Countdown } from '../components/giveaway/Countdown';
 import { EntryForm, type EntryFormHandle } from '../components/giveaway/EntryForm';
-import { HeroNameField } from '../components/giveaway/HeroNameField';
+import { GiftRibbon } from '../components/giveaway/GiftRibbon';
 import { PrizeBuild } from '../components/giveaway/PrizeBuild';
+import { StickyEnterBar } from '../components/giveaway/StickyEnterBar';
 import { LiquidType } from '../components/ui/LiquidType';
 import { SiteBuildMockup } from '../components/giveaway/SiteBuildMockup';
 import { Action } from '../components/ui/Action';
@@ -24,7 +25,7 @@ import { GIVEAWAY_CLOSES_AT, GIVEAWAY_WINNER_DATE, giveawayClosed } from '../con
 import { giveawayNavLinks } from '../config/site';
 import { useGSAP } from '../hooks/useGSAP';
 import { captureTracking } from '../lib/giveaway';
-import { cn, isPlainClick, scrollToSection } from '../lib/utils';
+import { cn, isPlainClick, prefersReducedMotion, scrollToSection } from '../lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -63,7 +64,9 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   },
 ];
 
-const PAGE_TITLE = 'Win a new website for your business | Hargrave Labs';
+const PAGE_TITLE = 'Win a free website for your business, worth $797 | Hargrave Labs';
+
+const HEADLINE = 'Win a free website for your business, worth $797';
 
 /** The nav's pill while entries are open: straight to the form. */
 const ENTER_ACTION = { label: 'Enter the giveaway', href: '#enter' };
@@ -130,9 +133,11 @@ export default function Giveaway() {
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
   const form = useRef<EntryFormHandle>(null);
-  // The business name, asked in the hero: the prize picture and the entry form both use it.
+  // The business name, the form's first question: the prize picture shows it as it's typed.
   const [businessName, setBusinessName] = useState('');
   const formRegion = useRef<HTMLDivElement>(null);
+  const formBand = useRef<HTMLElement>(null);
+  const heroAction = useRef<HTMLDivElement>(null);
   const { closed, focusNotice, markClosed } = useClosed(formRegion);
   const [enteredEmail, setEnteredEmail] = useState<string | null>(null);
   const prizeId = useId();
@@ -151,6 +156,13 @@ export default function Giveaway() {
   const entered = enteredEmail !== null;
   const open = !closed && !entered;
 
+  // "Enter free" (the hero's and the phone bar's): focus goes to the form's question first, in
+  // the tap itself so a phone opens its keyboard, then the page glides to the form.
+  const enterFree = useCallback(() => {
+    form.current?.begin();
+    formRegion.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  }, []);
+
   // The hero arrives once: the headline rises line by line from behind its mask, then the
   // rest follows. The prize picture builds itself alongside (SiteBuildMockup).
   useGSAP(
@@ -159,7 +171,9 @@ export default function Giveaway() {
       tl.from('.gw-line', { yPercent: 110, duration: 0.95, ease: 'expo.out', stagger: 0.08 })
         .from('.gw-sub', { y: 14, opacity: 0, duration: 0.5 }, '-=0.45')
         .from('.gw-count > div > *', { y: 14, opacity: 0, duration: 0.45, stagger: 0.06 }, '-=0.3')
-        .from('.gw-cta', { y: 10, opacity: 0, duration: 0.45 }, '-=0.25');
+        .from('.gw-cta', { y: 10, opacity: 0, duration: 0.45 }, '-=0.25')
+        // The ribbon's bow draws itself in, last and slowly, once the rest has arrived.
+        .from('.gw-bow', { strokeDashoffset: 1, duration: 1.6, ease: 'power1.inOut', stagger: 0.12 }, '-=0.1');
     },
     [],
     hero
@@ -213,6 +227,8 @@ export default function Giveaway() {
             <div className="absolute inset-0 z-[2]" style={{ background: HERO_SCRIM }} />
           </div>
           <GrainOverlay />
+          {/* The Christmas cue: the gold ribbon and bow from the ad, tied on the card's corner. */}
+          <GiftRibbon className="absolute right-0 bottom-0 z-[3] w-[7.5rem] opacity-60 sm:w-36 lg:w-44" />
 
           <Container className="hero-fit relative z-10 flex w-full flex-1 items-center px-8 sm:px-6 lg:px-8">
             <div className="grid w-full grid-cols-1 items-center gap-x-10 lg:grid-cols-12">
@@ -220,36 +236,22 @@ export default function Giveaway() {
                   screen’s height, and the written close date is for screen readers only (the countdown
                   shows it, and it’s written out again further down). */}
               <div className="lg:col-span-6">
-                <h1
-                  id="giveaway-heading"
-                  aria-label="Win a new website for your business."
-                  className="gw-title display-heading text-bone"
-                >
+                <h1 id="giveaway-heading" aria-label={HEADLINE} className="gw-title display-heading text-bone">
+                  {/* Three lines from 640px, four on phones; the prize's value in Emerald Glow. */}
                   <span className="hidden sm:block" aria-hidden="true">
-                    <span className="block overflow-hidden pb-[0.06em]">
-                      <span className="gw-line inline-block [overflow-wrap:anywhere]">Win a new website</span>
-                    </span>
-                    <span className="block overflow-hidden pb-[0.06em]">
-                      <span className="gw-line inline-block [overflow-wrap:anywhere]">
-                        for your business<span className="text-emerald-300/90">.</span>
-                      </span>
-                    </span>
+                    {['Win a free website', 'for your business,', 'worth $797'].map((line) => (
+                      <HeadlineLine key={line} line={line} />
+                    ))}
                   </span>
                   <span className="sm:hidden" aria-hidden="true">
-                    {['Win a new', 'website for', 'your business'].map((line, i) => (
-                      <span key={line} className="block overflow-hidden pb-[0.06em]">
-                        <span className="gw-line inline-block [overflow-wrap:anywhere]">
-                          {line}
-                          {i === 2 && <span className="text-emerald-300/90">.</span>}
-                        </span>
-                      </span>
+                    {['Win a free', 'website for', 'your business,', 'worth $797'].map((line) => (
+                      <HeadlineLine key={line} line={line} />
                     ))}
                   </span>
                 </h1>
 
-                <Lead tone="night" className="gw-sub hero-squeeze mt-[clamp(1rem,3svh,1.75rem)] md:text-xl">
-                  This Christmas we’re giving one Australian business a new website, with the setup and first 3
-                  months on us.
+                <Lead tone="night" className="gw-sub hero-squeeze mt-[clamp(1rem,3svh,1.75rem)] max-w-[34ch] md:text-xl">
+                  Free to enter, takes about a minute, winner picked on Christmas Day.
                 </Lead>
 
                 {!closed && (
@@ -268,14 +270,11 @@ export default function Giveaway() {
                 )}
 
                 {open && (
-                  <HeroNameField
-                    value={businessName}
-                    onChange={setBusinessName}
-                    onStart={() => {
-                      scrollToSection('#enter');
-                      form.current?.begin();
-                    }}
-                  />
+                  <div ref={heroAction} className="gw-cta mt-[clamp(1.25rem,4svh,2.25rem)]">
+                    <Action tone="night" onClick={enterFree}>
+                      Enter free
+                    </Action>
+                  </div>
                 )}
               </div>
 
@@ -369,7 +368,7 @@ export default function Giveaway() {
 
         {/* Night: the entry form. Once it's sent or entries close, the outcome takes the band
             on its own: the invitation beside it no longer holds. */}
-        <NightBand id="enter" aria-labelledby={formId} className="scroll-mt-4 py-20 lg:py-28">
+        <NightBand ref={formBand} id="enter" aria-labelledby={formId} className="scroll-mt-4 py-20 lg:py-28">
           <Container>
             <div data-reveal-group className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-24">
               {entered ? (
@@ -404,7 +403,7 @@ export default function Giveaway() {
                       ))}
                     </ul>
                   </div>
-                  <div ref={formRegion} data-reveal>
+                  <div ref={formRegion} data-reveal className="scroll-mt-24 lg:scroll-mt-32">
                     <EntryForm ref={form} onClosed={markClosed} onEntered={setEnteredEmail} businessName={businessName} onBusinessNameChange={setBusinessName} />
                   </div>
                 </>
@@ -445,7 +444,29 @@ export default function Giveaway() {
       </main>
 
       <Footer />
+
+      {open && (
+        <>
+          <StickyEnterBar heroAction={heroAction} formBand={formBand} onEnter={enterFree} />
+          {/* Room under the footer, so the bar never covers its last line. */}
+          <div aria-hidden="true" className="h-[calc(4.25rem+env(safe-area-inset-bottom))] sm:hidden" />
+        </>
+      )}
     </div>
+  );
+}
+
+/** One line of the headline, rising from behind its mask; "$797" in Emerald Glow. */
+function HeadlineLine({ line }: { line: string }) {
+  const [before, value] = line.split('$797');
+  return (
+    <span className="block overflow-hidden pb-[0.06em]">
+      <span className="gw-line inline-block [overflow-wrap:anywhere]">
+        {before}
+        {value !== undefined && <span className="text-emerald-300/90">$797</span>}
+        {value}
+      </span>
+    </span>
   );
 }
 

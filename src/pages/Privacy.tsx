@@ -7,7 +7,7 @@ import { Container } from '../components/ui/Container';
 import { TextLink } from '../components/ui/TextLink';
 import { Lead, PageHeading, Subheading } from '../components/ui/Typography';
 
-const LAST_UPDATED = '14 December 2026';
+const LAST_UPDATED = '18 December 2026';
 
 interface PolicySection {
   title: string;
@@ -55,8 +55,10 @@ const sections: PolicySection[] = [
         </li>
         <li>
           <strong>Giveaway entries.</strong> When you enter our Christmas giveaway we collect your business name, your
-          name, email address and mobile number, your website or social page if you give one, and your answer to the
-          optional question. We also record whether you ticked the marketing box (with its wording and when you
+          name and email address, your mobile number and your website or social page if you give them, and your
+          answer to the optional question. From the step where you give your email address or mobile, the entry form
+          saves your answers to our CRM as you go, so we can help you finish an entry you started but didn’t send.
+          We only contact you about finishing it, and it isn’t in the giveaway until you send it. We also record whether you ticked the marketing box (with its wording and when you
           ticked it), when you agreed to the giveaway terms, the ad tags in the link you followed (UTM tags and
           Meta’s click ID), the page you entered from and the site that sent you there. To stop repeat and automated
           entries, we keep a scrambled (hashed) form of your IP address, never the address itself. Entries are
@@ -83,9 +85,9 @@ const sections: PolicySection[] = [
           the site, and serves the site’s fonts itself, so loading a page doesn’t connect you to Google. On the giveaway page and the contact form, Cloudflare Turnstile checks that
           you’re a person and may store a little data in your browser to do it, and the site keeps the ad tags from
           your link in your browser until you close the tab, so they go with your entry or enquiry. Your answers to
-          the contact form and the giveaway entry form (including the business name you type at the top of the
-          giveaway page) are kept the same way, in that tab only, so a reload doesn’t lose them: they’re removed
-          once you send, and they don’t leave your browser until then. None of this is used for advertising.
+          the contact form and the giveaway entry form are kept the same way, in that tab only, so a reload doesn’t
+          lose them: they’re removed once you send. Contact form answers don’t leave your browser until then; giveaway
+          answers are also saved as you go, as described above. None of this is used for advertising.
         </li>
       </ul>
     ),
@@ -98,7 +100,10 @@ const sections: PolicySection[] = [
         <li>To run the client portal.</li>
         <li>To send review requests and missed-call texts for clients who use those services.</li>
         <li>To contact businesses about our services, and to honour requests to stop.</li>
-        <li>To run the giveaway: to confirm your entry, judge it and contact the winner.</li>
+        <li>
+          To run the giveaway: to confirm your entry, judge it and contact the winner, and to help you finish an entry
+          you started.
+        </li>
         <li>
           To email giveaway entrants about websites and offers, but only if they ticked the marketing box. You can
           unsubscribe from those emails at any time.

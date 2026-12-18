@@ -298,21 +298,21 @@
       font-size: clamp(2.8rem, min(calc((min(100vw, 102rem) - 6rem) / 18.65), 16svh), 5.25rem);
     }
   }
-  /* The giveaway headline, measured the same way: on phones three lines, the longest ("your
-     business.") about 7.05em; from 640px two lines, the first ("Win a new website") about 9.1em.
-     From 1024px it sits in half the grid, (the container less 40px) / 2 wide. Each is also capped
-     by the height the rest of its hero leaves. */
+  /* The giveaway headline, measured the same way: on phones four lines, the longest ("your
+     business,") about 7.05em; from 640px three lines, the first ("Win a free website") about
+     8.95em. From 1024px it sits in half the grid, (the container less 40px) / 2 wide. Each is
+     also capped by the height the rest of its hero leaves (a line is about 1.1em). */
   .gw-title {
-    font-size: clamp(1.9rem, min(calc((100vw - 5rem) / 7.2), calc((100svh - 34rem) / 3.3)), 4.75rem);
+    font-size: clamp(1.9rem, min(calc((100vw - 5rem) / 7.2), calc((100svh - 29rem) / 4.4)), 4.75rem);
   }
   @media (min-width: 640px) {
     .gw-title {
-      font-size: clamp(2.4rem, min(calc((100vw - 5rem) / 9.2), calc((100svh - 32rem) / 2.2)), 3.6rem);
+      font-size: clamp(2.4rem, min(calc((100vw - 5rem) / 9.2), calc((100svh - 30rem) / 3.3)), 3.6rem);
     }
   }
   @media (min-width: 1024px) {
     .gw-title {
-      font-size: clamp(2.5rem, min(calc((min(100vw, 102rem) - 8.5rem) / 18.4), calc((100svh - 37rem) / 2.2)), 5.75rem);
+      font-size: clamp(2.5rem, min(calc((min(100vw, 102rem) - 8.5rem) / 18.4), calc((100svh - 35rem) / 3.3)), 5.75rem);
     }
   }
   /* A case study's title sits on the floor of a full-screen clip: sized to the width and to the

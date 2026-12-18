@@ -96,14 +96,14 @@ export function useSavedDraft<V extends object>(spec: DraftSpec<V>) {
 }
 
 /**
- * Mirrors the form's answers and step to this tab's sessionStorage as they change. Returns
- * the function to call once the form is sent: it removes the draft, and nothing is written
- * after it.
+ * Mirrors the form's answers, step and draft id (if any) to this tab's sessionStorage as they
+ * change. Returns the function to call once the form is sent: it removes the draft, and nothing
+ * is written after it.
  */
-export function useDraftMirror<V extends object>(spec: DraftSpec<V>, values: V, step: number) {
+export function useDraftMirror<V extends object>(spec: DraftSpec<V>, values: V, step: number, id?: string) {
   const { key, fields, empty } = spec;
   const done = useRef(false);
-  const json = draftJson(fields, values, step, empty);
+  const json = draftJson(fields, values, step, empty, id);
   useEffect(() => {
     if (!done.current) writeDraft(key, json);
   }, [key, json]);
