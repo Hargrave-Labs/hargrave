@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { Turnstile, type TurnstileHandle } from '../giveaway/Turnstile';
-import { loadTurnstile } from '../giveaway/loadTurnstile';
+import { Turnstile, type TurnstileHandle } from '../forms/Turnstile';
+import { loadTurnstile } from '../forms/loadTurnstile';
 import { ChoiceGroup, EnterHint, ReviewList, StepActions, StepHeader, StepPanel } from '../forms/Steps';
 import { questionClass, resumeStep, stepOf, useDraftMirror, useSavedDraft, useStepFlow } from '../forms/stepFlow';
 import { Action } from '../ui/Action';
 import { Field } from '../ui/Field';
-import { COMPANY_SIZES, CONTACT_TURNSTILE_ACTION, MESSAGE_LIMIT } from '../../config/contact';
-import { TURNSTILE_SITE_KEY } from '../../config/giveaway';
+import { COMPANY_SIZES, CONTACT_TURNSTILE_ACTION, MESSAGE_LIMIT, TURNSTILE_SITE_KEY } from '../../config/contact';
 import { siteConfig } from '../../config/site';
 import {
   ENQUIRY_FIELDS,
@@ -26,7 +25,7 @@ import {
   type SubmitResult,
 } from '../../lib/contact';
 import type { DraftSpec } from '../../lib/draft';
-import { captureTracking } from '../../lib/giveaway';
+import { captureTracking } from '../../lib/tracking';
 import { cn } from '../../lib/utils';
 
 const fieldId = (field: EnquiryField) => `contact-${field}`;

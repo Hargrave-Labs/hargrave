@@ -11,7 +11,7 @@ import { Body, Lead, SectionHeading, Subheading } from '../components/ui/Typogra
 import { mutedTones } from '../components/ui/system';
 import { siteConfig } from '../config/site';
 import { prefillEnquiry } from '../lib/contact';
-import { captureTracking } from '../lib/giveaway';
+import { captureTracking } from '../lib/tracking';
 import { cn, isPlainClick, prefersReducedMotion, scrollToSection } from '../lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);

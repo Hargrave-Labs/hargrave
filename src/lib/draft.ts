@@ -8,7 +8,7 @@ export interface Draft<V> {
   values: V;
   /** The step the visitor was on. */
   step: number;
-  /** The form's draft id, when it has one (the giveaway's partial saves are filed under it). */
+  /** The form's draft id, when it has one. */
   id?: string;
 }
 

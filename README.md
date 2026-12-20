@@ -1,6 +1,8 @@
 # Hargrave Labs website
 
-The marketing site at [hargravelabs.com](https://hargravelabs.com), the Christmas giveaway at `/giveaway`, and the client portal at [app.hargravelabs.com](https://app.hargravelabs.com).
+The marketing site at [hargravelabs.com](https://hargravelabs.com) and the client portal at [app.hargravelabs.com](https://app.hargravelabs.com).
+
+The Christmas giveaway (`/giveaway` and `/giveaway/terms`) was archived in December 2026: both addresses redirect to the home page (`public/_redirects`), and its code is in git at the tag `archive/christmas-giveaway-2026`.
 
 ## Stack
 
@@ -27,14 +29,14 @@ npm run deploy    # build and deploy to Cloudflare (production)
 
 ```
 src/
-  pages/        Home, Giveaway, GiveawayTerms, CaseStudy (/work/:slug), Privacy, NotFound
+  pages/        Home, CaseStudy (/work/:slug), Privacy, NotFound
   sections/     The home page's sections: Hero, About, ServicesCardPeel, Portfolio, Contact
-  components/   layout (Navbar, Footer), ui (the design system), forms, contact, giveaway, work (looping clips, device frames)
-  config/       site.ts (name, phone, email, nav), contact.ts, giveaway.ts (dates, endpoints, keys)
+  components/   layout (Navbar, Footer), ui (the design system), forms (steps, Turnstile), contact, work (looping clips, device frames)
+  config/       site.ts (name, phone, email, nav), contact.ts (endpoint, Turnstile and Web3Forms keys), analytics.ts
   data/         work.ts: the case studies as bundled copy, the fallback when Sanity has nothing
   lib/          form logic and helpers; work.ts loads the portfolio (Sanity first, bundled copy second)
   portal/       the client portal (Supabase auth, change requests)
-public/         favicon, robots.txt, sitemap.xml, og/ (link-preview images), work/<slug>/ (the case-study posters)
+public/         favicon, robots.txt, sitemap.xml, _headers (cache rules), _redirects, og/ (link-preview images), work/<slug>/ (the case-study posters)
 ```
 
 ## Portfolio and case studies

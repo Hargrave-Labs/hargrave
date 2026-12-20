@@ -2,7 +2,7 @@
 // /api/contact-enquiry (which writes it into Twenty), and the Web3Forms email notice.
 // The Worker checks everything again; these checks are for clear messages next to each field.
 import { COMPANY_SIZES, CONTACT_ENDPOINT, MESSAGE_LIMIT, WEB3FORMS_ACCESS_KEY } from '../config/contact';
-import type { Tracking } from './giveaway';
+import type { Tracking } from './tracking';
 
 /** The form's values, named as the Worker names them. */
 export interface EnquiryValues {

@@ -1,6 +1,6 @@
 // The parts of a one-question-at-a-time form on a night band: the step count with its bar,
 // the panel each question rises into, the choice tiles, the answers to check before sending
-// and the row with the button. The giveaway entry and the contact form share them.
+// and the row with the button. The contact form uses them.
 import { useEffect, useRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { cn, focusRing, prefersReducedMotion } from '../../lib/utils';

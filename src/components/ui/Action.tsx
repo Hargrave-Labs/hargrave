@@ -8,7 +8,7 @@ interface ActionOwnProps {
   /** The trailing arrow. Default true; turn it off for a state like "Sending...". */
   arrow?: boolean;
   className?: string;
-  /** The label. It differs per place ("Get in touch", "Send message", "Enter the giveaway"...). */
+  /** The label. It differs per place ("Get in touch", "Send message"...). */
   children: ReactNode;
 }
 

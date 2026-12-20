@@ -7,7 +7,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 const SITE = 'https://hargravelabs.com';
 
 interface RouteHead {
-  /** The built file. Cloudflare serves giveaway.html at /giveaway (html_handling: auto-trailing-slash). */
+  /** The built file. Cloudflare serves work/mt-entertainment.html at /work/mt-entertainment (html_handling: auto-trailing-slash). */
   file: string;
   path: string;
   title: string;
@@ -16,32 +16,12 @@ interface RouteHead {
   imageAlt: string;
 }
 
-const GIVEAWAY_IMAGE = '/og/giveaway.jpg';
-const GIVEAWAY_IMAGE_ALT = 'Win a new website for your business. The Hargrave Labs Christmas giveaway.';
-
 /**
  * Pages that need their own title and link preview. The site renders in the browser, and
  * link scrapers (Facebook's among them) don't run JavaScript, so each of these gets a copy
  * of index.html with its own head. The app itself is the same on every page.
  */
 const ROUTE_HEADS: RouteHead[] = [
-  {
-    file: 'giveaway.html',
-    path: '/giveaway',
-    title: 'Win a new website for your business | Hargrave Labs',
-    description:
-      'One Australian business wins a new website from Hargrave Labs, with the setup and first 3 months on us. Entries close Wednesday 23 December.',
-    image: GIVEAWAY_IMAGE,
-    imageAlt: GIVEAWAY_IMAGE_ALT,
-  },
-  {
-    file: 'giveaway/terms.html',
-    path: '/giveaway/terms',
-    title: 'Giveaway terms | Hargrave Labs',
-    description: 'The terms for the Hargrave Labs Christmas giveaway, where one Australian business wins a new website.',
-    image: GIVEAWAY_IMAGE,
-    imageAlt: GIVEAWAY_IMAGE_ALT,
-  },
   // The case studies in the bundled copy (src/data/work.ts): keep the wording in step with it.
   // A project added only in Sanity still opens; its link preview falls back to the home page's.
   {
@@ -140,8 +120,6 @@ interface RouteChunk {
 const ROUTE_CHUNKS: RouteChunk[] = [
   { path: '^/$', page: 'src/pages/Home.tsx' },
   { path: '^/privacy/?$', page: 'src/pages/Privacy.tsx' },
-  { path: '^/giveaway/?$', page: 'src/pages/Giveaway.tsx' },
-  { path: '^/giveaway/terms/?$', page: 'src/pages/GiveawayTerms.tsx' },
   { path: '^/work/[^/]+/?$', page: 'src/pages/CaseStudy.tsx', also: ['src/lib/sanity.ts'] },
   { path: '^/(?!portal(/|$))', page: 'src/pages/NotFound.tsx' },
 ];
