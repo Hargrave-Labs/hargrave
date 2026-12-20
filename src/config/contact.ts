@@ -9,6 +9,14 @@
 export const CONTACT_ENDPOINT: string =
   import.meta.env.VITE_CONTACT_ENDPOINT || 'https://hargrave-forms.hargravelabs.workers.dev/api/contact-enquiry';
 
+/**
+ * Cloudflare Turnstile's public site key: the widget named "Hargrave Labs giveaway form" in the
+ * Cloudflare dashboard (Managed, hargravelabs.com and www; it was made for the giveaway, archived
+ * in December 2026). The secret lives in the Worker. The widget refuses localhost, so a local
+ * build sets VITE_TURNSTILE_SITE_KEY to the test key 1x00000000000000000000AA.
+ */
+export const TURNSTILE_SITE_KEY: string = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAGr2OhpzR1E1lH8n';
+
 /** Turnstile's action for this form. The Worker refuses a token made for another form. */
 export const CONTACT_TURNSTILE_ACTION = 'contact-enquiry';
 

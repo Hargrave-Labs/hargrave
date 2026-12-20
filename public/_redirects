@@ -1,0 +1,10 @@
+# Redirects for the static assets (Cloudflare Workers static assets read this file before any
+# asset is matched; it isn't served itself). Free plan: up to 2,000 static and 100 dynamic rules.
+
+# The Christmas giveaway was archived in December 2026 (its code is in git: tag
+# archive/christmas-giveaway-2026). Its page and terms go to the home page. 302, not 301, so
+# browsers don't remember it and the address can be used again.
+/giveaway       /  302
+/giveaway/      /  302
+/giveaway.html  /  302
+/giveaway/*     /  302

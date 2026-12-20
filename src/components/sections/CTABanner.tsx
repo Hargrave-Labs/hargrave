@@ -22,8 +22,8 @@ interface CTABannerProps {
 
 /**
  * The closing call to action, on paper between the night portfolio band and the night contact band:
- * left-aligned at statement scale (display type, as the giveaway's statement, and rippling under a
- * fine pointer as it does), one action and one quiet link. Still the section's h2, so the outline
+ * left-aligned at statement scale (display type, rippling under a fine pointer), one action and
+ * one quiet link. Still the section's h2, so the outline
  * reads the same.
  */
 export function CTABanner({
@@ -49,7 +49,7 @@ export function CTABanner({
   return (
     <section ref={ref} aria-labelledby={headingId} className={cn('mx-4 py-24 lg:py-32', className)}>
       <Container>
-        {/* Set large, as the giveaway's statement, and like it the type ripples under a fine pointer. */}
+        {/* Set large, and the type ripples under a fine pointer. */}
         <LiquidType
           id={headingId}
           className="cta-anim display-heading max-w-[10.5em] text-[clamp(2.5rem,0.9rem+6.2vw,7.5rem)] leading-[0.98] tracking-[-0.035em] text-ink"

@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { loadTurnstile } from './loadTurnstile';
 
 // Cloudflare Turnstile, rendered explicitly so the script loads only where a form needs it
-// (the giveaway page, and the contact form once it's near the screen).
+// (the contact form, once it's near the screen).
 // https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/
 
 export interface TurnstileHandle {
@@ -16,7 +16,7 @@ interface TurnstileProps {
    * Which form this check is for. The endpoint checks it, so a token made for one form can't
    * be spent on another.
    */
-  action?: string;
+  action: string;
   /** Called with a token when the check passes, and with '' when it expires or fails. */
   onToken: (token: string) => void;
   className?: string;
@@ -28,7 +28,7 @@ interface TurnstileProps {
  * so Cloudflare's own branding doesn't sit on the send step for everyone.
  */
 export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Turnstile(
-  { siteKey, action = 'giveaway-entry', onToken, className },
+  { siteKey, action, onToken, className },
   ref
 ) {
   const container = useRef<HTMLDivElement>(null);
